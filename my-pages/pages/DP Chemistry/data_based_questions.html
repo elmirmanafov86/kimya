@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data-based questions – Nucleophilic substitution of alcohols</title>
+<style>
+  :root { --teal:#1f6f74; --teal-dark:#174f53; --ink:#1d2327; --line:#c9d3d6; --soft:#eef5f5; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",Arial,sans-serif; color:var(--ink); background:#f6f8f8; line-height:1.55; }
+  .page { max-width:1050px; margin:24px auto; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .topic { text-align:right; font-size:13px; color:#555; padding:8px 20px; border-bottom:2px solid var(--teal); }
+  header { background:var(--teal-dark); color:#fff; padding:14px 22px; display:flex; align-items:center; gap:12px; }
+  header .icon { width:34px; height:34px; border-radius:50%; background:#fff; color:var(--teal-dark); display:grid; place-items:center; font-weight:700; }
+  header h1 { margin:0; font-size:24px; }
+  .student { display:flex; gap:16px; flex-wrap:wrap; padding:14px 22px; background:var(--soft); border-bottom:1px solid var(--line); }
+  .student label { font-size:14px; font-weight:600; }
+  .student input { margin-left:6px; padding:5px 8px; border:1px solid var(--line); border-radius:5px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:28px; padding:22px; }
+  @media (max-width:820px){ .grid { grid-template-columns:1fr; } }
+  p { margin:0 0 12px; }
+  .equation { display:flex; align-items:center; justify-content:center; gap:14px; margin:16px 0 18px; font-size:17px; }
+  .species { text-align:center; font-weight:600; }
+  .species small { display:block; font-weight:400; font-size:13px; }
+  .arrow { text-align:center; font-size:13px; min-width:130px; }
+  .arrow .line { border-top:2px solid var(--ink); position:relative; margin:3px 0; }
+  .arrow .line::after { content:""; position:absolute; right:-2px; top:-6px; border-left:9px solid var(--ink); border-top:5px solid transparent; border-bottom:5px solid transparent; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { background:var(--teal-dark); color:#fff; padding:7px; text-align:left; border:1px solid #fff; }
+  td { padding:5px 7px; border-bottom:1px solid var(--line); }
+  td.alc { font-weight:600; vertical-align:top; border-right:1px solid var(--line); }
+  td.num { text-align:center; }
+  tr.group-start td { border-top:2px solid var(--teal); }
+  .caption { font-size:13px; margin-top:8px; }
+  .caption b { color:var(--teal-dark); }
+  .table-wrap { position:relative; }
+  .cover { position:absolute; inset:0; background:rgba(238,245,245,.97); border:2px dashed var(--teal); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:18px; gap:10px; }
+  .cover.hidden { display:none; }
+  button { background:var(--teal); color:#fff; border:0; padding:8px 14px; border-radius:6px; cursor:pointer; font-size:14px; }
+  button:hover { background:var(--teal-dark); }
+  button.secondary { background:#fff; color:var(--teal-dark); border:1px solid var(--teal); }
+  h2 { font-size:18px; color:var(--teal-dark); margin:0 0 12px; }
+  ol.questions { padding-left:22px; margin:0; }
+  ol.questions > li { margin-bottom:16px; }
+  ol.questions ul, ol.questions ol { margin:6px 0; }
+  textarea { width:100%; min-height:80px; margin-top:6px; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; font-size:14px; resize:vertical; }
+  .note { font-size:13px; background:#fff7e0; border-left:4px solid #e0a800; padding:6px 10px; margin-top:6px; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; padding:0 22px 22px; }
+  /* Molecule builder (Q1) */
+  .builder { border:1px solid var(--line); border-radius:8px; margin-top:8px; background:#fff; overflow:hidden; }
+  .tabs { display:flex; flex-wrap:wrap; border-bottom:1px solid var(--line); }
+  .tabs button { background:#fff; color:var(--ink); border-radius:0; border-right:1px solid var(--line); font-size:13px; padding:7px 10px; }
+  .tabs button:hover { background:var(--soft); }
+  .tabs button.active { background:var(--teal); color:#fff; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:5px; padding:7px; background:var(--soft); border-bottom:1px solid var(--line); }
+  .toolbar button { background:#fff; color:var(--ink); border:1px solid var(--line); padding:5px 9px; font-size:14px; }
+  .toolbar button.atom { font-family:Consolas,monospace; font-size:16px; font-weight:700; min-width:48px; }
+  .toolbar button:hover { border-color:var(--teal); background:#fff; }
+  .toolbar button.active { background:var(--teal); color:#fff; border-color:var(--teal); }
+  .toolbar .sep { width:1px; background:var(--line); margin:0 3px; }
+  .panel.hide { display:none; }
+  .panel svg { width:100%; aspect-ratio:480/280; display:block; cursor:crosshair; touch-action:none; user-select:none;
+    background-image:radial-gradient(#d6e0e1 1px, transparent 1px); background-size:20px 20px; }
+  .cap { display:none; }
+  .bhelp { font-size:12px; color:#555; padding:5px 8px; border-top:1px solid var(--line); }
+  .bfoot { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:8px; border-top:1px solid var(--line); font-size:14px; }
+  .bfoot select { padding:4px 6px; border:1px solid var(--line); border-radius:5px; }
+  .formula { font-weight:700; font-size:15px; }
+  .view { display:inline-flex; }
+  .view button { background:#fff; color:var(--teal-dark); border:1px solid var(--teal); border-radius:0; padding:4px 10px; font-size:13px; }
+  .view button:first-child { border-radius:6px 0 0 6px; } .view button:last-child { border-radius:0 6px 6px 0; }
+  .view button.active { background:var(--teal); color:#fff; }
+  .fb { display:none; font-size:13px; padding:7px 9px; margin:0 8px 8px; border-radius:5px; }
+  .fb.ok { display:block; background:#e5f5ea; color:#1b6b34; }
+  .fb.bad { display:block; background:#fdecea; color:#9b1c1c; }
+  @media print {
+    .panel.hide { display:block; } .cap { display:block; font-weight:600; font-size:13px; padding:4px 8px; }
+    .tabs, .toolbar, .bhelp, .bfoot, .fb { display:none !important; }
+    .panel svg { background:none; border-bottom:1px solid var(--line); }
+  }
+  @media print {
+    body { background:#fff; } .page { border:0; margin:0; }
+    .actions, .cover, .student button { display:none !important; }
+    textarea { border:1px solid #999; min-height:110px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topic">Reactivity 3.4 Electron-pair sharing reactions</div>
+  <header><div class="icon">?</div><h1>Data-based questions</h1></header>
+
+  <div class="student">
+    <label>Name <input id="sname" type="text"></label>
+    <label>Class <input id="sclass" type="text"></label>
+    <label>Date <input id="sdate" type="date"></label>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT COLUMN -->
+    <section>
+      <p>Under certain conditions, halide ions can act as nucleophiles and substitute the hydroxyl groups in alcohols. To investigate how the position of the hydroxyl group affects the identity of the reaction product, a series of experiments were carried out. The alcohols used were pentan-1-ol, pentan-2-ol, pentan-3-ol and 2-methylbutan-2-ol. Each of these alcohols was reacted with a mixture of chloride and bromide nucleophiles.</p>
+
+      <div class="equation">
+        <div class="species">R–OH<small>1°, 2° or 3°</small></div>
+        <div class="arrow">H<sub>2</sub>O, H<sub>2</sub>SO<sub>4</sub><div class="line"></div>NH<sub>4</sub>Cl, NH<sub>4</sub>Br</div>
+        <div class="species">R–Cl + R–Br<small>halogenoalkanes</small></div>
+      </div>
+
+      <p>Aqueous ammonium salts were used to provide chloride and bromide ions for the nucleophilic substitution. Equal amounts of ammonium chloride and ammonium bromide were used as reactants in each experiment. The products, however, did not contain equal amounts of chloroalkanes and bromoalkanes. The relative amounts of the products were determined by <sup>1</sup>H NMR spectroscopy.</p>
+
+      <h2>Questions</h2>
+      <ol class="questions">
+        <li>For each of the four alcohols used in the experiments, draw the skeletal formula and determine whether it is primary, secondary or tertiary.
+          <div class="builder" id="builder">
+            <div class="tabs" id="btabs"></div>
+            <div class="toolbar" id="btools">
+              <button type="button" class="atom active" data-tool="C" title="Carbon atom">–C–</button>
+              <button type="button" class="atom" data-tool="H" title="Hydrogen atom">H–</button>
+              <button type="button" class="atom" data-tool="O" title="Oxygen atom">–O–</button>
+              <span class="sep"></span>
+              <button type="button" data-tool="1" title="Single bond">— Single</button>
+              <button type="button" data-tool="2" title="Double bond">= Double</button>
+              <span class="sep"></span>
+              <button type="button" data-tool="move" title="Move an atom">✥ Move</button>
+              <button type="button" data-tool="erase" title="Delete an atom or bond">⌫ Erase</button>
+              <span class="sep"></span>
+              <button type="button" data-act="addh" title="Draw all missing hydrogen atoms">+H Add H</button>
+              <button type="button" data-act="undo">↶ Undo</button>
+              <button type="button" data-act="clear">Clear</button>
+            </div>
+            <div id="bcanvas"></div>
+            <div class="bhelp"><b>How to build:</b> click the canvas to place an atom · drag from an atom to add a new bonded atom · drag onto another atom to join them · click an atom with a different element to change it · with a bond tool, click a bond to make it single or double. Missing hydrogens are counted in the formula; use <b>Add H</b> to draw them.</div>
+            <div class="bfoot">
+              <label>Classification
+                <select id="bcls">
+                  <option value="">– choose –</option>
+                  <option value="primary">Primary (1°)</option>
+                  <option value="secondary">Secondary (2°)</option>
+                  <option value="tertiary">Tertiary (3°)</option>
+                </select></label>
+              <span>Formula: <span class="formula" id="bformula">–</span></span>
+              <span class="view" id="bview"><button type="button" data-view="full" class="active">Full structure</button><button type="button" data-view="skel">Skeletal</button></span>
+              <button type="button" id="bcheck">Check</button>
+            </div>
+            <div class="fb" id="bfb"></div>
+          </div>
+          <textarea data-q="1" placeholder="Explain how you decided whether each alcohol is primary, secondary or tertiary."></textarea></li>
+        <li>Identify the independent and dependent variables in the investigation.
+          <textarea data-q="2"></textarea></li>
+        <li>Answer this part of the question using your knowledge of chemistry and without looking at the results in table 3. Formulate a hypothesis explaining which ion is the stronger nucleophile: the bromide ion or chloride ion. Predict how the ideas behind your hypothesis will be reflected in the amounts of chloroalkane and bromoalkane produced in the reactions with each of the alcohols.
+          <textarea data-q="3"></textarea></li>
+        <li>Again, answer this part of the question without looking at table 3. Formulate a hypothesis that explains which mechanism, S<sub>N</sub>1 and/or S<sub>N</sub>2, is favoured for each of the alcohols used. Predict how the ideas behind your hypothesis will be reflected in the amounts of alkyl chloride and alkyl bromide produced in the reactions with each of the alcohols.
+          <textarea data-q="4"></textarea>
+          <div class="note">Table 3 stays hidden until you have answered questions 3 and 4.</div></li>
+        <li>Select and construct a suitable type of graph or chart to represent the data in table 3.
+          <textarea data-q="5" placeholder="Name the chart type and justify your choice; construct the chart on paper or in a spreadsheet."></textarea></li>
+        <li>Describe three patterns, trends or relationships you see in the data.
+          <textarea data-q="6"></textarea></li>
+      </ol>
+    </section>
+
+    <!-- RIGHT COLUMN -->
+    <section>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Alcohol reactant</th><th>Halogenoalkane products formed</th><th>Percentage of products / %</th></tr></thead>
+          <tbody>
+            <tr class="group-start"><td class="alc" rowspan="2">pentan-1-ol</td><td>1-bromopentane</td><td class="num">87</td></tr>
+            <tr><td>1-chloropentane</td><td class="num">13</td></tr>
+            <tr class="group-start"><td class="alc" rowspan="4">pentan-2-ol</td><td>2-bromopentane</td><td class="num">50</td></tr>
+            <tr><td>2-chloropentane</td><td class="num">22</td></tr>
+            <tr><td>3-bromopentane</td><td class="num">19</td></tr>
+            <tr><td>3-chloropentane</td><td class="num">9</td></tr>
+            <tr class="group-start"><td class="alc" rowspan="4">pentan-3-ol</td><td>2-bromopentane</td><td class="num">21</td></tr>
+            <tr><td>2-chloropentane</td><td class="num">9</td></tr>
+            <tr><td>3-bromopentane</td><td class="num">50</td></tr>
+            <tr><td>3-chloropentane</td><td class="num">20</td></tr>
+            <tr class="group-start"><td class="alc" rowspan="2">2-methylbutan-2-ol</td><td>2-bromo-2-methylbutane</td><td class="num">53</td></tr>
+            <tr><td>2-chloro-2-methylbutane</td><td class="num">47</td></tr>
+          </tbody>
+        </table>
+        <div class="cover" id="cover">
+          <strong>Table 3 is hidden</strong>
+          <span>Answer questions 3 and 4 first, without looking at the results.</span>
+          <button id="reveal">I've answered Q3 &amp; Q4 – show table 3</button>
+        </div>
+      </div>
+      <p class="caption"><b>▲ Table 3</b> Product analysis of nucleophilic substitution reactions. Source of data: K. Herasymchuk, R. Raza, P. Saunders and N. Merbouh, <i>J. Chem. Ed.</i>, 2021, <b>98 (10)</b>, 3319–3325</p>
+
+      <ol class="questions" start="7">
+        <li>In certain solvents, such as water, bromide ions are better nucleophiles than chloride ions. Identify and explain the results that support this statement.
+          <textarea data-q="7"></textarea></li>
+        <li>Using your knowledge of nucleophilic substitution reaction mechanisms, identify and explain which of the alcohols have reacted predominantly via an:
+          <ol type="a"><li>S<sub>N</sub>1 mechanism</li><li>S<sub>N</sub>2 mechanism.</li></ol>
+          <textarea data-q="8"></textarea></li>
+        <li>Some of the results suggest that a rearrangement has taken place, in which a positive charge of the carbocation initially formed moves to a different carbon atom within the molecule. Identify and explain the results that support this statement.
+          <textarea data-q="9"></textarea></li>
+        <li>Considering the results, evaluate the hypotheses that you formulated in your answers to questions 3 and 4.
+          <textarea data-q="10"></textarea></li>
+        <li>Formulate a conclusion to your analysis, which includes:
+          <ul><li>the aim(s) of the investigation</li><li>a summary of the outcomes of the investigation</li><li>an appraisal of the hypotheses you proposed</li><li>any unanswered questions or issues.</li></ul>
+          <textarea data-q="11" style="min-height:130px"></textarea></li>
+      </ol>
+    </section>
+  </div>
+
+  <div class="actions">
+    <button id="download">Download my answers (.txt)</button>
+    <button class="secondary" onclick="window.print()">Print / save as PDF</button>
+    <button class="secondary" id="clear">Clear answers</button>
+  </div>
+</div>
+
+<script>
+  const KEY = "dbq-r34-answers";
+  const fields = [...document.querySelectorAll("textarea, .student input")];
+  const idOf = el => el.dataset.q ? "q" + el.dataset.q : el.id;
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+    fields.forEach(el => { if (saved[idOf(el)]) el.value = saved[idOf(el)]; });
+    if (saved.revealed) document.getElementById("cover").classList.add("hidden");
+  } catch (e) {}
+  function save(extra) {
+    try {
+      const data = JSON.parse(localStorage.getItem(KEY) || "{}");
+      fields.forEach(el => data[idOf(el)] = el.value);
+      Object.assign(data, extra || {});
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+  fields.forEach(el => el.addEventListener("input", () => save()));
+  document.getElementById("reveal").onclick = () => {
+    document.getElementById("cover").classList.add("hidden");
+    save({ revealed: true });
+  };
+  document.getElementById("download").onclick = () => {
+    let out = "Data-based questions – Reactivity 3.4\n";
+    out += "Name: " + sname.value + "\nClass: " + sclass.value + "\nDate: " + sdate.value + "\n\n";
+    out += window.builderSummary ? window.builderSummary() : "";
+    document.querySelectorAll("textarea").forEach(t => out += "Question " + t.dataset.q + ":\n" + (t.value || "(no answer)") + "\n\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([out], { type: "text/plain" }));
+    a.download = "answers_" + (sname.value || "student").replace(/\s+/g, "_") + ".txt";
+    a.click();
+  };
+  document.getElementById("clear").onclick = () => {
+    if (!confirm("Clear all answers?")) return;
+    fields.forEach(el => el.value = "");
+    if (window.resetBuilder) window.resetBuilder();
+    document.getElementById("cover").classList.remove("hidden");
+    try { localStorage.removeItem(KEY); } catch (e) {}
+  };
+</script>
+<script>
+/* ---------- Molecule builder for question 1 ---------- */
+(function () {
+  const NAMES = ["pentan-1-ol", "pentan-2-ol", "pentan-3-ol", "2-methylbutan-2-ol"];
+  const ANS = ["primary", "secondary", "secondary", "tertiary"];
+  // signature: sorted C–C degrees | C–C degree of the C–OH carbon | degrees of its carbon neighbours
+  const SIGS = ["1,1,2,2,2|1|2", "1,1,2,2,2|2|1,2", "1,1,2,2,2|2|2,2", "1,1,1,2,3|3|1,1,2"];
+  const MAXV = { C: 4, O: 2, H: 1 }, COL = { C: "#1d2327", H: "#5f6b70", O: "#d32f2f" };
+  const BKEY = "dbq-r34-builder", W = 480, H = 280, L = 40;
+  const blank = () => ({ atoms: [], bonds: [], cls: "", hist: [] });
+  let mols = NAMES.map(blank), cur = 0, tool = "C", skeletal = false, drag = null;
+  try {
+    const s = JSON.parse(localStorage.getItem(BKEY) || "null");
+    if (Array.isArray(s)) s.forEach((d, i) => { if (mols[i]) Object.assign(mols[i], { atoms: d.atoms || [], bonds: d.bonds || [], cls: d.cls || "" }); });
+  } catch (e) {}
+  const $ = id => document.getElementById(id);
+  const persist = () => { try { localStorage.setItem(BKEY, JSON.stringify(mols.map(m => ({ atoms: m.atoms, bonds: m.bonds, cls: m.cls })))); } catch (e) {} };
+  const snap = m => { m.hist.push(JSON.stringify([m.atoms, m.bonds])); if (m.hist.length > 60) m.hist.shift(); };
+  const byId = (m, id) => m.atoms.find(a => a.id === id);
+  const nb = (m, id) => m.bonds.filter(b => b.a === id || b.b === id).map(b => b.a === id ? b.b : b.a);
+  const used = (m, id) => m.bonds.reduce((s, b) => s + (b.a === id || b.b === id ? b.o : 0), 0);
+  const implicitH = (m, a) => a.el === "H" ? 0 : Math.max(0, MAXV[a.el] - used(m, a.id));
+  const isAtomTool = t => t === "C" || t === "H" || t === "O";
+  const hidden = (m, a) => skeletal && a.el === "H" && nb(m, a.id).some(n => byId(m, n).el === "C");
+  function newAtom(m, el, x, y) { const id = m.atoms.reduce((k, a) => Math.max(k, a.id), 0) + 1; m.atoms.push({ id, el, x: Math.round(x), y: Math.round(y) }); return id; }
+  function setBond(m, a, b, o) { if (a === b) return; const k = m.bonds.find(q => (q.a === a && q.b === b) || (q.a === b && q.b === a)); if (k) k.o = o; else m.bonds.push({ a, b, o }); }
+  function snapPt(A, p) { const s = Math.PI / 6, ang = Math.round(Math.atan2(p.y - A.y, p.x - A.x) / s) * s; return { x: A.x + L * Math.cos(ang), y: A.y + L * Math.sin(ang) }; }
+  function nearest(m, p, skip) { let best = null, bd = 16; m.atoms.forEach(a => { if (a.id === skip || hidden(m, a)) return; const d = Math.hypot(a.x - p.x, a.y - p.y); if (d < bd) { bd = d; best = a; } }); return best; }
+
+  function formula(m) {
+    if (!m.atoms.length) return null;
+    let c = 0, h = 0, o = 0;
+    m.atoms.forEach(a => { if (a.el === "C") c++; else if (a.el === "O") o++; else h++; h += implicitH(m, a); });
+    return { c, h, o };
+  }
+  const part = (s, n) => n ? s + (n > 1 ? "<sub>" + n + "</sub>" : "") : "";
+  const fHTML = f => f ? part("C", f.c) + part("H", f.h) + part("O", f.o) : "–";
+  const fText = f => f ? fHTML(f).replace(/<\/?sub>/g, "") : "(nothing drawn)";
+
+  const panels = [], svgs = [], caps = [];
+  const ln = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1d2327" stroke-width="2" stroke-linecap="round"/>`;
+  function render(i) {
+    const m = mols[i]; let s = "";
+    m.bonds.forEach((b, k) => {
+      const A = byId(m, b.a), B = byId(m, b.b);
+      if (!A || !B || hidden(m, A) || hidden(m, B)) return;
+      const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1, ox = -dy / len * 3, oy = dx / len * 3;
+      s += b.o === 2 ? ln(A.x + ox, A.y + oy, B.x + ox, B.y + oy) + ln(A.x - ox, A.y - oy, B.x - ox, B.y - oy) : ln(A.x, A.y, B.x, B.y);
+      s += `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="transparent" stroke-width="12" data-bond="${k}"/>`;
+    });
+    m.atoms.forEach(a => {
+      if (hidden(m, a)) return;
+      const err = used(m, a.id) > MAXV[a.el];
+      if (skeletal && a.el === "C") {
+        if (err) s += `<circle cx="${a.x}" cy="${a.y}" r="8" fill="#ffd7d2" stroke="#c62828"/>`;
+        if (!nb(m, a.id).filter(n => !hidden(m, byId(m, n))).length) s += `<circle cx="${a.x}" cy="${a.y}" r="3.5" fill="#1d2327"/>`;
+        s += `<circle cx="${a.x}" cy="${a.y}" r="9" fill="transparent" data-atom="${a.id}"/>`;
+        return;
+      }
+      const lab = skeletal && a.el === "O" && implicitH(m, a) > 0 ? "OH" : a.el, w = lab.length > 1 ? 15 : 10;
+      s += `<rect x="${a.x - w}" y="${a.y - 10}" width="${2 * w}" height="20" rx="10" fill="${err ? "#ffd7d2" : "#fff"}" ${err ? 'stroke="#c62828"' : ""} data-atom="${a.id}"/>` +
+           `<text x="${a.x}" y="${a.y + 5}" text-anchor="middle" font-size="15" font-weight="700" font-family="Arial" fill="${COL[a.el]}" pointer-events="none">${lab}</text>`;
+    });
+    svgs[i].innerHTML = s;
+    caps[i].textContent = NAMES[i] + " — " + (m.cls ? m.cls[0].toUpperCase() + m.cls.slice(1) : "classification not chosen");
+  }
+  function foot() { const m = mols[cur]; $("bformula").innerHTML = fHTML(formula(m)); $("bcls").value = m.cls; }
+  function done() { persist(); render(cur); foot(); $("bfb").className = "fb"; }
+
+  function pt(sv, e) { const r = sv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+  function bind(sv, i) {
+    sv.addEventListener("pointerdown", e => {
+      const m = mols[i], p = pt(sv, e), d = e.target.dataset || {};
+      const aid = d.atom !== undefined ? +d.atom : null, bk = d.bond !== undefined ? +d.bond : null;
+      if (tool === "erase") {
+        if (aid !== null) { snap(m); m.atoms = m.atoms.filter(a => a.id !== aid); m.bonds = m.bonds.filter(b => b.a !== aid && b.b !== aid); done(); }
+        else if (bk !== null) { snap(m); m.bonds.splice(bk, 1); done(); }
+        return;
+      }
+      if (bk !== null && aid === null) { if (tool === "1" || tool === "2") { snap(m); m.bonds[bk].o = +tool; done(); } return; }
+      if (aid !== null) { drag = { id: aid, sx: p.x, sy: p.y, moved: false, saved: false }; sv.setPointerCapture(e.pointerId); return; }
+      if (isAtomTool(tool)) { snap(m); newAtom(m, tool, p.x, p.y); done(); }
+    });
+    sv.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const m = mols[i], A = byId(m, drag.id), p = pt(sv, e);
+      if (!A) return;
+      if (Math.hypot(p.x - drag.sx, p.y - drag.sy) > 6) drag.moved = true;
+      if (!drag.moved) return;
+      if (tool === "move") { if (!drag.saved) { snap(m); drag.saved = true; } A.x = Math.round(p.x); A.y = Math.round(p.y); render(i); return; }
+      const n = nearest(m, p, A.id), q = n || snapPt(A, p);
+      render(i);
+      sv.insertAdjacentHTML("beforeend", `<line x1="${A.x}" y1="${A.y}" x2="${q.x}" y2="${q.y}" stroke="#1f6f74" stroke-width="2" stroke-dasharray="4 3" pointer-events="none"/>`);
+    });
+    sv.addEventListener("pointerup", e => {
+      if (!drag) return;
+      const m = mols[i], A = byId(m, drag.id), p = pt(sv, e), dr = drag;
+      drag = null;
+      if (!A) return;
+      if (tool === "move") { if (dr.saved) done(); return; }
+      if (!dr.moved) { if (isAtomTool(tool) && A.el !== tool) { snap(m); A.el = tool; done(); } return; }
+      snap(m);
+      const o = tool === "2" ? 2 : 1, el = isAtomTool(tool) ? tool : "C", n = nearest(m, p, A.id);
+      if (n) setBond(m, A.id, n.id, o);
+      else { const q = snapPt(A, p); setBond(m, A.id, newAtom(m, el, q.x, q.y), o); }
+      done();
+    });
+    sv.addEventListener("pointercancel", () => { drag = null; render(i); });
+  }
+
+  function addH(m) {
+    m.atoms.filter(a => a.el !== "H").forEach(a => {
+      let need = implicitH(m, a);
+      const angs = nb(m, a.id).map(n => { const B = byId(m, n); return Math.atan2(B.y - a.y, B.x - a.x); });
+      while (need-- > 0) {
+        let best = 0, bs = -1;
+        for (let k = 0; k < 12; k++) {
+          const t = k * Math.PI / 6;
+          const sc = angs.length ? Math.min(...angs.map(g => { const d = Math.abs(t - g) % (2 * Math.PI); return Math.min(d, 2 * Math.PI - d); })) : (k === 0 ? 1 : 0);
+          if (sc > bs + 1e-9) { bs = sc; best = t; }
+        }
+        angs.push(best);
+        setBond(m, a.id, newAtom(m, "H", a.x + 30 * Math.cos(best), a.y + 30 * Math.sin(best)), 1);
+      }
+    });
+  }
+
+  function check(i) {
+    const m = mols[i], out = [];
+    if (!m.atoms.length) return { ok: false, struct: false, msg: "Draw the structure first." };
+    if (m.atoms.some(a => used(m, a.id) > MAXV[a.el])) out.push("Some atoms have too many bonds (highlighted in red).");
+    const heavy = m.atoms.filter(a => a.el !== "H"), C = heavy.filter(a => a.el === "C"), O = heavy.filter(a => a.el === "O");
+    if (C.length !== 5) out.push(`Your structure has ${C.length} carbon atom${C.length === 1 ? "" : "s"} – each alcohol in this task has 5.`);
+    if (O.length !== 1) out.push("There should be exactly one oxygen atom (one –OH group).");
+    const hb = m.bonds.filter(b => byId(m, b.a).el !== "H" && byId(m, b.b).el !== "H");
+    if (hb.some(b => b.o !== 1)) out.push("These alcohols are saturated – use single bonds only.");
+    const seen = new Set([m.atoms[0].id]), st = [m.atoms[0].id];
+    while (st.length) { const x = st.pop(); nb(m, x).forEach(n => { if (!seen.has(n)) { seen.add(n); st.push(n); } }); }
+    if (seen.size !== m.atoms.length) out.push("Some atoms are not joined to the rest of the molecule.");
+    else if (hb.length !== heavy.length - 1) out.push("Your structure contains a ring – these alcohols are open chains.");
+    let oc = null;
+    if (O.length === 1) {
+      const cn = nb(m, O[0].id).map(n => byId(m, n)).filter(a => a.el === "C");
+      if (cn.length !== 1) out.push("The oxygen should be bonded to exactly one carbon atom (C–OH)."); else oc = cn[0];
+    }
+    if (out.length) return { ok: false, struct: false, msg: out.join(" ") };
+    const cd = a => nb(m, a.id).filter(n => byId(m, n).el === "C").length;
+    const sig = C.map(cd).sort().join(",") + "|" + cd(oc) + "|" + nb(m, oc.id).map(n => byId(m, n)).filter(a => a.el === "C").map(cd).sort().join(",");
+    const k = SIGS.indexOf(sig);
+    if (k !== i) return { ok: false, struct: false, msg: k >= 0
+      ? `This is a correct alcohol structure, but it is ${NAMES[k]}, not ${NAMES[i]}. Check the position of the –OH group and the length of the main chain.`
+      : `This is a C<sub>5</sub>H<sub>12</sub>O alcohol, but not ${NAMES[i]}. Check the length of the main chain and the position of the –OH group.` };
+    const msg = `✓ Correct structure for ${NAMES[i]}.`;
+    if (!m.cls) return { ok: true, struct: true, msg: msg + " Now choose its classification." };
+    if (m.cls === ANS[i]) return { ok: true, struct: true, msg: msg + ` ✓ Correctly classified as ${m.cls}.` };
+    return { ok: false, struct: true, msg: msg + " Now check the classification: count how many carbon atoms are bonded to the carbon carrying the –OH group." };
+  }
+
+  function select(i) {
+    cur = i; drag = null;
+    panels.forEach((p, k) => p.classList.toggle("hide", k !== i));
+    [...$("btabs").children].forEach((t, k) => t.classList.toggle("active", k === i));
+    $("bfb").className = "fb"; foot(); render(i);
+  }
+
+  NAMES.forEach((n, i) => {
+    const t = document.createElement("button"); t.type = "button"; t.textContent = n; t.onclick = () => select(i); $("btabs").appendChild(t);
+    const p = document.createElement("div"); p.className = "panel";
+    p.innerHTML = `<div class="cap"></div><svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"></svg>`;
+    $("bcanvas").appendChild(p);
+    panels.push(p); caps.push(p.querySelector(".cap")); svgs.push(p.querySelector("svg"));
+    bind(svgs[i], i);
+  });
+
+  const toolBtns = document.querySelectorAll("#btools [data-tool]");
+  toolBtns.forEach(b => b.onclick = () => { tool = b.dataset.tool; toolBtns.forEach(x => x.classList.toggle("active", x === b)); });
+  document.querySelectorAll("#btools [data-act]").forEach(b => b.onclick = () => {
+    const m = mols[cur], a = b.dataset.act;
+    if (a === "undo") { const h = m.hist.pop(); if (h) { const [at, bo] = JSON.parse(h); m.atoms = at; m.bonds = bo; } }
+    else if (a === "clear") { if (!m.atoms.length) return; snap(m); m.atoms = []; m.bonds = []; }
+    else if (a === "addh") { snap(m); addH(m); }
+    done();
+  });
+  document.querySelectorAll("#bview button").forEach(b => b.onclick = () => {
+    skeletal = b.dataset.view === "skel";
+    document.querySelectorAll("#bview button").forEach(x => x.classList.toggle("active", x === b));
+    svgs.forEach((_, k) => render(k));
+  });
+  $("bcls").onchange = e => { mols[cur].cls = e.target.value; persist(); render(cur); $("bfb").className = "fb"; };
+  $("bcheck").onclick = () => { const r = check(cur), fb = $("bfb"); fb.innerHTML = r.msg; fb.className = "fb " + (r.ok ? "ok" : "bad"); };
+
+  window.builderSummary = () => {
+    let s = "Question 1 – structures drawn:\n";
+    NAMES.forEach((n, i) => { const m = mols[i], r = check(i); s += `  ${n}: formula ${fText(formula(m))}; classified as ${m.cls || "(not chosen)"}; structure ${r.struct ? "correct" : "not correct"}\n`; });
+    return s + "\n";
+  };
+  window.resetBuilder = () => { mols = NAMES.map(blank); persist(); svgs.forEach((_, k) => render(k)); select(cur); };
+
+  svgs.forEach((_, k) => render(k));
+  select(0);
+})();
+</script>
+</body>
+</html>

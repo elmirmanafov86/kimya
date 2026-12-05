@@ -4,8 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const { execSync } = require("child_process");
 
-const SITE_TITLE = "Elmir's Pages";
-const SITE_SUBTITLE = "Interactive pages, tools and resources";
+const SITE_TITLE = "Resources"; // browser tab name only; not shown on the page
 const SRC = path.join(__dirname, "pages");
 const OUT = path.join(__dirname, "dist");
 
@@ -92,7 +91,7 @@ const index = `<!DOCTYPE html>
   input[type=search] { flex:1 1 260px; padding:10px 14px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font-size:1rem; }
   .chip { padding:7px 14px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--ink); cursor:pointer; font-size:.9rem; }
   .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; }
-  main { max-width:1100px; margin:0 auto; padding:16px 20px 60px; display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+  main { max-width:1100px; margin:0 auto; padding:40px 20px 60px; display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:8px; }
   .card h2 { font-size:1.1rem; margin:4px 0 0; line-height:1.3; }
   .card h2 a { color:var(--ink); text-decoration:none; }
@@ -108,39 +107,16 @@ const index = `<!DOCTYPE html>
 </style>
 </head>
 <body>
-<header class="top">
-  <h1>${esc(SITE_TITLE)}</h1>
-  <p class="sub">${esc(SITE_SUBTITLE)}</p>
-  <div class="controls">
-    <input type="search" id="q" placeholder="Search pages…" aria-label="Search pages">
-    <button class="chip on" data-cat="">All</button>
-    ${categories.map((c) => `<button class="chip" data-cat="${esc(c)}">${esc(c)}</button>`).join("\n    ")}
-    <span class="count" id="count"></span>
-  </div>
-</header>
 <main id="grid">${cards}
-  <div class="empty" id="empty" hidden>No pages match.</div>
+  ${pages.length ? "" : '<div class="empty">No pages yet.</div>'}
 </main>
 <script>
-  const q = document.getElementById("q"), cards = [...document.querySelectorAll(".card")];
-  let cat = "";
-  function apply() {
-    const t = q.value.trim().toLowerCase(); let n = 0;
-    cards.forEach(c => { const ok = (!cat || c.dataset.cat === cat) && (!t || c.dataset.text.includes(t)); c.hidden = !ok; if (ok) n++; });
-    document.getElementById("empty").hidden = n > 0;
-    document.getElementById("count").textContent = n + (n === 1 ? " page" : " pages");
-  }
-  q.addEventListener("input", apply);
-  document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
-    document.querySelectorAll(".chip").forEach(x => x.classList.remove("on")); b.classList.add("on"); cat = b.dataset.cat; apply();
-  }));
   document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", async () => {
     const url = new URL(b.dataset.url, location.href).href;
     try { await navigator.clipboard.writeText(url); b.textContent = "Copied!"; }
     catch { prompt("Copy this link:", url); }
     setTimeout(() => b.textContent = "Copy link", 1500);
   }));
-  apply();
 </script>
 </body>
 </html>`;

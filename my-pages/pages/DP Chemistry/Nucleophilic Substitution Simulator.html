@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nucleophilic Substitution Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a precise, calm lab tool that also reads well on a classroom projector
+   IDEA a molecular model kit set on squared exam paper, with electron movement drawn in red pen
+   PICTURE the live mechanism stage: glossy model-kit atoms, curly arrows, the energy dot climbing its profile
+   COLOUR white paper and a carbon-black band, model-kit element colours, red-pen accent for electron pairs, cobalt for what is selected
+   TYPE Atkinson Hyperlegible throughout, so Cl never reads as CI; weight carries the hierarchy
+   LAYOUT laptop: band with title and tabs, controls row, stage beside a profile column, exam strip and key ideas below; phone: title, stage, playback, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1013);
+--ink:light-dark(#111317,#eceef2);
+--muted:light-dark(#555b66,#a5abb5);
+--line:light-dark(#dcdfe5,#2c3139);
+--panel:light-dark(#f3f4f7,#181c22);
+--bench:light-dark(#eceef2,#13161b);
+--stage:light-dark(#ffffff,#0f1216);
+--grid:light-dark(#eef1f5,#181c22);
+--band:light-dark(#15181d,#060708);
+--bandink:#f4f5f7;
+--bandmuted:#aab0bb;
+--accent:light-dark(#d62a42,#ff6579);
+--sel:light-dark(#1f45cf,#8ea8ff);
+--selbg:light-dark(#e8edff,#1b2447);
+--warn:light-dark(#b3261e,#ff8a80);
+--warnbg:light-dark(#fdeceb,#3a1717);
+--water:light-dark(#4f9fd8,#3d86bd)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(22px,2.4vw,28px);margin:0 0 6px}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:0 0 10px}
+sub,sup{font-size:.7em;line-height:0}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(22px,3vw,40px)}
+.bench{background:var(--bench)}
+.top{background:var(--band);color:var(--bandink);padding-block:22px 0}
+.top-in{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 28px}
+.brand h1{margin:0;font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em}
+.brand p{margin:8px 0 18px;color:var(--bandmuted);max-width:56ch}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.tabs a{flex:none;display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border-radius:12px 12px 0 0;color:var(--bandink);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+.tabs a:hover{background:rgba(255,255,255,.09)}
+.tabs a[aria-current=page]{background:var(--bench);color:var(--ink)}
+.view[hidden]{display:none}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.lab{font-size:14px;font-weight:700;color:var(--muted)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--stage);border:1px solid var(--line);border-radius:13px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;font-weight:700;font-size:15px;min-height:44px;min-width:46px;padding:3px 13px;border-radius:10px;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.seg button small{font-weight:400;font-size:13px;color:var(--muted)}
+.seg button:hover{background:var(--panel)}
+.seg button[aria-checked=true]{background:var(--sel);color:var(--bg)}
+.seg button[aria-checked=true] small{color:inherit;opacity:.88}
+.seg.sm button{min-height:40px;font-size:14px;padding:2px 11px}
+.ctrls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,350px);grid-template-areas:"ctrls ctrls" "stage side";gap:18px 22px}
+.ctrls{grid-area:ctrls}
+.stagecol{grid-area:stage;container-type:inline-size}
+.side{grid-area:side;display:flex;flex-direction:column;gap:14px}
+.shead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 16px;margin-bottom:10px}
+.eqn{font-size:clamp(17px,1.9vw,21px);font-weight:700;line-height:1.35}
+.eqnames{font-size:14px;color:var(--muted)}
+.stools{display:flex;gap:8px;align-items:center}
+.face{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:-2px 0 10px;font-size:15px}
+.face[hidden]{display:none}
+.fig{position:relative}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage{height:320px;height:clamp(280px,56.25cqw,560px);background:var(--stage);border:1px solid var(--line);border-radius:16px;overflow:hidden;touch-action:pan-y;cursor:grab}
+.stage:active{cursor:grabbing}
+.legend{position:absolute;left:12px;top:10px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:700;color:var(--muted);pointer-events:none;max-width:60%}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:50%;border:1px solid var(--line);display:inline-block}
+.hint{position:absolute;right:12px;bottom:8px;font-size:13px;color:var(--muted);pointer-events:none}
+.hint[hidden]{display:none}
+.play{display:flex;align-items:center;gap:8px;margin-top:12px}
+.ibtn{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--stage);display:inline-grid;place-items:center;cursor:pointer}
+.ibtn:hover{background:var(--panel)}
+.ibtn svg,.pbtn svg{width:20px;height:20px;fill:currentColor}
+.pbtn{flex:none;height:44px;min-width:104px;padding:0 18px 0 14px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.play input[type=range]{flex:1 1 120px}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:44px;margin:0;cursor:pointer;--v:30%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--accent) var(--v),var(--line) var(--v))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--bg);border:3px solid var(--accent);margin-top:-8px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--stage);color:var(--ink);padding:0 10px;cursor:pointer}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.steps button{border:1px solid var(--line);background:var(--stage);color:var(--muted);font-size:14px;font-weight:700;min-height:44px;padding:0 13px;border-radius:999px;cursor:pointer}
+.steps button:hover{color:var(--ink)}
+.steps button.on{border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.narr{margin-top:10px;background:var(--stage);border:1px solid var(--line);border-radius:16px;padding:14px 18px;min-height:132px}
+.narr h3{font-size:19px;margin:0 0 4px}
+.narr p{margin:0;max-width:72ch}
+.act{margin-top:12px;border:0;background:var(--sel);color:var(--bg);font-weight:700;min-height:44px;padding:0 16px;border-radius:12px;cursor:pointer}
+.shows{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;margin-top:12px}
+.shows .lab{margin-right:4px}
+.tog{border:1px solid var(--line);background:var(--stage);font-size:14px;font-weight:700;min-height:44px;padding:0 13px 0 10px;border-radius:12px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;color:var(--muted)}
+.tog::before{content:"";width:16px;height:16px;border-radius:5px;border:2px solid var(--line);flex:none}
+.tog[aria-pressed=true]{color:var(--ink);border-color:var(--sel)}
+.tog[aria-pressed=true]::before{background:var(--sel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--sel)}
+.card{background:var(--stage);border:1px solid var(--line);border-radius:16px;padding:15px 17px}
+.card ul{margin:0;padding-left:18px}
+.card li{margin:4px 0}
+.cap{font-size:14px;color:var(--muted);margin:8px 0 0}
+.note{font-size:14px;margin:10px 0 0;padding:8px 10px;border-radius:10px;background:var(--selbg)}
+.pred{font-size:22px;margin:0 0 6px}
+.rate{font-size:18px;font-weight:700;margin:0;overflow-wrap:anywhere}
+.ep{height:236px;margin-top:4px}
+.strip{min-height:180px}
+.msg{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);margin:10px 0 0}
+.msg[hidden]{display:none}
+.sublead{color:var(--muted);margin:0 0 14px;max-width:72ch}
+.keys{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:16px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:700}
+.cmp td:first-child{color:var(--muted);font-size:14px}
+.bars{margin:6px 0 10px}
+.bars .row{display:grid;grid-template-columns:3.4em minmax(0,1fr) 3.4em;align-items:center;gap:10px;margin:7px 0;font-weight:700}
+.bars .bar{height:14px;border-radius:7px;background:var(--panel);position:relative;overflow:hidden}
+.bars .bar i{position:absolute;inset:0 auto 0 0;border-radius:7px;background:var(--muted)}
+.bars .row.on .bar i{background:var(--accent)}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars .row.on{color:var(--accent)}
+.linkbtn{border:1px solid var(--line);background:var(--stage);font-weight:700;font-size:14px;min-height:44px;padding:0 14px;border-radius:12px;cursor:pointer;margin:8px 8px 0 0}
+.linkbtn:hover{border-color:var(--ink)}
+.rgrid,.agrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px);gap:20px 24px;align-items:start}
+.rcol{container-type:inline-size}
+.rbox{height:300px;height:clamp(230px,50cqw,440px);background:var(--stage);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.rgraph{height:280px;background:var(--stage);border:1px solid var(--line);border-radius:16px;margin-top:12px;overflow:hidden}
+.readout{position:absolute;left:10px;top:8px;font-size:14px;font-weight:700;background:color-mix(in srgb,var(--stage) 86%,transparent);padding:3px 9px;border-radius:9px;font-variant-numeric:tabular-nums;pointer-events:none}
+.plegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:var(--muted)}
+.plegend span{display:inline-flex;align-items:center;gap:6px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px}
+.field label{font-weight:700}
+.field output{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.field input{grid-column:1/-1;width:100%}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--stage);font-weight:700;min-height:44px;padding:0 16px;border-radius:12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.scroll{overflow-x:auto}
+.res td.n,.res th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.res td{font-size:15px}
+.res th,.res td{padding:7px 5px}
+.res td:first-child,.res td:nth-child(2){white-space:nowrap}
+.res .x{border:0;background:transparent;color:var(--muted);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:18px}
+.res .x:hover{background:var(--panel);color:var(--ink)}
+.res tr.ex td{color:var(--muted)}
+.an{margin:8px 0 0;padding-left:18px}
+.an li{margin:5px 0}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-bottom:10px}
+.pickers label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:var(--muted)}
+.pickers select{width:100%;font-size:16px;font-weight:400}
+.bath{height:360px;background:var(--stage);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.timer{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;min-width:4.2em}
+.rank{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.rank li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--panel)}
+.rank .pos{font-weight:700;font-size:18px}
+.rank .t{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rank small{display:block;color:var(--muted);font-size:13px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line);vertical-align:-1px;margin-right:4px}
+.quiz{display:grid;gap:14px;max-width:880px}
+.q h3{font-size:18px;font-weight:700;margin:0}
+.q ol{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.q button{width:100%;text-align:left;border:1px solid var(--line);background:var(--stage);min-height:46px;padding:9px 14px;border-radius:12px;cursor:pointer;font-size:16px;line-height:1.35}
+.q button:hover:not(:disabled){border-color:var(--ink)}
+.q button:disabled{cursor:default}
+.q button.right{border-color:var(--sel);background:var(--selbg);box-shadow:inset 0 0 0 1px var(--sel)}
+.q button.wrong{border-color:var(--warn);background:var(--warnbg)}
+.fb{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--panel)}
+.fb[hidden]{display:none}
+.score{font-size:18px;font-weight:700}
+.foot{padding-block:22px 30px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+.foot p{margin:4px 0;max-width:110ch}
+@media(max-width:1020px){
+.mgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"ctrls" "stage" "side"}
+.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.keys,.rgrid,.agrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+.mgrid{grid-template-areas:"stage" "ctrls" "side"}
+.brand p{margin-bottom:14px}
+.stage{height:max(280px,75cqw)}
+.play{flex-wrap:wrap}
+.play input[type=range]{flex:1 1 100%;order:9}
+.legend{display:none}
+.hint{display:none}
+.seg button{padding:3px 10px}
+th,td{padding:6px 5px}
+table{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="probe" hidden><span data-c="bg" style="color:var(--bg)"></span><span data-c="ink" style="color:var(--ink)"></span><span data-c="muted" style="color:var(--muted)"></span><span data-c="line" style="color:var(--line)"></span><span data-c="panel" style="color:var(--panel)"></span><span data-c="stage" style="color:var(--stage)"></span><span data-c="grid" style="color:var(--grid)"></span><span data-c="accent" style="color:var(--accent)"></span><span data-c="sel" style="color:var(--sel)"></span><span data-c="warn" style="color:var(--warn)"></span><span data-c="warnbg" style="color:var(--warnbg)"></span><span data-c="water" style="color:var(--water)"></span></div>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <h1>Nucleophilic substitution</h1>
+      <p>How halogenoalkanes react by S<sub>N</sub>2 and S<sub>N</sub>1, one electron pair at a time.</p>
+    </div>
+    <nav class="tabs" aria-label="Views">
+      <a href="#mechanism" data-view="mechanism">Mechanism</a>
+      <a href="#rate-lab" data-view="rate-lab">Rate experiment</a>
+      <a href="#silver-nitrate" data-view="silver-nitrate">Silver nitrate race</a>
+      <a href="#check" data-view="check">Check yourself</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="view" id="v-mechanism" data-view="mechanism" aria-label="Mechanism">
+  <div class="bench band">
+    <div class="wrap mgrid">
+      <div class="ctrls" id="m-ctrls">
+        <div class="ctl"><span class="lab" id="l-sub">Halogenoalkane</span>
+          <div class="seg" role="radiogroup" aria-labelledby="l-sub" data-k="sub">
+            <button type="button" role="radio" data-v="p"><b>Primary</b><small data-nm="p">1-bromobutane</small></button>
+            <button type="button" role="radio" data-v="s"><b>Secondary</b><small data-nm="s">2-bromobutane</small></button>
+            <button type="button" role="radio" data-v="t"><b>Tertiary</b><small data-nm="t">2-bromo-2-methylpropane</small></button>
+          </div></div>
+        <div class="ctl"><span class="lab" id="l-lg">Halogen</span>
+          <div class="seg" role="radiogroup" aria-labelledby="l-lg" data-k="lg">
+            <button type="button" role="radio" data-v="F">F</button><button type="button" role="radio" data-v="Cl">Cl</button><button type="button" role="radio" data-v="Br">Br</button><button type="button" role="radio" data-v="I">I</button>
+          </div></div>
+        <div class="ctl"><span class="lab" id="l-nu">Nucleophile</span>
+          <div class="seg" role="radiogroup" aria-labelledby="l-nu" data-k="nu">
+            <button type="button" role="radio" data-v="OH"><b>OH<sup>−</sup></b></button><button type="button" role="radio" data-v="CN"><b>CN<sup>−</sup></b></button><button type="button" role="radio" data-v="NH3"><b>NH<sub>3</sub></b></button><button type="button" role="radio" data-v="H2O"><b>H<sub>2</sub>O</b></button>
+          </div></div>
+        <div class="ctl"><span class="lab" id="l-mech">Mechanism</span>
+          <div class="seg" role="radiogroup" aria-labelledby="l-mech" data-k="mech">
+            <button type="button" role="radio" data-v="SN2"><b>S<sub>N</sub>2</b><small data-pr="SN2">predicted</small></button><button type="button" role="radio" data-v="SN1"><b>S<sub>N</sub>1</b><small data-pr="SN1">&nbsp;</small></button>
+          </div></div>
+      </div>
+      <div class="stagecol">
+        <div class="shead">
+          <div><div class="eqn" id="m-eqn"></div><div class="eqnames" id="m-names"></div></div>
+          <div class="stools">
+            <div class="seg sm" role="radiogroup" aria-label="Drawing style" data-k="mode"><button type="button" role="radio" data-v="model">3D model</button><button type="button" role="radio" data-v="formula">Displayed formula</button></div>
+            <button type="button" class="ibtn" id="m-reset-view" title="Reset the view" aria-label="Reset the view"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 0-7.4 5H2l3.5 4L9 9H6.8A6 6 0 1 1 6 12H4a8 8 0 1 0 8-8z"/></svg></button>
+          </div>
+        </div>
+        <div class="face" id="m-face" hidden><span>The nucleophile attacks the flat carbocation from the</span>
+          <div class="seg sm" role="radiogroup" aria-label="Face of attack" data-k="face"><button type="button" role="radio" data-v="L">left face</button><button type="button" role="radio" data-v="R">right face</button></div></div>
+        <div class="fig stage" id="m-stage-box"><canvas id="m-stage" tabindex="0" role="img" aria-label="Animated reaction mechanism. Drag to rotate."></canvas><div class="legend" id="m-legend"></div><div class="hint">Drag to rotate</div></div>
+        <div class="play">
+          <button type="button" class="ibtn" id="m-restart" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24"><path d="M5 5h2.4v14H5zM19 5v14L8.6 12z"/></svg></button>
+          <button type="button" class="ibtn" id="m-prev" aria-label="Previous step" title="Previous step"><svg viewBox="0 0 24 24"><path d="M11.5 5v14L2.5 12zM21.5 5v14l-9-7z"/></svg></button>
+          <button type="button" class="pbtn" id="m-play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg><span>Play</span></button>
+          <button type="button" class="ibtn" id="m-next" aria-label="Next step" title="Next step"><svg viewBox="0 0 24 24"><path d="M12.5 5v14l9-7zM2.5 5v14l9-7z"/></svg></button>
+          <input id="m-scrub" type="range" min="0" max="1000" value="300" aria-label="Reaction progress">
+          <select id="m-speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        </div>
+        <div class="steps" id="m-steps" aria-label="Steps"></div>
+        <div class="narr" id="m-narr" aria-live="polite"></div>
+        <div class="shows" id="m-shows"><span class="lab">Show</span>
+          <button type="button" class="tog" aria-pressed="true" data-s="arrows">Curly arrows</button>
+          <button type="button" class="tog" aria-pressed="true" data-s="charges">Partial charges</button>
+          <button type="button" class="tog" aria-pressed="true" data-s="lone">Lone pair</button>
+          <button type="button" class="tog" aria-pressed="true" data-s="tags">Labels</button>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="card" id="m-pred" aria-label="Prediction"></div>
+        <div class="card"><h3>Energy profile</h3><div class="fig ep"><canvas id="m-energy" role="img" aria-label="Energy profile with a dot marking the current point"></canvas></div><p class="cap" id="m-ep-cap"></p></div>
+        <div class="card" id="m-rate"></div>
+      </aside>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <h2>How to draw it in an exam</h2>
+      <p class="sublead" id="m-strip-lead"></p>
+      <div class="fig strip" id="m-strip-box"><canvas id="m-strip" role="img" aria-label="Exam-style mechanism"></canvas></div>
+      <p class="msg" id="m-strip-msg" hidden></p>
+    </div>
+  </div>
+  <div class="band bench">
+    <div class="wrap keys">
+      <div class="card">
+        <h3>S<sub>N</sub>2 and S<sub>N</sub>1 side by side</h3>
+        <div class="scroll"><table class="cmp">
+          <thead><tr><th></th><th>S<sub>N</sub>2</th><th>S<sub>N</sub>1</th></tr></thead>
+          <tbody>
+            <tr><td>Typical substrate</td><td>primary</td><td>tertiary</td></tr>
+            <tr><td>Steps</td><td>one, concerted</td><td>two</td></tr>
+            <tr><td>Passes through</td><td>a transition state only</td><td>a carbocation intermediate</td></tr>
+            <tr><td>Rate equation</td><td>rate = <i>k</i>[RX][Nu]</td><td>rate = <i>k</i>[RX]</td></tr>
+            <tr><td>Slow step involves</td><td>two species: bimolecular</td><td>one species: unimolecular</td></tr>
+            <tr><td>At a chiral carbon</td><td>inversion of configuration</td><td>racemic mixture</td></tr>
+          </tbody></table></div>
+        <p class="cap">Secondary halogenoalkanes react by both mechanisms.</p>
+      </div>
+      <div class="card">
+        <h3>A weaker C–X bond means faster substitution</h3>
+        <div class="bars" id="k-bars"></div>
+        <p class="cap">Rate: RI &gt; RBr &gt; RCl. The C–X bond has to break, so the lower its bond enthalpy, the lower the activation energy. Polarity does not decide it: C–F is the most polar bond but does not react. Average bond enthalpies in kJ mol<sup>−1</sup>, from the IB data booklet.</p>
+      </div>
+      <div class="card">
+        <h3>Stereochemistry</h3>
+        <p>S<sub>N</sub>2 is stereospecific. The nucleophile enters opposite the leaving group, so the other three groups flip over: inversion of configuration. One enantiomer of 2-bromobutane gives one enantiomer of butan-2-ol.</p>
+        <p>S<sub>N</sub>1 passes through a flat carbocation that is attacked from either face equally, so a chiral halogenoalkane gives a racemic mixture, which is not optically active.</p>
+        <button type="button" class="linkbtn" data-demo="SN2">Watch S<sub>N</sub>2 on 2-bromobutane</button><button type="button" class="linkbtn" data-demo="SN1">Watch S<sub>N</sub>1 on 2-bromobutane</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-rate-lab" data-view="rate-lab" aria-label="Rate experiment" hidden>
+  <div class="bench band">
+    <div class="wrap rgrid">
+      <div class="rcol">
+        <h2>Find the rate equation</h2>
+        <p class="sublead">Mix a halogenoalkane with hydroxide ions, then change one starting concentration at a time and compare the initial rates. The molecular view is a tiny sample of the mixture; the graph is the whole flask.</p>
+        <div class="fig rbox"><canvas id="r-box" role="img" aria-label="Molecular view of the reaction mixture"></canvas><div class="readout" id="r-readout"></div></div>
+        <div class="plegend" id="r-legend"></div>
+        <div class="fig rgraph"><canvas id="r-graph" role="img" aria-label="Concentration against time"></canvas></div>
+      </div>
+      <div class="stack">
+        <div class="card stack">
+          <div class="ctl"><span class="lab" id="l-rsub">Halogenoalkane</span>
+            <div class="seg" role="radiogroup" aria-labelledby="l-rsub" data-k="rsub">
+              <button type="button" role="radio" data-v="p"><b>Primary</b></button>
+              <button type="button" role="radio" data-v="s"><b>Secondary</b></button>
+              <button type="button" role="radio" data-v="t"><b>Tertiary</b></button>
+            </div><span class="cap" id="r-name"></span></div>
+          <div class="field"><label for="r-a">[RX]<sub>0</sub>, halogenoalkane</label><output id="r-a-out"></output><input id="r-a" type="range" min="0.05" max="0.25" step="0.05" value="0.10"></div>
+          <div class="field"><label for="r-b">[OH<sup>−</sup>]<sub>0</sub>, hydroxide</label><output id="r-b-out"></output><input id="r-b" type="range" min="0.05" max="0.25" step="0.05" value="0.10"></div>
+          <div class="btnrow">
+            <button type="button" class="btn main" id="r-run">Run</button>
+            <button type="button" class="btn" id="r-reset">Reset</button>
+            <button type="button" class="btn" id="r-rec">Record result</button>
+            <select id="r-speed" aria-label="Simulation speed"><option value="1">×1</option><option value="5" selected>×5</option><option value="20">×20</option></select>
+          </div>
+          <p class="cap" id="r-r0"></p>
+        </div>
+        <div class="card">
+          <h3>Results</h3>
+          <div class="scroll"><table class="res"><thead><tr><th>#</th><th>RX</th><th class="n">[RX]<sub>0</sub></th><th class="n">[OH<sup>−</sup>]<sub>0</sub></th><th class="n">Initial rate</th><th><span hidden>Remove</span></th></tr></thead><tbody id="r-rows"></tbody></table></div>
+          <p class="cap" id="r-cap">RX: 1° is 1-bromobutane, 2° is 2-bromobutane, 3° is 2-bromo-2-methylpropane. Concentrations in mol dm<sup>−3</sup>, rates in mol dm<sup>−3</sup> s<sup>−1</sup>.</p>
+          <details id="r-an"><summary>Compare my runs</summary><ul class="an" id="r-an-list"></ul></details>
+          <details id="r-rev"><summary>Show the rate equations</summary><ul class="an" id="r-rev-list"></ul></details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-silver-nitrate" data-view="silver-nitrate" aria-label="Silver nitrate race" hidden>
+  <div class="bench band">
+    <div class="wrap agrid">
+      <div>
+        <h2>Which halogenoalkane hydrolyses fastest?</h2>
+        <p class="sublead">Each tube holds ethanol and aqueous silver nitrate in a water bath at 50 °C. Water hydrolyses the halogenoalkane, and the halide ion released forms a silver halide precipitate. The sooner the tube clouds, the faster the reaction.</p>
+        <div class="pickers" id="a-pickers"></div>
+        <div class="fig bath"><canvas id="a-bath" role="img" aria-label="Four test tubes in a water bath"></canvas></div>
+        <div class="btnrow" style="margin-top:12px">
+          <button type="button" class="btn main" id="a-run">Start</button>
+          <button type="button" class="btn" id="a-reset">Reset</button>
+          <select id="a-speed" aria-label="Clock speed"><option value="1">×1</option><option value="10" selected>×10</option><option value="60">×60</option></select>
+          <span class="timer" id="a-time" aria-live="off">0:00</span>
+        </div>
+        <div class="btnrow" style="margin-top:10px"><span class="lab">Set up</span>
+          <button type="button" class="btn" data-pre="halo">Compare halogens</button>
+          <button type="button" class="btn" data-pre="class">Compare 1°, 2°, 3°</button>
+          <button type="button" class="btn" data-pre="mix">Mixed challenge</button>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card"><h3>Order of precipitation</h3><ol class="rank" id="a-rank"></ol></div>
+        <div class="card"><h3>What the tubes show</h3>
+          <p><b>Halogen.</b> C–I is the weakest bond (228 kJ mol<sup>−1</sup>), so iodoalkanes react fastest: RI &gt; RBr &gt; RCl. C–F (492) is too strong to break, and silver fluoride is soluble anyway, so that tube stays clear.</p>
+          <p><b>Primary, secondary, tertiary.</b> Water is a weak nucleophile, so the S<sub>N</sub>2 route is slow. Tertiary halogenoalkanes ionise by S<sub>N</sub>1 through a stabilised tertiary carbocation, so they react fastest: 3° &gt; 2° &gt; 1°.</p>
+          <p class="cap">R–X + H<sub>2</sub>O → R–OH + H<sup>+</sup> + X<sup>−</sup>, then Ag<sup>+</sup>(aq) + X<sup>−</sup>(aq) → AgX(s): AgCl white, AgBr cream, AgI yellow.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-check" data-view="check" aria-label="Check yourself" hidden>
+  <div class="bench band">
+    <div class="wrap">
+      <h2>Check yourself</h2>
+      <p class="sublead">Eight questions on nucleophilic substitution. Each answer is explained as soon as you choose it.</p>
+      <div class="quiz" id="q-list"></div>
+      <div class="btnrow" style="margin-top:16px"><span class="score" id="q-score" aria-live="polite"></span><button type="button" class="btn" id="q-reset">Start again</button></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p>Built for IB Chemistry, Reactivity 3.4: nucleophiles, nucleophilic substitution and heterolytic fission (SL), S<sub>N</sub>1 and S<sub>N</sub>2 mechanisms and the leaving group (HL), with the rate equations from Reactivity 2.2.</p>
+    <p>Bond enthalpies and bond lengths come from the IB Chemistry data booklet (first assessment 2025). Rate constants, energy profiles and precipitate times are illustrative models chosen to show the right trends, not measured data.</p>
+  </div>
+</footer>
+<script>
+(()=>{
+'use strict';
+/* ---------- utilities ---------- */
+const FONT='"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const D2R=Math.PI/180, TETS=Math.sqrt(8)/3;
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const seg=(p,a,b)=>clamp((p-a)/(b-a),0,1);
+const ease=t=>{t=clamp(t,0,1);return t<.5?4*t*t*t:1-((2-2*t)**3)/2;};
+const easeOut=t=>{t=clamp(t,0,1);return 1-(1-t)**3;};
+const easeIn=t=>{t=clamp(t,0,1);return t*t*t;};
+const fade=(p,a,b,c,d)=>p<=a||p>=d?0:p<b?(p-a)/(b-a):p<=c?1:(d-p)/(d-c);
+const vadd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const vmul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const vlen=a=>Math.hypot(a[0],a[1],a[2]);
+const vnorm=a=>{const l=vlen(a)||1;return [a[0]/l,a[1]/l,a[2]/l];};
+const vlerp=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+function basis(b,ref){
+  let e=vsub(ref,vmul(b,vdot(ref,b)));
+  if(vlen(e)<1e-6)e=Math.abs(b[0])<.9?vsub([1,0,0],vmul(b,b[0])):vsub([0,1,0],vmul(b,b[1]));
+  e=vnorm(e);return [e,vcross(b,e)];
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SN=n=>`S<sub>N</sub>${n}`;
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const REDUCED=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function hexRgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return [(n>>16)&255,(n>>8)&255,n&255];}
+function rgbArr(c){if(c[0]==='#')return hexRgb(c);const m=c.match(/[\d.]+/g)||[0,0,0];return [+m[0],+m[1],+m[2]];}
+function mix(c,t,to){const a=rgbArr(c),b=to==='w'?[255,255,255]:[0,0,0];return `rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(',')})`;}
+function rgba(c,a){const v=rgbArr(c);return `rgba(${v[0]},${v[1]},${v[2]},${a})`;}
+/* chemistry text: digits after a symbol become subscripts, a trailing sign becomes a charge */
+function chem(s){
+  s=s.replace(/->/g,'→');let o='';
+  for(let i=0;i<s.length;i++){
+    const c=s[i],pv=s[i-1],nx=s[i+1];
+    if(/[0-9]/.test(c)&&pv&&/[A-Za-z)\]0-9]/.test(pv))o+='<sub>'+c+'</sub>';
+    else if((c==='+'||c==='-')&&pv&&/[A-Za-z0-9)\]]/.test(pv)&&(nx===undefined||/[\s,.;)\]]/.test(nx)))o+='<sup>'+(c==='-'?'−':'+')+'</sup>';
+    else o+=esc(c);
+  }
+  return o;
+}
+function ftok(s){
+  const o=[];
+  for(let i=0;i<s.length;i++){
+    const c=s[i],pv=s[i-1],nx=s[i+1];
+    if(/[0-9]/.test(c)&&pv&&/[A-Za-z)\]0-9]/.test(pv))o.push([c,1]);
+    else if((c==='+'||c==='-'||c==='−')&&pv&&/[A-Za-z0-9)\]]/.test(pv)&&(nx===undefined||/[\s\])]/.test(nx)))o.push([c==='-'?'−':c,2]);
+    else o.push([c,0]);
+  }
+  return o;
+}
+const fontPx=(px,w)=>`${w||700} ${px}px ${FONT}`;
+function measureF(ctx,s,px,w){
+  const t=ftok(s);let x=0;
+  const ws=t.map(([c,k])=>{ctx.font=fontPx(k?Math.round(px*.66):px,w);const m=ctx.measureText(c).width;x+=m;return m;});
+  return {w:x,ws,t};
+}
+function drawF(ctx,s,x,y,px,o){
+  o=o||{};const M=measureF(ctx,s,px,o.w);let sx;
+  if(o.an!=null){let off=0;for(let i=0;i<o.an;i++)off+=M.ws[i];sx=x-off-M.ws[o.an]/2;}
+  else sx=o.align==='l'?x:o.align==='r'?x-M.w:x-M.w/2;
+  const base=y+px*.35;ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  if(o.col)ctx.fillStyle=o.col;
+  M.t.forEach(([c,k],i)=>{ctx.font=fontPx(k?Math.round(px*.66):px,o.w);ctx.fillText(c,sx,base+(k===1?px*.24:k===2?-px*.42:0));sx+=M.ws[i];});
+  return M.w;
+}
+function line(ctx,x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+function rrect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function fitCanvas(cv){
+  const r=cv.parentElement.getBoundingClientRect();
+  const W=Math.max(0,Math.round(r.width)),H=Math.max(0,Math.round(r.height));
+  const dpr=Math.min(2.5,window.devicePixelRatio||1);
+  const pw=Math.max(1,Math.round(W*dpr)),ph=Math.max(1,Math.round(H*dpr));
+  if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}
+  cv._W=W;cv._H=H;const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return ctx;
+}
+const PAL={};
+function readPal(){
+  $$('#probe span').forEach(s=>{PAL[s.dataset.c]=getComputedStyle(s).color;});
+  const b=rgbArr(PAL.bg||'#ffffff');PAL.dark=(b[0]*.299+b[1]*.587+b[2]*.114)<128;
+}
+
+/* ---------- chemistry data ---------- */
+const ELEM={
+  H:{c:'#f2f2ee',e:'#9ca1a7',r:.27,dk:'#e8e9eb'},
+  C:{c:'#3b4047',e:'#15181c',r:.42,dk:'#7b838e'},
+  N:{c:'#2e5fe0',e:'#183a91',r:.40,dk:'#6f93ff'},
+  O:{c:'#e03a30',e:'#8e1a13',r:.40,dk:'#ff6b5f'},
+  F:{c:'#86cc45',e:'#457f1b',r:.36,dk:'#a8e26f'},
+  Cl:{c:'#2fae48',e:'#15692a',r:.48,dk:'#5fd57a'},
+  Br:{c:'#9a2a20',e:'#53110b',r:.54,dk:'#d9584b'},
+  I:{c:'#7a3ca4',e:'#3f175c',r:.60,dk:'#b98ae0'}
+};
+const LBL_L={O:'#c22a20',N:'#2346c2',F:'#3b7a15',Cl:'#1a8435',Br:'#8e2217',I:'#692d91'};
+const LBL_D={O:'#ff7d71',N:'#8aa8ff',F:'#a9e370',Cl:'#71dd8b',Br:'#f28f84',I:'#c8a0f2'};
+const HALO={
+  F:{name:'fluoro',ion:'fluoride',len:1.38,be:492},
+  Cl:{name:'chloro',ion:'chloride',len:1.77,be:324,ppt:{f:'AgCl',c:'white',col:'#fbfbf8'}},
+  Br:{name:'bromo',ion:'bromide',len:1.94,be:285,ppt:{f:'AgBr',c:'cream',col:'#e8d596'}},
+  I:{name:'iodo',ion:'iodide',len:2.14,be:228,ppt:{f:'AgI',c:'yellow',col:'#f0c832'}}
+};
+const SUBS={
+  p:{cls:'primary',Cls:'Primary',deg:'1°',groups:['C3','H','H'],name:x=>`1-${HALO[x].name}butane`,f:g=>`CH3CH2CH2CH2${g}`,alc:'butan-1-ol',nit:'pentanenitrile',amine:'butan-1-amine'},
+  s:{cls:'secondary',Cls:'Secondary',deg:'2°',groups:['C2','C1','H'],name:x=>`2-${HALO[x].name}butane`,f:g=>HALO[g]?`CH3CH2CH${g}CH3`:`CH3CH2CH(${g})CH3`,alc:'butan-2-ol',nit:'2-methylbutanenitrile',amine:'butan-2-amine'},
+  t:{cls:'tertiary',Cls:'Tertiary',deg:'3°',groups:['C1','C1','C1'],name:x=>`2-${HALO[x].name}-2-methylpropane`,f:g=>`(CH3)3C${g}`,alc:'2-methylpropan-2-ol',nit:'2,2-dimethylpropanenitrile',amine:'2-methylpropan-2-amine'}
+};
+const NUS={
+  OH:{atom:'O',q:-1,f:'OH-',name:'hydroxide ion',g:'OH',pk:'alc',bl:1.43,rts:2.02,cond:'warm aqueous sodium hydroxide',att:[{el:'H',len:.96,ang:108.5,psi:0}]},
+  CN:{atom:'C',q:-1,f:'CN-',name:'cyanide ion',g:'CN',pk:'nit',bl:1.47,rts:2.08,cond:'potassium cyanide in ethanol, heated under reflux',att:[{el:'N',len:1.16,ang:180,psi:0,t:3}]},
+  NH3:{atom:'N',q:0,f:'NH3',name:'ammonia',g:'NH2',pk:'amine',bl:1.47,rts:2.05,cond:'excess ammonia in ethanol, heated in a sealed tube',base:'NH3',baseH:'NH4+',att:[{el:'H',len:1.01,ang:110,psi:0},{el:'H',len:1.01,ang:110,psi:120},{el:'H',len:1.01,ang:110,psi:240}]},
+  H2O:{atom:'O',q:0,f:'H2O',name:'water',g:'OH',pk:'alc',bl:1.43,rts:2.02,cond:'warm water',base:'H2O',baseH:'H3O+',att:[{el:'H',len:.96,ang:122,psi:0},{el:'H',len:.96,ang:122,psi:180}]}
+};
+const GL={C1:['CH3','H3C'],C2:['C2H5','H5C2'],C3:['C3H7','H7C3']};
+const ATOMNAME={O:'oxygen',N:'nitrogen',C:'carbon'};
+
+/* alkyl group atoms: a staggered zig-zag chain grown along dir from the central carbon */
+function alkyl(n,dir,ref){
+  const atoms=[{el:'C',pos:vmul(dir,1.54)}],bonds=[[-1,0]];
+  let prev=[0,0,0],pprev=null,cur=atoms[0].pos,b=dir,ci=0;
+  for(let i=1;i<=n;i++){
+    const q=pprev?vsub(pprev,prev):ref;
+    const [e1,e2]=basis(b,q),last=i===n;let np=null,nb=null,ni=-1;
+    [Math.PI,Math.PI/3,-Math.PI/3].forEach((th,k)=>{
+      const d=vadd(vmul(b,1/3),vadd(vmul(e1,TETS*Math.cos(th)),vmul(e2,TETS*Math.sin(th))));
+      if(k===0&&!last){np=vadd(cur,vmul(d,1.54));nb=d;atoms.push({el:'C',pos:np});ni=atoms.length-1;bonds.push([ci,ni]);}
+      else{atoms.push({el:'H',pos:vadd(cur,vmul(d,1.09))});bonds.push([ci,atoms.length-1]);}
+    });
+    if(last)break;
+    pprev=prev;prev=cur;cur=np;b=nb;ci=ni;
+  }
+  return {atoms,bonds};
+}
+
+/* ---------- mechanism model ---------- */
+function feasible(s){
+  if(s.mech==='SN2'){if(s.sub==='t')return 'steric';if(s.lg==='F')return 'strong';return 'ok';}
+  if(s.sub==='p')return 'unstable';if(s.lg==='F')return 'strong';return 'ok';
+}
+function predicted(s){if(s.lg==='F')return 'none';return s.sub==='p'?'SN2':s.sub==='t'?'SN1':'both';}
+function phases(s){
+  const st=feasible(s),neu=NUS[s.nu].q===0;
+  if(s.mech==='SN2'){
+    if(st==='ok'){
+      const L=[{k:'reac',a:0,b:.12,s:.06,t:'Reactants'},{k:'appr',a:.12,b:.32,s:.30,t:'Backside attack'},{k:'att',a:.32,b:.46,s:.41,t:'Bonds change'},{k:'ts',a:.46,b:.56,s:.51,t:'Transition state'},{k:'dep',a:.56,b:.74,s:.68,t:'Leaving group goes'},{k:'prod',a:.74,b:neu?.86:1.001,s:neu?.84:.97,t:'Products'}];
+      if(neu)L.push({k:'hp',a:.86,b:1.001,s:.97,t:'Loses H⁺'});
+      return L;
+    }
+    if(st==='steric')return [{k:'reac',a:0,b:.14,s:.07,t:'Reactants'},{k:'appr',a:.14,b:.42,s:.36,t:'Approach'},{k:'blk',a:.42,b:.62,s:.56,t:'Blocked'},{k:'ret',a:.62,b:.86,s:.74,t:'Bounces off'},{k:'none',a:.86,b:1.001,s:.95,t:'No reaction'}];
+    return [{k:'reac',a:0,b:.12,s:.06,t:'Reactants'},{k:'appr',a:.12,b:.32,s:.28,t:'Approach'},{k:'try',a:.32,b:.56,s:.50,t:'C–F holds'},{k:'ret',a:.56,b:.84,s:.72,t:'Bounces off'},{k:'none',a:.84,b:1.001,s:.95,t:'No reaction'}];
+  }
+  if(st==='ok'){
+    const L=[{k:'reac',a:0,b:.10,s:.08,t:'Reactants'},{k:'ion',a:.10,b:.34,s:.24,t:'Step 1: C–X breaks'},{k:'cat',a:.34,b:.48,s:.42,t:'Carbocation'},{k:'att',a:.48,b:.68,s:.58,t:'Step 2: attack'},{k:'prod',a:.68,b:neu?.86:1.001,s:neu?.82:.97,t:'Products'}];
+    if(neu)L.push({k:'hp',a:.86,b:1.001,s:.97,t:'Loses H⁺'});
+    return L;
+  }
+  return [{k:'reac',a:0,b:.12,s:.06,t:'Reactants'},{k:'str',a:.12,b:.46,s:.40,t:'C–X stretches'},{k:'back',a:.46,b:.70,s:.60,t:'Snaps back'},{k:'none',a:.70,b:1.001,s:.9,t:'No reaction'}];
+}
+function params(s,p){
+  const st=feasible(s),N=NUS[s.nu],cx=HALO[s.lg].len,far=s.far||6,neu=N.q===0,E=ease;
+  const g={st,u:-1/3,xPos:[cx,0,0],nuPos:[-far,0,0],nuDir:[1,0,0],bondNu:0,bondX:2,qC:0,dC:null,qX:0,dX:null,qN:N.q,dN:null,lp:1,arr:{nuC:0,cx:0,dep:0},br:0,brq:N.q,orb:0,hp:0,block:0,blockKind:null,xr:0,tags:[]};
+  if(s.mech==='SN2'){
+    let rN=far;
+    const rt=a=>[{id:'N0',t:'nucleophile',dx:0,dy:1,a},{id:'C',t:'δ+ carbon',dx:0,dy:1,d:1.45,a},{id:'X',t:'leaving group',dx:.9,dy:.45,a}];
+    if(st==='ok'){
+      const rTS=N.rts,xTS=cx*1.22;
+      rN=p<.12?far:p<.32?lerp(far,3.3,E(seg(p,.12,.32))):p<.46?lerp(3.3,rTS,E(seg(p,.32,.46))):p<.56?rTS:p<.74?lerp(rTS,N.bl,E(seg(p,.56,.74))):N.bl;
+      const rX=p<.32?cx:p<.46?lerp(cx,xTS,E(seg(p,.32,.46))):p<.56?xTS:p<.74?lerp(xTS,cx+2.4,E(seg(p,.56,.74))):lerp(cx+2.4,far,easeOut(seg(p,.74,.9)));
+      g.xPos=[rX,0,0];
+      g.u=p<.32?-1/3:p<.46?lerp(-1/3,0,E(seg(p,.32,.46))):p<.56?0:p<.74?lerp(0,1/3,E(seg(p,.56,.74))):1/3;
+      g.bondNu=p<.38?0:p<.62?1:2;
+      g.bondX=p<.40?2:p<.64?1:0;
+      if(p<.40){g.dC=p<.36?'+':null;g.dX='-';}
+      else if(p<.62){g.qN=0;g.dN=neu?'+':'-';g.dX='-';}
+      else{g.qN=neu?1:0;g.qX=-1;}
+      g.lp=p<.38?1:0;
+      g.arr.nuC=g.arr.cx=fade(p,.22,.28,.40,.45);
+      g.br=fade(p,.43,.47,.57,.61);
+      if(neu){g.hp=seg(p,.88,1);g.arr.dep=fade(p,.83,.86,.89,.92);if(p>=.93)g.qN=0;}
+      g.xr=p<.12?lerp(0,.06,p/.12):p<.32?lerp(.06,.18,seg(p,.12,.32)):p<.46?lerp(.18,.5,E(seg(p,.32,.46))):p<.56?.5:p<.74?lerp(.5,.84,E(seg(p,.56,.74))):lerp(.84,1,seg(p,.74,1));
+      g.tags=rt(fade(p,-1,0,.34,.38));
+    }else if(st==='steric'){
+      rN=p<.14?far:p<.42?lerp(far,3.35,E(seg(p,.14,.42))):p<.52?lerp(3.35,3.0,easeOut(seg(p,.42,.52))):p<.62?3.0+.05*Math.sin((p-.52)*70):p<.86?lerp(3.0,far,E(seg(p,.62,.86))):far;
+      g.dC='+';g.dX='-';
+      g.block=fade(p,.44,.50,.66,.74);g.blockKind='steric';
+      g.xr=p<.14?lerp(0,.06,p/.14):p<.52?lerp(.06,.3,E(seg(p,.14,.52))):p<.62?.3:p<.86?lerp(.3,0,E(seg(p,.62,.86))):0;
+      g.tags=rt(fade(p,-1,0,.30,.36)).concat([{id:'N0',t:'blocked by CH₃ groups',dx:0,dy:1,a:g.block,warn:1}]);
+    }else{
+      rN=p<.12?far:p<.32?lerp(far,3.3,E(seg(p,.12,.32))):p<.48?lerp(3.3,2.45,E(seg(p,.32,.48))):p<.56?2.45:p<.84?lerp(2.45,far,E(seg(p,.56,.84))):far;
+      const k=p<.32?0:p<.48?E(seg(p,.32,.48)):p<.56?1:p<.70?1-E(seg(p,.56,.70)):0;
+      g.xPos=[cx*(1+.12*k),0,0];g.u=-1/3+.12*k;
+      g.dC='+';g.dX='-';
+      g.block=fade(p,.44,.48,.58,.64);g.blockKind='strong';
+      g.xr=p<.12?lerp(0,.06,p/.12):p<.48?lerp(.06,.34,E(seg(p,.12,.48))):p<.56?.34:p<.84?lerp(.34,0,E(seg(p,.56,.84))):0;
+      g.tags=rt(fade(p,-1,0,.26,.32)).concat([{id:'X',t:'C–F: 492 kJ mol⁻¹',dx:0,dy:-1,a:g.block,warn:1}]);
+    }
+    g.nuPos=[-rN,0,0];g.nuDir=[1,0,0];
+  }else{
+    const side=s.face==='R'?1:-1;
+    const Wt=[side*Math.min(4.6,far-.5),-2.5,.5],bob=[0,.07*Math.sin(p*38),0];
+    const rt=a=>[{id:'C',t:'δ+ carbon',dx:0,dy:1,d:1.45,a},{id:'X',t:'leaving group',dx:.9,dy:.45,a},{id:'N0',t:'nucleophile',dx:0,dy:1,d:.9,a}];
+    if(st==='ok'){
+      const XF=[Math.min(5.2,far-.3),2.3,-.4];
+      g.xPos=p<.10?[cx,0,0]:p<.30?[lerp(cx,3.6,easeIn(seg(p,.10,.30))),0,0]:vlerp([3.6,0,0],XF,E(seg(p,.30,.46)));
+      g.u=p<.10?-1/3:p<.30?lerp(-1/3,0,E(seg(p,.10,.30))):p<.50?0:p<.66?lerp(0,-side/3,E(seg(p,.50,.66))):-side/3;
+      const A=[side*3.0,0,0],B=[side*N.bl,0,0];
+      g.nuPos=p<.48?vadd(Wt,bob):p<.58?vlerp(Wt,A,E(seg(p,.48,.58))):p<.66?vlerp(A,B,E(seg(p,.58,.66))):B;
+      g.bondX=p<.15?2:p<.26?1:0;
+      g.bondNu=p<.60?0:p<.64?1:2;
+      g.dX=p<.26?'-':null;g.qX=p<.26?0:-1;
+      g.dC=p<.20?'+':null;g.qC=p>=.26&&p<.64?1:0;
+      g.qN=p<.64?N.q:(neu?1:0);
+      g.lp=p<.60?1:0;
+      g.arr.cx=fade(p,.02,.06,.16,.21);
+      g.arr.nuC=fade(p,.52,.56,.62,.66);
+      g.orb=fade(p,.27,.33,.55,.61);
+      if(neu){g.hp=seg(p,.88,1);g.arr.dep=fade(p,.83,.86,.89,.92);if(p>=.93)g.qN=0;}
+      g.xr=p<.10?lerp(0,.05,p/.10):p<.30?lerp(.05,.44,E(seg(p,.10,.30))):p<.48?lerp(.44,.5,seg(p,.30,.48)):p<.66?lerp(.5,.86,E(seg(p,.48,.66))):lerp(.86,1,seg(p,.66,1));
+      g.tags=rt(fade(p,-1,0,.09,.12)).concat([{id:'C',t:'carbocation',dx:0,dy:1,d:1.45,a:fade(p,.30,.35,.47,.51)}]);
+    }else{
+      const k=p<.12?0:p<.42?E(seg(p,.12,.42)):p<.48?1:p<.70?1-E(seg(p,.48,.70)):0;
+      g.xPos=[cx*(1+.30*k),0,0];g.u=-1/3+.14*k;
+      g.bondX=k>.6?1:2;
+      g.dC='+';g.dX='-';
+      g.nuPos=vadd(Wt,bob);
+      g.block=fade(p,.34,.40,.58,.64);g.blockKind=st;
+      g.xr=p<.12?lerp(0,.05,p/.12):p<.42?lerp(.05,.22,E(seg(p,.12,.42))):p<.48?.22:p<.70?lerp(.22,0,E(seg(p,.48,.70))):0;
+      g.tags=rt(fade(p,-1,0,.10,.14)).concat([st==='unstable'?{id:'C',t:'1° carbocation: too unstable',dx:0,dy:1,d:1.45,a:g.block,warn:1}:{id:'X',t:'C–F: 492 kJ mol⁻¹',dx:0,dy:-1,a:g.block,warn:1}]);
+    }
+    g.nuDir=vnorm(vmul(g.nuPos,-1));
+  }
+  return g;
+}
+function build(s,g){
+  const atoms=[],bonds=[],S=SUBS[s.sub],N=NUS[s.nu];
+  atoms.push({id:'C',el:'C',pos:[0,0,0],role:'c',q:g.qC,dq:g.dC});
+  const sn=Math.sqrt(Math.max(0,1-g.u*g.u));
+  S.groups.forEach((gk,i)=>{
+    const ph=i*2*Math.PI/3,d=[g.u,sn*Math.cos(ph),sn*Math.sin(ph)];
+    if(gk==='H'){atoms.push({id:'G'+i,el:'H',pos:vmul(d,1.09),role:'grp',gk:'H'});bonds.push({a:'C',b:'G'+i,st:1});return;}
+    const ch=alkyl({C1:1,C2:2,C3:3}[gk],d,[1,0,0]);
+    const id=j=>j===0?'G'+i:`G${i}_${j}`;
+    ch.atoms.forEach((at,j)=>atoms.push({id:id(j),el:at.el,pos:at.pos,role:j===0?'grp':'gx',gk:j===0?gk:null,fm:j===0,blk:s.sub==='t'&&at.el==='H'&&at.pos[0]<-.25}));
+    ch.bonds.forEach(([x,y])=>bonds.push({a:x<0?'C':id(x),b:id(y),st:x<0?1:0,fm:x<0}));
+  });
+  if(!g.hideX){
+    atoms.push({id:'X',el:s.lg,pos:g.xPos,role:'x',q:g.qX,dq:g.dX});
+    if(g.bondX>0)bonds.push({a:'C',b:'X',k:g.bondX===1?'p':'s',st:g.bondX===2?1:0});
+  }
+  if(!g.hideNu){
+    atoms.push({id:'N0',el:N.atom,pos:g.nuPos,role:'nu',q:g.qN,dq:g.dN,lp:g.lp});
+    const t=g.nuDir,[e1,e2]=basis(t,[0,1,0]);
+    N.att.forEach((at,j)=>{
+      const a=at.ang*D2R,ps=at.psi*D2R;
+      const dir=vadd(vmul(t,Math.cos(a)),vadd(vmul(e1,Math.sin(a)*Math.cos(ps)),vmul(e2,Math.sin(a)*Math.sin(ps))));
+      let pos=vadd(g.nuPos,vmul(dir,at.len)),alpha=1,role='nx',q=0,ba=1;
+      if(j===0&&N.q===0&&(g.hp>0||g.hpD!=null)){
+        const dd=g.hpD!=null?g.hpD:3*easeOut(seg(g.hp,0,.7));
+        pos=vadd(g.nuPos,vmul(dir,at.len+dd));ba=g.hpD!=null?0:1-seg(g.hp,0,.3);q=(g.hpD!=null||g.hp>.25)?1:0;role='hp';alpha=g.hpD!=null?1:1-.45*seg(g.hp,.7,1);
+      }
+      atoms.push({id:'N'+(j+1),el:at.el,pos,role,q,alpha});
+      if(ba>0)bonds.push({a:'N0',b:'N'+(j+1),k:at.t===3?'t':'s',st:1,alpha:ba});
+    });
+    if(g.bondNu>0)bonds.push({a:'C',b:'N0',k:g.bondNu===1?'p':'s',st:0});
+  }
+  return {atoms,bonds,arrows:[{k:'nuC',a:g.arr.nuC},{k:'cx',a:g.arr.cx},{k:'dep',a:g.arr.dep}],br:g.br,brq:g.brq,orb:g.orb,block:g.block,blockKind:g.blockKind,tags:g.tags,xr:g.xr,st:g.st};
+}
+function frame(s,p,ov){
+  const g=params(s,p);
+  if(ov){
+    if(ov.arr)Object.assign(g.arr,ov.arr);
+    if(ov.br!=null)g.br=ov.br;
+    if(ov.orb!=null)g.orb=ov.orb;
+    if(ov.xPos)g.xPos=ov.xPos;
+    if(ov.nuPos){g.nuPos=ov.nuPos;g.nuDir=vnorm(vmul(ov.nuPos,-1));}
+    if(ov.hideX)g.hideX=1;
+    if(ov.hideNu)g.hideNu=1;
+    if(ov.notags)g.tags=[];
+    if(ov.hpD!=null)g.hpD=ov.hpD;
+  }
+  return build(s,g);
+}
+function profileOf(s){
+  const st=feasible(s),lgF={I:.84,Br:.92,Cl:1,F:1.2}[s.lg],dH=-.36;
+  if(s.mech==='SN2'){
+    const Ea=st==='ok'?lgF*(s.sub==='s'?1.12:1):st==='steric'?2.6:2.2;
+    return {st,pts:[[0,0],[.1,0],[.5,Ea],[.9,dH],[1,dH]],peaks:[.5],valley:null,Ea,dH};
+  }
+  const Ea1=st==='ok'?lgF*(s.sub==='s'?1.12:.97):st==='unstable'?2.5:2.2,Ei=Ea1*.58,Ea2=Ei+.16;
+  return {st,pts:[[0,0],[.08,0],[.30,Ea1],[.5,Ei],[.68,Ea2],[.9,dH],[1,dH]],peaks:[.30,.68],valley:.5,Ea:Ea1,dH};
+}
+function evalPts(pts,x){
+  if(x<=pts[0][0])return pts[0][1];
+  for(let i=0;i<pts.length-1;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1];if(x<=x1){const t=(x-x0)/(x1-x0),sm=t*t*(3-2*t);return y0+(y1-y0)*sm;}}
+  return pts[pts.length-1][1];
+}
+function stripDef(s){
+  const st=feasible(s),N=NUS[s.nu],neu=N.q===0,cx=HALO[s.lg].len;
+  if(st!=='ok')return null;
+  if(s.mech==='SN2'){
+    const fr=[{p:.30,ov:{arr:{nuC:1,cx:1,dep:0},br:0,notags:1,nuPos:[-3.15,0,0]}},{p:.51,ov:{arr:{nuC:0,cx:0,dep:0},br:1,notags:1}}];
+    const ar=[{a:'',b:''},{a:'',b:''}];
+    if(neu){fr.push({p:.80,ov:{arr:{nuC:0,cx:0,dep:1},notags:1,xPos:[cx+1.5,0,0]}});fr.push({p:1,ov:{notags:1,hideX:1,hpD:1.25}});ar.push({a:'− H+',b:''});}
+    else fr.push({p:1,ov:{notags:1,xPos:[cx+1.5,0,0]}});
+    return {fr,ar};
+  }
+  const side=s.face==='R'?1:-1;
+  const fr=[{p:.08,ov:{arr:{cx:1,nuC:0,dep:0},notags:1,hideNu:1}},{p:.50,ov:{arr:{nuC:1,cx:0,dep:0},notags:1,hideX:1,orb:0,nuPos:[side*3.1,0,0]}}];
+  const ar=[{a:'slow',b:`+ ${s.lg}-`},{a:'fast',b:''}];
+  if(neu){fr.push({p:.80,ov:{arr:{dep:1,nuC:0,cx:0},notags:1,hideX:1}});fr.push({p:1,ov:{notags:1,hideX:1,hpD:1.25}});ar.push({a:'− H+',b:''});}
+  else fr.push({p:1,ov:{notags:1,hideX:1}});
+  return {fr,ar};
+}
+
+/* ---------- words ---------- */
+function names(s){
+  const S=SUBS[s.sub],N=NUS[s.nu],H=HALO[s.lg];
+  return {rx:S.name(s.lg),prod:S[N.pk],nu:chem(N.f),atomName:ATOMNAME[N.atom],Xi:`${s.lg}<sup>−</sup>`,ion:H.ion,rxF:chem(S.f(s.lg)),prodF:chem(S.f(N.g))};
+}
+function eqnHTML(s){
+  const n=names(s);
+  if(s.nu==='NH3')return `${n.rxF} + 2NH<sub>3</sub> → ${n.prodF} + NH<sub>4</sub><sup>+</sup> + ${n.Xi}`;
+  if(s.nu==='H2O')return `${n.rxF} + H<sub>2</sub>O → ${n.prodF} + H<sup>+</sup> + ${n.Xi}`;
+  return `${n.rxF} + ${n.nu} → ${n.prodF} + ${n.Xi}`;
+}
+function eqnNames(s){
+  const n=names(s),N=NUS[s.nu];
+  if(s.nu==='NH3')return `${n.rx} + ammonia → ${n.prod} + ammonium ion + ${n.ion} ion`;
+  if(s.nu==='H2O')return `${n.rx} + water → ${n.prod} + hydrogen ion + ${n.ion} ion`;
+  return `${n.rx} + ${N.name} → ${n.prod} + ${n.ion} ion`;
+}
+function narr(s,k){
+  const n=names(s),st=feasible(s),N=NUS[s.nu],neu=N.q===0,X=s.lg;
+  const lpLine=neu?`${n.nu} is neutral, but the lone pair on its ${n.atomName} atom lets it act as a nucleophile.`:`${n.nu} has a lone pair on ${n.atomName} to donate: it is the nucleophile.`;
+  const polar=`The C–${X} bond is polar: ${X} is more electronegative than carbon, so the carbon is δ+.`;
+  const strongF='C–F is the strongest carbon–halogen bond: 492 kJ mol<sup>−1</sup>, against 324 for C–Cl, 285 for C–Br and 228 for C–I.';
+  const deprot=neu?{h:'Loss of H<sup>+</sup>',p:`The ${n.atomName} now carries a positive charge, so an ${N.atom}–H bond breaks and H<sup>+</sup> is taken by another ${chem(N.base)} molecule, forming ${chem(N.baseH)}. This leaves neutral ${n.prod}.`}:null;
+  const prodStart=neu?`The first product carries a positive charge on ${n.atomName}. `:`${cap(n.prod)} and ${n.Xi} form. `;
+  let T;
+  if(s.mech==='SN2'){
+    if(st==='ok')T={
+      reac:{h:'Reactants',p:`${polar} ${lpLine}`},
+      appr:{h:'Backside attack',p:`${n.nu} approaches the δ+ carbon from the side opposite the ${X} atom. The curly arrows show the two electron pairs about to move: from the nucleophile to carbon, and from the C–${X} bond onto ${X}.`+(s.sub==='s'?' Two alkyl groups make the back of this carbon more crowded than in a primary halogenoalkane, so this route is slower.':'')},
+      att:{h:'One step',p:`The new C–${N.atom} bond forms while the C–${X} bond breaks, at the same time. No intermediate forms: the mechanism is concerted, a single step.`},
+      ts:{h:'Transition state',p:`Carbon is partly bonded to both ${N.atom} and ${X} (dashed bonds) and the other three groups lie flat. It is drawn in square brackets with ‡${neu?'':' and the overall negative charge'}. It lasts an instant and cannot be isolated.`},
+      dep:{h:'Heterolytic fission',p:`Both electrons of the C–${X} bond go to ${X}, which leaves as ${n.Xi}. The three groups flip over like an umbrella in the wind: inversion of configuration.`},
+      prod:{h:'Products',p:prodStart+`Rate = <i>k</i>[RX][Nu]: both species take part in the one rate-determining step, so ${SN(2)} is bimolecular.`+(s.sub==='s'?` One enantiomer of ${n.rx} gives one enantiomer of ${n.prod}, with inverted configuration: ${SN(2)} is stereospecific.`:'')},
+      hp:deprot};
+    else if(st==='steric'){const no={h:`No reaction by ${SN(2)}`,p:`Tertiary halogenoalkanes do not react by ${SN(2)}. They react by ${SN(1)} instead, through a stable tertiary carbocation.`,act:{t:`Show ${SN(1)}`,f:'SN1'}};T={
+      reac:{h:'Reactants',p:`${polar} ${lpLine} However, this carbon carries three bulky CH<sub>3</sub> groups.`},
+      appr:{h:'Approach',p:`${n.nu} heads for the back of the carbon, opposite the ${X} atom.`},
+      blk:{h:'Blocked',p:'Three bulky methyl groups crowd the back of the carbon (steric hindrance). The nucleophile cannot get close enough to form a bond.'},
+      ret:no,none:no};}
+    else{const no={h:'No reaction',p:'Fluoroalkanes do not undergo nucleophilic substitution under school-lab conditions. The weaker the C–X bond, the faster the reaction: RI &gt; RBr &gt; RCl.',act:{t:'Try bromine',f:'Br'}};T={
+      reac:{h:'Reactants',p:strongF},
+      appr:{h:'Approach',p:`${n.nu} approaches the back of the δ+ carbon.`},
+      try:{h:'The C–F bond holds',p:'Breaking C–F needs so much energy that the activation energy is far too high. The nucleophile cannot displace fluorine.'},
+      ret:no,none:no};}
+  }else{
+    if(st==='ok')T={
+      reac:{h:'Reactants',p:(s.sub==='t'?`Three alkyl groups block backside attack on this carbon, but they can stabilise a carbocation, so the reaction goes by ${SN(1)}.`:`Secondary halogenoalkanes react by both mechanisms. This is the ${SN(1)} route; switch to ${SN(2)} to compare.`)+` The curly arrow shows the C–${X} bond pair moving onto ${X}.`},
+      ion:{h:'Step 1 (slow)',p:`The C–${X} bond breaks heterolytically: both electrons go to ${X}, forming ${n.Xi} and a carbocation. The nucleophile takes no part in this rate-determining step.`},
+      cat:{h:'Carbocation intermediate',p:s.sub==='t'?'Three alkyl groups push electron density towards C<sup>+</sup> (positive inductive effect), stabilising this tertiary carbocation. It is planar (120°), with an empty p orbital above and below the plane.':'Only two alkyl groups stabilise this secondary carbocation, so it forms more slowly than a tertiary one. It is planar (120°), with an empty p orbital above and below the plane.'},
+      att:{h:'Step 2 (fast)',p:`${n.nu} donates a lone pair to the empty p orbital of C<sup>+</sup>. The carbocation is flat, so attack from either face is equally likely; here it attacks from the ${s.face==='R'?'right':'left'}.`},
+      prod:{h:'Products',p:prodStart+`Rate = <i>k</i>[RX]: only the halogenoalkane is in the rate-determining step, so ${SN(1)} is unimolecular and [Nu] does not affect the rate.`+(s.sub==='s'?` Both faces are attacked equally, so one enantiomer of ${n.rx} gives a racemic mixture: equal amounts of both enantiomers, with no optical activity.`:' The carbon carries three identical CH<sub>3</sub> groups, so attack from either face gives the same product.')},
+      hp:deprot};
+    else if(st==='unstable'){const no={h:`No reaction by ${SN(1)}`,p:`Primary halogenoalkanes react by ${SN(2)} instead: the back of the carbon is open to the nucleophile.`,act:{t:`Show ${SN(2)}`,f:'SN2'}};T={
+      reac:{h:'Reactants',p:'Could this primary halogenoalkane ionise to form a carbocation?'},
+      str:{h:`C–${X} stretches`,p:`Breaking the C–${X} bond would leave a primary carbocation, with only one alkyl group to stabilise it. That ion is far too unstable, so the activation energy is far too high.`},
+      back:no,none:no};}
+    else{const no={h:'No reaction',p:'Fluoroalkanes do not undergo nucleophilic substitution under school-lab conditions. Try Cl, Br or I.',act:{t:'Try bromine',f:'Br'}};T={
+      reac:{h:'Reactants',p:strongF},
+      str:{h:'The C–F bond holds',p:'C–F is too strong to break, so no carbocation forms.'},
+      back:no,none:no};}
+  }
+  return T[k]||T.reac;
+}
+
+/* ---------- drawing ---------- */
+const elCol=el=>PAL.dark?ELEM[el].dk:ELEM[el].c;
+const elEdge=el=>PAL.dark?mix(ELEM[el].dk,.5,'b'):ELEM[el].e;
+const lblCol=el=>el==='C'||el==='H'?PAL.ink:((PAL.dark?LBL_D:LBL_L)[el]||PAL.ink);
+function rotP(S,p){
+  const cy=Math.cos(S.yaw),sy=Math.sin(S.yaw),cp=Math.cos(S.pitch),sp=Math.sin(S.pitch);
+  const x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy,y=p[1];
+  return [x,y*cp-z*sp,y*sp+z*cp];
+}
+function projP(S,p){const r=rotP(S,p),f=S.D?S.D/(S.D-r[2]):1;return {x:S.cx+r[0]*S.scale*f,y:S.cy-r[1]*S.scale*f,z:r[2],f};}
+const isGrp=a=>a.role==='grp'&&a.gk&&a.gk!=='H';
+function fLabel(a,map){
+  if(isGrp(a)){const C=map.C,dx=a.s.x-C.s.x,dy=a.s.y-C.s.y,rev=dx<-4&&Math.abs(dx)>.45*Math.abs(dy),L=GL[a.gk];return rev?{t:L[1],an:2}:{t:L[0],an:0};}
+  return {t:a.el,an:0};
+}
+const fRad=(a,ls)=>a.el.length>1&&!isGrp(a)?ls*.66:ls*.5;
+const aRad=(a,S,O)=>O.mode==='model'?ELEM[a.el].r*S.scale*a.s.f*.92:fRad(a,O.ls);
+function renderScene(ctx,S,F,O){
+  const map={};
+  for(const a of F.atoms){a.s=projP(S,a.pos);map[a.id]=a;}
+  O.aw=clamp(O.ls*.12,2.2,3.2);
+  if(F.orb>.01)drawOrb(ctx,S,F,map);
+  if(O.mode==='model')drawModel(ctx,S,F,O,map);else drawFormula(ctx,S,F,O,map);
+  drawCharges(ctx,S,F,O,map);
+  if(F.block>.01)drawBlock(ctx,S,F,O,map);
+  if(O.arrows)for(const ar of F.arrows)if(ar.a>.01)drawArrow(ctx,S,F,O,map,ar);
+  if(O.lone)drawLone(ctx,S,F,O,map);
+  if(F.br>.01)drawBracket(ctx,S,F,O,map);
+  if(O.tags)drawTags(ctx,S,F,O,map);
+  ctx.globalAlpha=1;
+  return map;
+}
+function drawFormula(ctx,S,F,O,map){
+  const ls=O.ls,ink=PAL.ink;ctx.lineCap='round';ctx.lineJoin='round';
+  for(const b of F.bonds){
+    if(b.fm===false)continue;const A=map[b.a],B=map[b.b];if(!A||!B)continue;
+    const al=(b.alpha??1)*Math.min(A.alpha??1,B.alpha??1);if(al<=.01)continue;
+    let dx=B.s.x-A.s.x,dy=B.s.y-A.s.y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+    const ra=fRad(A,ls)+2,rb=fRad(B,ls)+2;if(d<ra+rb+3)continue;
+    const x1=A.s.x+dx*ra,y1=A.s.y+dy*ra,x2=B.s.x-dx*rb,y2=B.s.y-dy*rb,nx=-dy,ny=dx;
+    ctx.globalAlpha=al;ctx.strokeStyle=ink;ctx.fillStyle=ink;ctx.lineWidth=Math.max(1.8,ls*.1);
+    if(b.k==='p'){ctx.setLineDash([ls*.28,ls*.24]);line(ctx,x1,y1,x2,y2);ctx.setLineDash([]);}
+    else if(b.k==='t'){const o=ls*.17;for(const k of [-1,0,1])line(ctx,x1+nx*o*k,y1+ny*o*k,x2+nx*o*k,y2+ny*o*k);}
+    else{
+      let st=0;
+      if(b.st){const L3=vlen(vsub(B.pos,A.pos))||1,dz=(B.s.z-A.s.z)/L3;st=dz>.42?1:dz<-.42?-1:0;}
+      const w=ls*.26;
+      if(st===1){ctx.beginPath();ctx.moveTo(x1+nx,y1+ny);ctx.lineTo(x2+nx*w,y2+ny*w);ctx.lineTo(x2-nx*w,y2-ny*w);ctx.lineTo(x1-nx,y1-ny);ctx.closePath();ctx.fill();}
+      else if(st===-1){ctx.lineWidth=Math.max(1.4,ls*.075);const n=Math.max(5,Math.round((d-ra-rb)/(ls*.24)));for(let i=1;i<=n;i++){const t=i/n,hw=lerp(1.2,w,t),px=lerp(x1,x2,t),py=lerp(y1,y2,t);line(ctx,px+nx*hw,py+ny*hw,px-nx*hw,py-ny*hw);}}
+      else line(ctx,x1,y1,x2,y2);
+    }
+  }
+  ctx.globalAlpha=1;
+  const list=F.atoms.filter(a=>a.fm!==false&&(a.alpha??1)>.01).sort((p,q)=>p.s.z-q.s.z);
+  for(const a of list){
+    const L=fLabel(a,map);ctx.globalAlpha=a.alpha??1;
+    if(F.block>.01&&F.blockKind==='steric'&&a.gk==='C1'){ctx.globalAlpha=F.block;ctx.strokeStyle=PAL.warn;ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(a.s.x,a.s.y,ls*.78,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=a.alpha??1;}
+    drawF(ctx,L.t,a.s.x,a.s.y,ls,{an:L.an,col:lblCol(a.el)});
+  }
+  ctx.globalAlpha=1;
+}
+function drawModel(ctx,S,F,O,map){
+  const items=[];
+  for(const b of F.bonds){const A=map[b.a],B=map[b.b];if(!A||!B)continue;items.push({z:(A.s.z+B.s.z)/2-.02,b,A,B});}
+  for(const a of F.atoms){if((a.alpha??1)<=.01)continue;items.push({z:a.s.z,a});}
+  items.sort((p,q)=>p.z-q.z);
+  for(const it of items){if(it.b)stick(ctx,S,it.b,it.A,it.B);else ball(ctx,S,it.a,F);}
+}
+function ball(ctx,S,a,F){
+  const R=ELEM[a.el].r*S.scale*a.s.f*.92,x=a.s.x,y=a.s.y,c=elCol(a.el);
+  ctx.globalAlpha=a.alpha??1;
+  const g=ctx.createRadialGradient(x-R*.38,y-R*.42,R*.08,x,y,R);
+  g.addColorStop(0,mix(c,.6,'w'));g.addColorStop(.45,c);g.addColorStop(1,mix(c,.42,'b'));
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fill();
+  ctx.lineWidth=1;ctx.strokeStyle=rgba(elEdge(a.el),.55);ctx.stroke();
+  if(a.blk&&F.block>.01&&F.blockKind==='steric'){ctx.globalAlpha=F.block;ctx.strokeStyle=PAL.warn;ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(x,y,R+3,0,Math.PI*2);ctx.stroke();}
+  ctx.globalAlpha=1;
+}
+function stick(ctx,S,b,A,B){
+  const al=(b.alpha??1)*Math.min(A.alpha??1,B.alpha??1);if(al<=.01)return;
+  const f=(A.s.f+B.s.f)/2,w=Math.max(3,.15*S.scale*f);
+  const x1=A.s.x,y1=A.s.y,x2=B.s.x,y2=B.s.y,mx=(x1+x2)/2,my=(y1+y2)/2;
+  ctx.globalAlpha=al;ctx.lineCap='butt';
+  if(b.k==='p'){ctx.strokeStyle=PAL.dark?'#9aa1ab':'#7f8690';ctx.lineWidth=Math.max(2,w*.45);ctx.setLineDash([w*.9,w*.7]);line(ctx,x1,y1,x2,y2);ctx.setLineDash([]);ctx.globalAlpha=1;return;}
+  const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d;
+  const offs=b.k==='t'?[-w*.62,0,w*.62]:[0],ww=b.k==='t'?w*.42:w;
+  for(const o of offs){
+    for(const [P,Q,el] of [[[x1,y1],[mx,my],A.el],[[mx,my],[x2,y2],B.el]]){
+      const c=elCol(el),ox=nx*o,oy=ny*o;
+      ctx.strokeStyle=rgba(elEdge(el),.9);ctx.lineWidth=ww+2;line(ctx,P[0]+ox,P[1]+oy,Q[0]+ox,Q[1]+oy);
+      ctx.strokeStyle=mix(c,.12,'w');ctx.lineWidth=ww;line(ctx,P[0]+ox,P[1]+oy,Q[0]+ox,Q[1]+oy);
+      ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=Math.max(1,ww*.28);line(ctx,P[0]+ox-nx*ww*.2,P[1]+oy-ny*ww*.2,Q[0]+ox-nx*ww*.2,Q[1]+oy-ny*ww*.2);
+    }
+  }
+  ctx.globalAlpha=1;
+}
+function badge(ctx,x,y,r,sign){
+  ctx.fillStyle=PAL.stage;ctx.strokeStyle=PAL.ink;ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.lineWidth=Math.max(1.6,r*.22);ctx.lineCap='round';const h=r*.52;
+  line(ctx,x-h,y,x+h,y);if(sign==='+')line(ctx,x,y-h,x,y+h);
+}
+function chargeDir(a,map,F,pts,reach){
+  if(a.role==='c'){const N=map.N0;return N&&N.s.x>a.s.x+2?-135:-45;}
+  if(a.role!=='nu'&&a.role!=='nx')return -45;
+  const dirs=[];
+  for(const q of pts||[]){const dx=q[0]-a.s.x,dy=q[1]-a.s.y;if(dx*dx+dy*dy<reach*reach&&dx*dx+dy*dy>9)dirs.push(Math.atan2(dy,dx)/D2R);}
+  for(const b of F.bonds){let o=null;if(b.a===a.id)o=map[b.b];else if(b.b===a.id)o=map[b.a];if(o&&(b.alpha??1)>.3)dirs.push(Math.atan2(o.s.y-a.s.y,o.s.x-a.s.x)/D2R);}
+  if(a.role==='nu'&&map.C&&a.lp>0)dirs.push(Math.atan2(map.C.s.y-a.s.y,map.C.s.x-a.s.x)/D2R);
+  if(!dirs.length)return -45;
+  let best=-45,bd=-1;
+  for(const c of [-45,-135,45,135,-90,90,0,180]){
+    let m=360;for(const d of dirs){let x=Math.abs(c-d)%360;if(x>180)x=360-x;m=Math.min(m,x);}
+    if(m>=80)return c;if(m>bd){bd=m;best=c;}
+  }
+  return best;
+}
+function drawCharges(ctx,S,F,O,map){
+  const ls=O.ls,model=O.mode==='model',pts=[];
+  if(O.arrows)for(const ar of F.arrows){if(ar.a<.05)continue;const g=arrowGeom(S,O,map,ar.k);if(g)for(let i=0;i<=12;i++)pts.push(bez(g,i/12));}
+  for(const a of F.atoms){
+    a.cpos=null;
+    const al=a.alpha??1;if(al<=.05)continue;if(!model&&a.fm===false)continue;
+    if(!a.q&&!(O.charges&&a.dq))continue;
+    const ang=chargeDir(a,map,F,pts,model?aRad(a,S,O)+ls*1.6:ls*2.2)*D2R,c=Math.cos(ang),sn=Math.sin(ang),r=Math.max(7.5,ls*.33);
+    const px=Math.max(13,Math.round(ls*.66)),txt='δ'+(a.dq==='+'?'+':'−');
+    ctx.globalAlpha=al;
+    if(model){
+      const R=aRad(a,S,O),off=(R*.74+3)*Math.SQRT2,cx=a.s.x+c*off,cy=a.s.y+sn*off;
+      if(a.q){badge(ctx,cx,cy,r,a.q>0?'+':'−');a.cpos=[cx-r,cy-r,cx+r,cy+r];}
+      else{const w=measureF(ctx,txt,px,700).w,x0=c>.3?cx-4:c<-.3?cx+4-w:cx-w/2;drawF(ctx,txt,x0,cy-px*.15,px,{align:'l',w:700,col:PAL.muted});a.cpos=[x0,cy-px*.8,x0+w,cy+px*.5];}
+    }else{
+      const b=labelBox(ctx,a,map,ls),hh=(b[3]-b[1])/2,side=c>.3?1:c<-.3?-1:0,vert=sn<-.3?-1:sn>.3?1:0;
+      if(a.q){
+        const cx=side>0?b[2]+r:side<0?b[0]-r:a.s.x,cy=a.s.y+vert*(side?hh*.6:hh+r*.9);
+        badge(ctx,cx,cy,r,a.q>0?'+':'−');a.cpos=[cx-r,cy-r,cx+r,cy+r];
+      }else{
+        const w=measureF(ctx,txt,px,700).w,x0=side>0?b[2]+1:side<0?b[0]-1-w:a.s.x-w/2,cy=a.s.y+vert*(side?hh*.72:hh+px*.55);
+        drawF(ctx,txt,x0,cy,px,{align:'l',w:700,col:PAL.muted});a.cpos=[x0,cy-px*.6,x0+w,cy+px*.5];
+      }
+    }
+  }
+  ctx.globalAlpha=1;
+}
+function drawLone(ctx,S,F,O,map){
+  const N=map.N0,C=map.C;if(!N||!C||!(N.lp>0))return;
+  const model=O.mode==='model',ls=O.ls;
+  let ux=C.s.x-N.s.x,uy=C.s.y-N.s.y;const d=Math.hypot(ux,uy)||1;ux/=d;uy/=d;
+  const r=aRad(N,S,O)+(model?7:5),px=N.s.x+ux*r,py=N.s.y+uy*r,nx=-uy,ny=ux,sp=Math.max(3.4,ls*.17),dr=Math.max(2.3,ls*.1);
+  ctx.globalAlpha=N.lp*(N.alpha??1);
+  for(const k of [-1,1]){const x=px+nx*sp*k,y=py+ny*sp*k;ctx.fillStyle=PAL.stage;ctx.beginPath();ctx.arc(x,y,dr+1.4,0,Math.PI*2);ctx.fill();ctx.fillStyle=PAL.ink;ctx.beginPath();ctx.arc(x,y,dr,0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=1;
+}
+function arrowGeom(S,O,map,k){
+  const model=O.mode==='model';let s0,e,n;
+  if(k==='nuC'){
+    const N=map.N0,C=map.C;if(!N||!C)return null;
+    let ux=C.s.x-N.s.x,uy=C.s.y-N.s.y;const d=Math.hypot(ux,uy)||1;ux/=d;uy/=d;
+    const rn=aRad(N,S,O)+(model?7:5);
+    s0=[N.s.x+ux*rn,N.s.y+uy*rn];e=[C.s.x-ux*(aRad(C,S,O)+6),C.s.y-uy*(aRad(C,S,O)+6)];
+    n=[-uy,ux];if(n[1]>0)n=[-n[0],-n[1]];
+  }else if(k==='cx'){
+    const C=map.C,X=map.X;if(!C||!X)return null;
+    let ux=X.s.x-C.s.x,uy=X.s.y-C.s.y;const d=Math.hypot(ux,uy)||1;ux/=d;uy/=d;
+    n=[-uy,ux];if(n[1]<0)n=[-n[0],-n[1]];
+    const rx=aRad(X,S,O);
+    s0=[(C.s.x+X.s.x)/2+n[0]*4,(C.s.y+X.s.y)/2+n[1]*4];
+    e=[X.s.x+n[0]*(rx+5)-ux*rx*.35,X.s.y+n[1]*(rx+5)-uy*rx*.35];
+  }else{
+    const N=map.N0,H=map.N1,C=map.C;if(!N||!H||!C)return null;
+    let ux=N.s.x-H.s.x,uy=N.s.y-H.s.y;const d=Math.hypot(ux,uy)||1;ux/=d;uy/=d;
+    const mx=(N.s.x+H.s.x)/2,my=(N.s.y+H.s.y)/2;
+    n=[-uy,ux];if(n[0]*(C.s.x-mx)+n[1]*(C.s.y-my)>0)n=[-n[0],-n[1]];
+    const rn=aRad(N,S,O);
+    s0=[mx+n[0]*4,my+n[1]*4];e=[N.s.x+n[0]*(rn+5)-ux*rn*.35,N.s.y+n[1]*(rn+5)-uy*rn*.35];
+  }
+  const dx=e[0]-s0[0],dy=e[1]-s0[1],dist=Math.hypot(dx,dy)||1,ux=dx/dist,uy=dy/dist,h=clamp(dist*.5,20,90),kk=dist*.12;
+  return {s0,e,c1:[s0[0]+n[0]*h+ux*kk,s0[1]+n[1]*h+uy*kk],c2:[e[0]+n[0]*h-ux*kk,e[1]+n[1]*h-uy*kk]};
+}
+function bez(g,t){const u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;return [a*g.s0[0]+b*g.c1[0]+c*g.c2[0]+d*g.e[0],a*g.s0[1]+b*g.c1[1]+c*g.c2[1]+d*g.e[1]];}
+function drawArrow(ctx,S,F,O,map,ar){
+  const g=arrowGeom(S,O,map,ar.k);if(!g)return;
+  const {s0,e,c1,c2}=g;
+  const path=()=>{ctx.beginPath();ctx.moveTo(s0[0],s0[1]);ctx.bezierCurveTo(c1[0],c1[1],c2[0],c2[1],e[0],e[1]);};
+  ctx.globalAlpha=ar.a;ctx.lineCap='round';
+  ctx.strokeStyle=PAL.stage;ctx.lineWidth=O.aw+5;path();ctx.stroke();
+  ctx.strokeStyle=PAL.accent;ctx.lineWidth=O.aw;path();ctx.stroke();
+  let tx=e[0]-c2[0],ty=e[1]-c2[1];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+  const L=O.aw*5,Wd=O.aw*3.8;
+  ctx.fillStyle=PAL.accent;ctx.beginPath();
+  ctx.moveTo(e[0]+tx*2,e[1]+ty*2);ctx.lineTo(e[0]-tx*L-ty*Wd/2,e[1]-ty*L+tx*Wd/2);ctx.lineTo(e[0]-tx*L*.7,e[1]-ty*L*.7);ctx.lineTo(e[0]-tx*L+ty*Wd/2,e[1]-ty*L-tx*Wd/2);ctx.closePath();ctx.fill();
+  ctx.globalAlpha=1;
+}
+function labelBox(ctx,a,map,ls){
+  const L=fLabel(a,map),M=measureF(ctx,L.t,ls);let off=0;
+  for(let i=0;i<L.an;i++)off+=M.ws[i];
+  const x0=a.s.x-off-M.ws[L.an]/2;
+  return [x0-2,a.s.y-ls*.62,x0+M.w+2,a.s.y+ls*.66];
+}
+function drawBracket(ctx,S,F,O,map){
+  const model=O.mode==='model',ls=O.ls;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const a of F.atoms){
+    if(a.role==='hp'||(a.alpha??1)<.5)continue;if(!model&&a.fm===false)continue;
+    const r=aRad(a,S,O)*(model?1:1.1);let l=a.s.x-r,rr=a.s.x+r;
+    if(!model&&isGrp(a)){const L=fLabel(a,map),w=measureF(ctx,L.t,ls).w;if(L.an===0)rr=a.s.x+w-r*.9;else l=a.s.x-w+r*.9;}
+    x0=Math.min(x0,l);x1=Math.max(x1,rr);y0=Math.min(y0,a.s.y-r);y1=Math.max(y1,a.s.y+r);
+    if(a.cpos){x0=Math.min(x0,a.cpos[0]);x1=Math.max(x1,a.cpos[2]);y0=Math.min(y0,a.cpos[1]);y1=Math.max(y1,a.cpos[3]);}
+  }
+  const pad=ls*.45;x0-=pad;x1+=pad;y0-=pad;y1+=pad;
+  ctx.globalAlpha=F.br;ctx.strokeStyle=PAL.ink;ctx.lineWidth=2.2;ctx.lineCap='butt';const tk=ls*.45;
+  ctx.beginPath();ctx.moveTo(x0+tk,y0);ctx.lineTo(x0,y0);ctx.lineTo(x0,y1);ctx.lineTo(x0+tk,y1);ctx.moveTo(x1-tk,y0);ctx.lineTo(x1,y0);ctx.lineTo(x1,y1);ctx.lineTo(x1-tk,y1);ctx.stroke();
+  const w=drawF(ctx,'‡',x1+4,y0+ls*.2,Math.round(ls*.95),{align:'l',col:PAL.ink});
+  if(F.brq<0)drawF(ctx,'−',x1+6+w,y0+ls*.1,Math.round(ls*.95),{align:'l',col:PAL.ink});
+  ctx.globalAlpha=1;
+}
+function drawOrb(ctx,S,F,map){
+  const C=map.C;if(!C)return;
+  const ax=rotP(S,[1,0,0]);let vx=ax[0],vy=-ax[1];const l=Math.hypot(vx,vy)||1;vx/=l;vy/=l;
+  const L=S.scale*.8*C.s.f,Wd=S.scale*.42*C.s.f,ang=Math.atan2(vy,vx);
+  ctx.globalAlpha=F.orb;
+  for(const sg of [-1,1]){
+    ctx.beginPath();ctx.ellipse(C.s.x+vx*L*sg*.98,C.s.y+vy*L*sg*.98,L,Wd,ang,0,Math.PI*2);
+    ctx.fillStyle=rgba(PAL.sel,.12);ctx.fill();ctx.strokeStyle=rgba(PAL.sel,.6);ctx.lineWidth=1.6;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);
+  }
+  ctx.globalAlpha=1;
+}
+function drawBlock(ctx,S,F,O,map){
+  if(F.blockKind!=='steric')return;
+  const P=projP(S,[-2.25,0,0]),r=Math.max(7,O.ls*.38);
+  ctx.globalAlpha=F.block;ctx.strokeStyle=PAL.warn;ctx.lineWidth=3.2;ctx.lineCap='round';
+  line(ctx,P.x-r,P.y-r,P.x+r,P.y+r);line(ctx,P.x-r,P.y+r,P.x+r,P.y-r);
+  ctx.globalAlpha=1;
+}
+function obstacles(ctx,S,F,O,map){
+  const ob=[],model=O.mode==='model',ls=O.ls;
+  for(const a of F.atoms){
+    if((a.alpha??1)<.2||(!model&&a.fm===false))continue;
+    if(model){const R=aRad(a,S,O);ob.push([a.s.x-R-2,a.s.y-R-2,a.s.x+R+2,a.s.y+R+2,a.id]);}
+    else{const b=labelBox(ctx,a,map,ls);b.push(a.id);ob.push(b);}
+    if(a.cpos)ob.push([a.cpos[0]-2,a.cpos[1]-2,a.cpos[2]+2,a.cpos[3]+2,a.id+'q']);
+  }
+  for(const b of F.bonds){
+    if(!model&&b.fm===false)continue;const A=map[b.a],B=map[b.b];if(!A||!B)continue;
+    const n=Math.max(1,Math.floor(Math.hypot(B.s.x-A.s.x,B.s.y-A.s.y)/10));
+    for(let i=1;i<n;i++){const x=lerp(A.s.x,B.s.x,i/n),y=lerp(A.s.y,B.s.y,i/n);ob.push([x-4,y-4,x+4,y+4,'bond']);}
+  }
+  if(O.arrows)for(const ar of F.arrows){if(ar.a<.05)continue;const g=arrowGeom(S,O,map,ar.k);if(!g)continue;for(let i=0;i<=16;i++){const q=bez(g,i/16);ob.push([q[0]-5,q[1]-5,q[0]+5,q[1]+5,'arrow']);}}
+  if(F.orb>.05&&map.C){const C=map.C,L=S.scale*1.6;ob.push([C.s.x-L,C.s.y-S.scale*.45,C.s.x+L,C.s.y+S.scale*.45,'C']);}
+  return ob;
+}
+const hits=(r,ob)=>ob.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]);
+function segHits(x1,y1,x2,y2,ob,own){
+  const n=Math.max(1,Math.ceil(Math.hypot(x2-x1,y2-y1)/4));
+  for(let i=1;i<n;i++){const x=lerp(x1,x2,i/n),y=lerp(y1,y2,i/n);for(const o of ob){if(o[4]===own)continue;if(x>o[0]&&x<o[2]&&y>o[1]&&y<o[3])return true;}}
+  return false;
+}
+function drawTags(ctx,S,F,O,map){
+  const tags=F.tags.filter(t=>t.a>.01&&map[t.id]&&(map[t.id].alpha??1)>=.2);if(!tags.length)return;
+  const ob=obstacles(ctx,S,F,O,map),model=O.mode==='model';
+  for(const t of tags){
+    ctx.font=fontPx(13,700);
+    const A=map[t.id],R=aRad(A,S,O),base=(t.d||1)*(model?Math.max(R+30,O.ls*2.1):O.ls*2.05);
+    const pw=ctx.measureText(t.t).width+18,ph=26,a0=Math.atan2(t.dy,t.dx);
+    const leader=(bx,by)=>{let ux=bx+pw/2-A.s.x,uy=by+ph/2-A.s.y;const dl=Math.hypot(ux,uy)||1;ux/=dl;uy/=dl;const ex=A.s.x+ux*(R+4),ey=A.s.y+uy*(R+4);return [ex,ey,clamp(ex,bx,bx+pw),clamp(ey,by,by+ph)];};
+    let best=null;
+    search:for(const m of [1,1.3,1.65,2.1])for(const k of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6]){
+      const ang=a0+k*Math.PI/6,cx=A.s.x+Math.cos(ang)*base*m,cy=A.s.y+Math.sin(ang)*base*m;
+      const bx=clamp(cx-pw/2,4,S.W-pw-4),by=clamp(cy-ph/2,4,S.H-ph-4);
+      if(hits([bx-3,by-3,bx+pw+3,by+ph+3],ob))continue;
+      const L=leader(bx,by);if(segHits(L[0],L[1],L[2],L[3],ob,t.id))continue;
+      best=[bx,by];break search;
+    }
+    if(!best)best=[clamp(A.s.x+t.dx*base-pw/2,4,S.W-pw-4),clamp(A.s.y+t.dy*base-ph/2,4,S.H-ph-4)];
+    const [bx,by]=best;ob.push([bx,by,bx+pw,by+ph,'tag']);
+    const [ex,ey,qx,qy]=leader(bx,by);
+    ctx.globalAlpha=t.a;ctx.strokeStyle=t.warn?PAL.warn:PAL.muted;ctx.lineWidth=1.3;
+    if(Math.hypot(qx-ex,qy-ey)>3)line(ctx,ex,ey,qx,qy);
+    rrect(ctx,bx,by,pw,ph,8);ctx.fillStyle=t.warn?PAL.warnbg:PAL.panel;ctx.fill();ctx.strokeStyle=t.warn?PAL.warn:PAL.line;ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle=t.warn?PAL.warn:PAL.ink;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t.t,bx+pw/2,by+ph/2+1);
+  }
+  ctx.globalAlpha=1;
+}
+function drawPaper(ctx,W,H){
+  ctx.fillStyle=PAL.stage;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=PAL.grid;ctx.lineWidth=1;ctx.beginPath();
+  for(let x=24.5;x<W;x+=24){ctx.moveTo(x,0);ctx.lineTo(x,H);}
+  for(let y=24.5;y<H;y+=24){ctx.moveTo(0,y);ctx.lineTo(W,y);}
+  ctx.stroke();
+}
+
+/* ---------- mechanism view ---------- */
+const VIEW0={yaw:.36,pitch:.14};
+const M={scn:{sub:'p',lg:'Br',nu:'OH',mech:'SN2',face:'L',far:6},mode:'model',p:.30,playing:false,speed:1,
+  show:{arrows:true,charges:true,lone:true,tags:true},yaw:VIEW0.yaw,pitch:VIEW0.pitch,fit:null,cur:null,dirty:true,stripDirty:true,phaseKey:''};
+const DUR={SN2:15,SN1:17};
+function fitKey(W,H){const s=M.scn;return [s.sub,s.lg,s.nu,s.mech,s.face,s.far,M.mode,W,H].join('|');}
+function computeFit(W,H){
+  const s=M.scn,V0={yaw:VIEW0.yaw,pitch:M.mode==='model'?VIEW0.pitch:0,D:0,scale:1,cx:0,cy:0};
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(const p of [0,.3,.5,.75,1]){
+    const F=frame(s,p);
+    for(const a of F.atoms){
+      if(M.mode!=='model'&&a.fm===false)continue;
+      const q=projP(V0,a.pos),r=M.mode==='model'?ELEM[a.el].r:(isGrp(a)?.75:.35),rx=M.mode!=='model'&&isGrp(a)?1.1:r;
+      x0=Math.min(x0,q.x-rx);x1=Math.max(x1,q.x+rx);y0=Math.min(y0,q.y-r);y1=Math.max(y1,q.y+r);
+    }
+  }
+  const pad=M.mode==='model'?24:30;
+  const sc=Math.min((W-2*pad)/(x1-x0),(H-2*pad-36)/(y1-y0),84);
+  M.fit={key:fitKey(W,H),scale:sc,cx:W/2-(x0+x1)/2*sc,cy:H/2-(y0+y1)/2*sc+4};
+}
+function mStage(){
+  const cv=$('#m-stage'),ctx=fitCanvas(cv),W=cv._W,H=cv._H;if(W<20||H<20)return;
+  M.scn.far=W<560?4.4:6;
+  if(!M.fit||M.fit.key!==fitKey(W,H)){computeFit(W,H);if(!M.cur)M.cur={...M.fit};}
+  const c=M.cur,f=M.fit;
+  for(const k of ['scale','cx','cy']){c[k]+=(f[k]-c[k])*.22;if(Math.abs(f[k]-c[k])>.3)M.dirty=true;else c[k]=f[k];}
+  drawPaper(ctx,W,H);
+  const S={W,H,yaw:M.yaw,pitch:M.pitch,D:M.mode==='model'?24:0,scale:c.scale,cx:c.cx,cy:c.cy};
+  const F=frame(M.scn,M.p);
+  renderScene(ctx,S,F,{mode:M.mode,arrows:M.show.arrows,charges:M.show.charges,lone:M.show.lone,tags:M.show.tags,ls:clamp(Math.round(c.scale*.34),14,26)});
+  return F;
+}
+function mEnergy(xr){
+  const cv=$('#m-energy'),ctx=fitCanvas(cv),W=cv._W,H=cv._H;if(W<40)return;
+  ctx.clearRect(0,0,W,H);
+  const pr=profileOf(M.scn),L=26,R=10,T=18,B=30,pw=W-L-R,ph=H-T-B,y0=-.78,y1=1.78;
+  const X=x=>L+x*pw,Y=e=>T+(1-(e-y0)/(y1-y0))*ph,Ef=x=>evalPts(pr.pts,x),ok=pr.st==='ok';
+  ctx.strokeStyle=PAL.muted;ctx.fillStyle=PAL.muted;ctx.lineWidth=1.4;
+  line(ctx,L,T-6,L,T+ph);line(ctx,L,T+ph,L+pw,T+ph);
+  ctx.beginPath();ctx.moveTo(L-4,T-2);ctx.lineTo(L,T-9);ctx.lineTo(L+4,T-2);ctx.fill();
+  ctx.beginPath();ctx.moveTo(L+pw-2,T+ph-4);ctx.lineTo(L+pw+5,T+ph);ctx.lineTo(L+pw-2,T+ph+4);ctx.fill();
+  ctx.font=fontPx(13,400);ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('Potential energy',0,0);ctx.restore();
+  ctx.fillText('Reaction coordinate',L+pw/2,H-11);
+  const xmax=ok?1:pr.peaks[0];
+  ctx.save();ctx.beginPath();ctx.rect(L+1,T-4,pw,ph+3);ctx.clip();
+  ctx.setLineDash([3,4]);ctx.strokeStyle=PAL.line;ctx.lineWidth=1.2;line(ctx,X(.02),Y(0),X(ok?.99:.6),Y(0));
+  if(ok)line(ctx,X(.5),Y(pr.dH),X(.99),Y(pr.dH));
+  ctx.setLineDash(ok?[]:[7,5]);ctx.strokeStyle=ok?PAL.ink:PAL.warn;ctx.lineWidth=2.6;ctx.beginPath();
+  for(let i=0;i<=160;i++){const x=xmax*i/160,px=X(x),py=Y(Ef(x));if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}
+  ctx.stroke();ctx.setLineDash([]);ctx.restore();
+  ctx.font=fontPx(13,700);ctx.fillStyle=PAL.muted;
+  const dbl=(x,ya,yb)=>{ctx.strokeStyle=PAL.muted;ctx.lineWidth=1.3;line(ctx,x,ya,x,yb);const s=yb>ya?1:-1;ctx.beginPath();ctx.moveTo(x-4,yb-6*s);ctx.lineTo(x,yb);ctx.lineTo(x+4,yb-6*s);ctx.stroke();ctx.beginPath();ctx.moveTo(x-4,ya+6*s);ctx.lineTo(x,ya);ctx.lineTo(x+4,ya+6*s);ctx.stroke();};
+  ctx.textAlign='left';ctx.fillText('reactants',X(0)+4,Y(0)+13);
+  if(ok){
+    ctx.textAlign='right';ctx.fillText('products',X(1)-2,Y(pr.dH)+13);
+    const px=pr.peaks[0];dbl(X(px),Y(0)-2,Y(pr.Ea)+4);ctx.textAlign='right';ctx.fillText('Ea',X(px)-6,Y(pr.Ea/2));
+    ctx.textAlign='center';
+    if(M.scn.mech==='SN2')ctx.fillText('transition state ‡',X(.5),Y(pr.Ea)-12);
+    else{ctx.fillText('TS1',X(pr.peaks[0]),Y(pr.Ea)-12);ctx.fillText('TS2',X(pr.peaks[1]),Y(evalPts(pr.pts,pr.peaks[1]))-12);ctx.fillText('carbocation',X(pr.valley),Y(evalPts(pr.pts,pr.valley))+16);}
+    ctx.strokeStyle=PAL.muted;ctx.lineWidth=1.3;const hx=X(.95);line(ctx,hx,Y(0),hx,Y(pr.dH)-5);ctx.beginPath();ctx.moveTo(hx-4,Y(pr.dH)-7);ctx.lineTo(hx,Y(pr.dH));ctx.lineTo(hx+4,Y(pr.dH)-7);ctx.stroke();
+    ctx.textAlign='right';ctx.fillText('ΔH',hx-6,Y(pr.dH/2));
+  }else{ctx.fillStyle=PAL.warn;ctx.textAlign='left';ctx.fillText('Ea far too high',X(xmax)+8,T+10);}
+  const xm=Math.min(xr,xmax),mx=X(xm),my=Y(Ef(xm));
+  ctx.fillStyle=PAL.stage;ctx.beginPath();ctx.arc(mx,my,8.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=PAL.accent;ctx.beginPath();ctx.arc(mx,my,6,0,Math.PI*2);ctx.fill();
+}
+function mStrip(){
+  const box=$('#m-strip-box'),cv=$('#m-strip'),msg=$('#m-strip-msg'),def=stripDef(M.scn),s=M.scn;
+  if(!def){
+    box.hidden=true;msg.hidden=false;
+    const st=feasible(s);
+    msg.innerHTML=st==='steric'?`Nothing to draw: tertiary halogenoalkanes do not react by ${SN(2)}. Switch to ${SN(1)} to see the exam mechanism.`:st==='unstable'?`Nothing to draw: primary halogenoalkanes do not react by ${SN(1)}. Switch to ${SN(2)} to see the exam mechanism.`:'Nothing to draw: fluoroalkanes do not react. Choose Cl, Br or I.';
+    return;
+  }
+  box.hidden=false;msg.hidden=true;
+  const W=Math.round(box.getBoundingClientRect().width);if(W<40)return;
+  const vert=W<640,n=def.fr.length,V0={yaw:VIEW0.yaw,pitch:0,D:0,scale:1,cx:0,cy:0};
+  const fr=def.fr.map(d=>{const F=frame(s,d.p,d.ov);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    for(const a of F.atoms){if(a.fm===false||(a.alpha??1)<.3)continue;const q=projP(V0,a.pos),rx=isGrp(a)?1.05:.4;x0=Math.min(x0,q.x-rx);x1=Math.max(x1,q.x+rx);y0=Math.min(y0,q.y-.4);y1=Math.max(y1,q.y+.4);}
+    return {F,x0,x1,y0,y1};});
+  const ls=vert?15:16,padX=14,padT=ls*2.4,padB=ls*1.3,gap=vert?50:64;
+  let scale,total;
+  if(!vert){const sumW=fr.reduce((a,f)=>a+f.x1-f.x0,0);scale=Math.min((W-gap*(n-1)-padX*2*n)/sumW,44);total=sumW*scale+gap*(n-1)+padX*2*n;box.style.height=Math.ceil(Math.max(...fr.map(f=>(f.y1-f.y0)*scale))+padT+padB)+'px';}
+  else{scale=Math.min(...fr.map(f=>(W-padX*2)/(f.x1-f.x0)),38);box.style.height=Math.ceil(fr.reduce((a,f)=>a+(f.y1-f.y0)*scale+padT+padB,0)+gap*(n-1))+'px';}
+  const ctx=fitCanvas(cv),CW=cv._W,CH=cv._H;
+  ctx.fillStyle=PAL.stage;ctx.fillRect(0,0,CW,CH);
+  let x=vert?0:(CW-total)/2,y=0;
+  fr.forEach((f,i)=>{
+    const w=(f.x1-f.x0)*scale+padX*2,h=(f.y1-f.y0)*scale+padT+padB,fh=vert?h:CH;
+    const ox=vert?(CW-(f.x1-f.x0)*scale)/2:x+padX;
+    const S={W:CW,H:CH,yaw:VIEW0.yaw,pitch:0,D:0,scale,cx:ox-f.x0*scale,cy:(vert?y:0)+padT-f.y0*scale};
+    const map=renderScene(ctx,S,f.F,{mode:'formula',arrows:true,charges:true,lone:true,tags:false,ls});
+    if(i<n-1){
+      const lab=def.ar[i]||{a:'',b:''};ctx.strokeStyle=PAL.ink;ctx.fillStyle=PAL.ink;ctx.lineWidth=2;
+      if(!vert){const ay=map.C?map.C.s.y:CH/2,ax0=x+w+6,ax1=x+w+gap-6;line(ctx,ax0,ay,ax1-2,ay);ctx.beginPath();ctx.moveTo(ax1,ay);ctx.lineTo(ax1-9,ay-5);ctx.lineTo(ax1-9,ay+5);ctx.closePath();ctx.fill();
+        if(lab.a)drawF(ctx,lab.a,(ax0+ax1)/2,ay-14,13,{w:700,col:PAL.muted});if(lab.b)drawF(ctx,lab.b,(ax0+ax1)/2,ay+16,14,{w:700,col:PAL.ink});}
+      else{const ax=CW/2,ay0=y+h+6,ay1=y+h+gap-6;line(ctx,ax,ay0,ax,ay1-2);ctx.beginPath();ctx.moveTo(ax,ay1);ctx.lineTo(ax-5,ay1-9);ctx.lineTo(ax+5,ay1-9);ctx.closePath();ctx.fill();
+        if(lab.a)drawF(ctx,lab.a,ax+12,(ay0+ay1)/2,13,{align:'l',w:700,col:PAL.muted});if(lab.b)drawF(ctx,lab.b,ax+52,(ay0+ay1)/2,14,{align:'l',w:700,col:PAL.ink});}
+    }
+    if(vert)y+=fh+gap;else x+=w+gap;
+  });
+}
+function mPhaseIdx(){const P=phases(M.scn);let i=P.findIndex(ph=>M.p>=ph.a&&M.p<ph.b);if(i<0)i=P.length-1;return i;}
+function mNarr(force){
+  const P=phases(M.scn),i=mPhaseIdx(),key=JSON.stringify([M.scn,P[i].k]);
+  if(!force&&key===M.phaseKey)return;
+  M.phaseKey=key;const T=narr(M.scn,P[i].k);
+  $('#m-narr').innerHTML=`<h3>${T.h}</h3><p>${T.p}</p>`+(T.act?`<button type="button" class="act" data-act="${T.act.f}">${T.act.t}</button>`:'');
+  $$('#m-steps button').forEach((b,j)=>b.classList.toggle('on',j===i));
+}
+function mSteps(){const P=phases(M.scn);$('#m-steps').innerHTML=P.map((ph,i)=>`<button type="button" data-i="${i}">${esc(ph.t)}</button>`).join('');M.phaseKey='';}
+function mInfo(){
+  const s=M.scn,pr=predicted(s),st=feasible(s),n=names(s);
+  $('#m-eqn').innerHTML=eqnHTML(s)+(st==='ok'?'':`<span class="eqnames" style="display:block;color:var(--warn)">${st==='strong'?'Does not happen: the C–F bond is too strong':st==='steric'?`Does not happen by ${SN(2)}`:`Does not happen by ${SN(1)}`}</span>`);
+  $('#m-names').textContent=eqnNames(s)+'. Conditions: '+NUS[s.nu].cond+'.';
+  let h,ul;
+  if(pr==='none'){h='Fluoroalkane: no reaction';ul=['C–F (492 kJ mol<sup>−1</sup>) is too strong to break under school-lab conditions.'];}
+  else if(s.sub==='p'){h=`Primary → ${SN(2)}`;ul=['One alkyl group leaves the back of the carbon open, so the nucleophile can attack from behind.',`A primary carbocation would be very unstable, so ${SN(1)} does not happen.`];}
+  else if(s.sub==='t'){h=`Tertiary → ${SN(1)}`;ul=[`Three alkyl groups block the back of the carbon (steric hindrance), so ${SN(2)} cannot happen.`,'Their positive inductive effect stabilises the tertiary carbocation.'];}
+  else{h='Secondary → both';ul=['Two alkyl groups: some crowding at the back, and a fairly stable carbocation.',`Both ${SN(1)} and ${SN(2)} occur. Compare them with the mechanism buttons.`];}
+  const note=pr==='none'?'<p class="note">Play it to watch the attempt fail, then try Cl, Br or I.</p>':(pr!=='both'&&pr!==s.mech)?`<p class="note">You are viewing ${SN(s.mech.slice(2))}. Play it to see why it does not work here.</p>`:'';
+  $('#m-pred').innerHTML=`<h3 class="pred">${h}</h3><ul>${ul.map(x=>`<li>${x}</li>`).join('')}</ul>${note}`;
+  let r;
+  if(st!=='ok'){const alt=s.mech==='SN2'&&st==='steric'?`Tertiary halogenoalkanes react by ${SN(1)}: rate = <i>k</i>[${n.rxF}].`:s.mech==='SN1'&&st==='unstable'?`Primary halogenoalkanes react by ${SN(2)}: rate = <i>k</i>[${n.rxF}][${n.nu}].`:'No substitution happens, so there is no rate to measure.';r=`<h3>Rate equation</h3><p class="rate">No reaction by this route</p><p class="cap">${alt}</p>`;}
+  else if(s.mech==='SN2')r=`<h3>Rate equation</h3><p class="rate">rate = <i>k</i>[${n.rxF}][${n.nu}]</p><p class="cap">Second order overall. The halogenoalkane and the nucleophile are both in the single, rate-determining step: bimolecular.${s.nu==='H2O'?' Water is usually the solvent, in large excess.':''}</p>`;
+  else r=`<h3>Rate equation</h3><p class="rate">rate = <i>k</i>[${n.rxF}]</p><p class="cap">First order. Only the halogenoalkane is in the slow first step: unimolecular. [${n.nu}] does not appear.</p>`;
+  $('#m-rate').innerHTML=r;
+  $('#m-ep-cap').innerHTML=st!=='ok'?'The activation energy for this route is far too high, so it does not happen.':s.mech==='SN2'?'One step: a single transition state and no intermediate. A weaker C–X bond lowers E<sub>a</sub>.':'Two steps. Step 1 has the larger activation energy, so it is rate-determining; the dip is the carbocation intermediate.';
+  $('#m-strip-lead').innerHTML=st!=='ok'?'':s.mech==='SN2'?`One step. Curly arrow from the lone pair on ${n.atomName} to the δ+ carbon, curly arrow from the C–${s.lg} bond to ${s.lg}, the transition state in square brackets with ‡${NUS[s.nu].q<0?' and the negative charge':''}, then the products with the configuration inverted.`:`Two steps. The C–${s.lg} bond breaks heterolytically in the slow step to give the carbocation and ${n.Xi}; the nucleophile then attacks C<sup>+</sup> in the fast step.`;
+  $$('#k-bars').forEach(el=>{el.innerHTML=['F','Cl','Br','I'].map(x=>`<div class="row${x===s.lg?' on':''}"><span>C–${x}</span><span class="bar"><i style="width:${HALO[x].be/5}%"></i></span><span class="v">${HALO[x].be}</span></div>`).join('');});
+  const els=new Set(['C','H',s.lg,NUS[s.nu].atom]);NUS[s.nu].att.forEach(a=>els.add(a.el));
+  $('#m-legend').innerHTML=M.mode==='model'?[...els].map(e=>`<span><i style="background:${elCol(e)}"></i>${e}</span>`).join(''):'';
+}
+function mSync(){
+  const s=M.scn,pr=predicted(s);
+  $$('#v-mechanism .seg[data-k]').forEach(g=>{const k=g.dataset.k,v=k==='mode'?M.mode:s[k];$$('button',g).forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===v)));});
+  ['p','s','t'].forEach(k=>{$(`[data-nm="${k}"]`).textContent=SUBS[k].name(s.lg);});
+  $$('[data-pr]').forEach(el=>{const m=el.dataset.pr;el.innerHTML=pr===m?'predicted':pr==='both'?'occurs':'&nbsp;';});
+  $('#m-face').hidden=!(s.mech==='SN1'&&feasible(s)==='ok');
+  $$('#m-shows .tog').forEach(b=>b.setAttribute('aria-pressed',String(M.show[b.dataset.s])));
+  mSteps();mInfo();mNarr(true);M.dirty=true;M.stripDirty=true;mPlayBtn();
+}
+function mPlayBtn(){
+  const b=$('#m-play');
+  b.innerHTML=M.playing?'<svg viewBox="0 0 24 24"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg><span>Pause</span>':`<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg><span>${M.p>=1?'Replay':'Play'}</span>`;
+}
+function mRestart(){
+  const P=phases(M.scn);
+  if(REDUCED){M.playing=false;M.p=P[Math.min(1,P.length-1)].s;}else{M.p=0;M.playing=true;}
+  mPlayBtn();M.dirty=true;
+}
+function mSet(k,v){
+  const s=M.scn;
+  if(k==='mode'){M.mode=v;M.fit=null;M.yaw=VIEW0.yaw;M.pitch=v==='model'?VIEW0.pitch:0;}
+  else if(k==='face'){s.face=v;M.p=REDUCED?.62:.46;M.playing=!REDUCED;}
+  else if(k==='mech'){s.mech=v;mRestart();}
+  else{s[k]=v;const pr=predicted(s);if(pr==='SN1'||pr==='SN2')s.mech=pr;mRestart();}
+  mSync();
+}
+function mJump(dir){
+  const P=phases(M.scn),i=mPhaseIdx();
+  let j=i+dir;
+  if(dir<0&&M.p>P[i].s+.01)j=i;
+  j=clamp(j,0,P.length-1);M.p=P[j].s;M.playing=false;mPlayBtn();M.dirty=true;
+}
+function mTick(dt){
+  if(M.playing){
+    M.p+=dt*M.speed/DUR[M.scn.mech];
+    if(M.p>=1){M.p=1;M.playing=false;mPlayBtn();}
+    M.dirty=true;
+  }
+  if(M.dirty){
+    M.dirty=false;
+    const F=mStage();if(F)mEnergy(F.xr);
+    const sc=$('#m-scrub');sc.value=Math.round(M.p*1000);sc.style.setProperty('--v',(M.p*100).toFixed(1)+'%');
+    mNarr(false);
+  }
+  if(M.stripDirty){M.stripDirty=false;mStrip();}
+}
+function mInit(){
+  $$('#v-mechanism .seg[data-k]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)mSet(g.dataset.k,b.dataset.v);}));
+  $('#m-play').addEventListener('click',()=>{if(M.playing)M.playing=false;else{if(M.p>=1)M.p=0;M.playing=true;}mPlayBtn();M.dirty=true;});
+  $('#m-restart').addEventListener('click',()=>{M.p=0;M.playing=true;mPlayBtn();M.dirty=true;});
+  $('#m-prev').addEventListener('click',()=>mJump(-1));
+  $('#m-next').addEventListener('click',()=>mJump(1));
+  $('#m-scrub').addEventListener('input',e=>{M.p=e.target.value/1000;M.playing=false;mPlayBtn();M.dirty=true;});
+  $('#m-speed').addEventListener('change',e=>{M.speed=+e.target.value;});
+  $('#m-steps').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;M.p=phases(M.scn)[+b.dataset.i].s;M.playing=false;mPlayBtn();M.dirty=true;});
+  $('#m-narr').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=b.dataset.act;if(f==='Br')mSet('lg','Br');else mSet('mech',f);});
+  $('#m-shows').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;M.show[b.dataset.s]=!M.show[b.dataset.s];b.setAttribute('aria-pressed',String(M.show[b.dataset.s]));M.dirty=true;});
+  $('#m-reset-view').addEventListener('click',()=>{M.yaw=VIEW0.yaw;M.pitch=M.mode==='model'?VIEW0.pitch:0;M.dirty=true;});
+  $$('[data-demo]').forEach(b=>b.addEventListener('click',()=>{Object.assign(M.scn,{sub:'s',lg:'Br',nu:'OH',mech:b.dataset.demo,face:'L'});mRestart();mSync();$('#m-stage-box').scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'center'});}));
+  const cv=$('#m-stage');let drag=null;
+  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:M.yaw,pitch:M.pitch,t:e.pointerType};const h=$('#m-stage-box .hint');if(h)h.hidden=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;M.yaw=drag.yaw+(e.clientX-drag.x)*.01;if(drag.t==='mouse')M.pitch=clamp(drag.pitch+(e.clientY-drag.y)*.01,-1.3,1.3);M.dirty=true;});
+  const end=()=>{drag=null;};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  cv.addEventListener('dblclick',()=>{M.yaw=VIEW0.yaw;M.pitch=M.mode==='model'?VIEW0.pitch:0;M.dirty=true;});
+  document.addEventListener('keydown',e=>{
+    if(APP.view!=='mechanism'||e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;
+    if(t!==document.body&&t!==cv)return;
+    if(e.key===' '){e.preventDefault();$('#m-play').click();}
+    else if(e.key==='ArrowRight'){e.preventDefault();mJump(1);}
+    else if(e.key==='ArrowLeft'){e.preventDefault();mJump(-1);}
+  });
+}
+
+/* ---------- rate experiment ---------- */
+const RK={p:{k1:0,k2:.15},s:{k1:.004,k2:.05},t:{k1:.012,k2:0}};
+const RSC=200,TMAX=300;
+const RNAME={p:'1-bromobutane',s:'2-bromobutane',t:'2-bromo-2-methylpropane'};
+const RFORM={p:'CH3CH2CH2CH2Br',s:'CH3CH2CHBrCH3',t:'(CH3)3CBr'};
+const RL={sub:'p',A0:.10,B0:.10,speed:5,run:false,t:0,y:[.1,.1,0,0,0],hist:[],ghost:null,parts:[],fx:[],d1:0,d2:0,
+  results:[{sub:'p',A0:.10,B0:.10,r0:.0015,ex:true}],W:640,H:360,dirty:true,acc:0};
+const r0Of=(sub,A0,B0)=>(RK[sub].k1+RK[sub].k2*B0)*A0;
+function sci(x){if(!(x>0))return '0';let e=Math.floor(Math.log10(x)),m=(x/10**e).toFixed(1);if(m==='10.0'){m='1.0';e+=1;}return `${m} × 10<sup>${e<0?'−':''}${Math.abs(e)}</sup>`;}
+const fmtF=x=>(Math.round(x*100)/100).toString();
+function rlDeriv(y,k){const A=Math.max(y[0],0),Bp=Math.max(y[1],0),r1=k.k1*A,r2=k.k2*A*Bp,capt=Bp/(Bp+.002);return [-(r1+r2),-(r1*capt+r2),r1+r2,r1,r2];}
+function rlStep(dt){
+  const k=RK[RL.sub],y=RL.y,a=rlDeriv(y,k),y2=y.map((v,i)=>v+a[i]*dt/2),b=rlDeriv(y2,k),y3=y.map((v,i)=>v+b[i]*dt/2),c=rlDeriv(y3,k),y4=y.map((v,i)=>v+c[i]*dt),d=rlDeriv(y4,k);
+  RL.y=y.map((v,i)=>v+dt*(a[i]+2*b[i]+2*c[i]+d[i])/6);RL.y[0]=Math.max(0,RL.y[0]);RL.y[1]=Math.max(0,RL.y[1]);
+}
+function rlSpawn(){
+  const W=RL.W,H=RL.H,ps=[];
+  const mk=(ty,x,y,r)=>{const a=Math.random()*Math.PI*2,v=55+Math.random()*40;return {ty,x,y,r,vx:Math.cos(a)*v,vy:Math.sin(a)*v,th:Math.random()*Math.PI*2,om:(Math.random()-.5)*2.4,age:0};};
+  const place=(ty,r)=>{for(let t=0;t<80;t++){const x=r+Math.random()*(W-2*r),y=r+Math.random()*(H-2*r);if(ps.every(p=>(p.x-x)**2+(p.y-y)**2>(p.r+r+3)**2))return mk(ty,x,y,r);}return mk(ty,r+Math.random()*(W-2*r),r+Math.random()*(H-2*r),r);};
+  const nA=Math.round(RL.A0*RSC),nB=Math.round(RL.B0*RSC);
+  for(let i=0;i<nA;i++)ps.push(place('A',14));
+  for(let i=0;i<nB;i++)ps.push(place('B',8));
+  RL.parts=ps;RL.fx=[];RL.d1=0;RL.d2=0;
+}
+function rlReset(){
+  if(RL.t>15)RL.ghost={hist:RL.hist};
+  RL.run=false;RL.t=0;RL.y=[RL.A0,RL.B0,0,0,0];RL.hist=[[0,RL.A0,RL.B0,0]];RL.acc=0;
+  rlSpawn();rlUI();RL.dirty=true;
+}
+function rlIonise(a){
+  a.ty='R';a.age=0;a.r=13;const xa=a.th;
+  RL.parts.push({ty:'X',x:a.x+Math.cos(xa)*(a.r+6),y:a.y+Math.sin(xa)*(a.r+6),r:7,vx:a.vx+Math.cos(xa)*80,vy:a.vy+Math.sin(xa)*80,th:0,om:0,age:0});
+  RL.fx.push({x:a.x,y:a.y,t:0,c:'sel'});
+}
+function rlReact(a,b,nx,ny,T2,k){
+  let A=null,B=null,n=[nx,ny];
+  if(a.ty==='A'&&b.ty==='B'){A=a;B=b;}else if(a.ty==='B'&&b.ty==='A'){A=b;B=a;n=[-nx,-ny];}
+  if(A){
+    if(k.k2>0&&RL.d2<T2){
+      const cs=-(n[0]*Math.cos(A.th)+n[1]*Math.sin(A.th));
+      if(cs>.5||T2-RL.d2>=3){
+        const xa=A.th;A.ty='P';A.th=Math.atan2(n[1],n[0]);A.age=0;
+        RL.parts.push({ty:'X',x:A.x+Math.cos(xa)*(A.r+6),y:A.y+Math.sin(xa)*(A.r+6),r:7,vx:A.vx+Math.cos(xa)*80,vy:A.vy+Math.sin(xa)*80,th:0,om:0,age:0});
+        B.dead=true;RL.d2++;RL.fx.push({x:A.x+n[0]*A.r,y:A.y+n[1]*A.r,t:0,c:'accent'});return true;
+      }
+    }
+    return false;
+  }
+  let R=null,N=null;
+  if(a.ty==='R'&&b.ty==='B'){R=a;N=b;}else if(a.ty==='B'&&b.ty==='R'){R=b;N=a;}
+  if(R){R.ty='P';R.r=14;R.th=Math.atan2(N.y-R.y,N.x-R.x);R.age=0;N.dead=true;RL.fx.push({x:(R.x+N.x)/2,y:(R.y+N.y)/2,t:0,c:'accent'});return true;}
+  return false;
+}
+function rlFx(dt){for(const f of RL.fx)f.t+=dt;RL.fx=RL.fx.filter(f=>f.t<.6);}
+function rlParticles(dt){
+  const W=RL.W,H=RL.H,ps=RL.parts,mf=RL.speed>=20?1.5:RL.speed>=5?1:.7,k=RK[RL.sub];
+  const T1=Math.round(RL.y[3]*RSC),T2=Math.round(RL.y[4]*RSC);
+  for(const p of ps){
+    p.x+=p.vx*dt*mf;p.y+=p.vy*dt*mf;p.th+=p.om*dt*mf;p.age+=dt;
+    if(p.x<p.r){p.x=p.r;p.vx=Math.abs(p.vx);}else if(p.x>W-p.r){p.x=W-p.r;p.vx=-Math.abs(p.vx);}
+    if(p.y<p.r){p.y=p.r;p.vy=Math.abs(p.vy);}else if(p.y>H-p.r){p.y=H-p.r;p.vy=-Math.abs(p.vy);}
+  }
+  const n0=ps.length;
+  for(let i=0;i<n0;i++){
+    const a=ps[i];if(a.dead)continue;
+    for(let j=i+1;j<n0;j++){
+      const b=ps[j];if(b.dead||a.dead)continue;
+      const dx=b.x-a.x,dy=b.y-a.y,rr=a.r+b.r,d2=dx*dx+dy*dy;if(d2>=rr*rr)continue;
+      const d=Math.sqrt(d2)||.01,nx=dx/d,ny=dy/d;
+      if(rlReact(a,b,nx,ny,T2,k))continue;
+      const rv=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rv>0){a.vx-=rv*nx;a.vy-=rv*ny;b.vx+=rv*nx;b.vy+=rv*ny;}
+      const ov=(rr-d)/2;a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;
+    }
+  }
+  let guard=0;
+  while(RL.d1<T1&&guard++<20){const c=RL.parts.filter(p=>p.ty==='A'&&!p.dead);if(!c.length)break;rlIonise(c[Math.floor(Math.random()*c.length)]);RL.d1++;}
+  for(const p of RL.parts)if(p.ty==='R'&&!p.dead&&p.age>2.2&&RL.y[1]<.004){p.ty='P';p.r=14;RL.fx.push({x:p.x,y:p.y,t:0,c:'accent'});}
+  RL.parts=RL.parts.filter(p=>!p.dead);
+  rlFx(dt);
+}
+function rlAdvance(dt){
+  let sim=dt*RL.speed;
+  while(sim>1e-9){
+    const h=Math.min(.05,sim);rlStep(h);RL.t+=h;sim-=h;RL.acc+=h;
+    if(RL.acc>=.5){RL.acc=0;RL.hist.push([RL.t,RL.y[0],RL.y[1],RL.y[2]]);}
+    if(RL.t>=TMAX){RL.t=TMAX;RL.run=false;RL.hist.push([RL.t,RL.y[0],RL.y[1],RL.y[2]]);rlUI();break;}
+  }
+  rlParticles(dt);
+}
+const BUMPS={p:[[125,11,6.4],[105,20.5,5.6]],s:[[120,11,6.2],[240,11,6.2]],t:[[120,11,6.2],[180,11.5,6.2],[240,11,6.2]]};
+function sphere(ctx,x,y,r,c){const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,mix(c,.55,'w'));g.addColorStop(.5,c);g.addColorStop(1,mix(c,.4,'b'));ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+function blob(ctx,x,y,th,sub){const c=elCol('C');for(const [ang,dd,r] of BUMPS[sub]){const a=th+ang*D2R;sphere(ctx,x+Math.cos(a)*dd,y+Math.sin(a)*dd,r,c);}sphere(ctx,x,y,7.6,c);}
+function drawPart(ctx,p){
+  const cx=Math.cos(p.th),sy=Math.sin(p.th);
+  if(p.ty==='A'){blob(ctx,p.x,p.y,p.th,RL.sub);sphere(ctx,p.x+cx*12.5,p.y+sy*12.5,6.8,elCol('Br'));}
+  else if(p.ty==='B'){sphere(ctx,p.x+cx*6.5,p.y+sy*6.5,3.6,elCol('H'));sphere(ctx,p.x,p.y,6.6,elCol('O'));}
+  else if(p.ty==='P'){blob(ctx,p.x,p.y,p.th,RL.sub);sphere(ctx,p.x+cx*11.5,p.y+sy*11.5,6,elCol('O'));sphere(ctx,p.x+cx*18,p.y+sy*18,3.4,elCol('H'));}
+  else if(p.ty==='X'){sphere(ctx,p.x,p.y,6.8,elCol('Br'));}
+  else if(p.ty==='R'){ctx.fillStyle=rgba(PAL.sel,.2);ctx.beginPath();ctx.arc(p.x,p.y,17,0,Math.PI*2);ctx.fill();blob(ctx,p.x,p.y,p.th,RL.sub);ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.lineCap='round';line(ctx,p.x-3.6,p.y,p.x+3.6,p.y);line(ctx,p.x,p.y-3.6,p.x,p.y+3.6);}
+}
+function rlDrawBox(){
+  const cv=$('#r-box'),ctx=fitCanvas(cv),W=cv._W,H=cv._H;if(W<20||H<20)return;
+  if(Math.abs(W-RL.W)>1||Math.abs(H-RL.H)>1){const sx=W/RL.W,sy=H/RL.H;for(const p of RL.parts){p.x*=sx;p.y*=sy;}RL.W=W;RL.H=H;}
+  drawPaper(ctx,W,H);
+  for(const p of RL.parts)drawPart(ctx,p);
+  for(const f of RL.fx){const k=f.t/.6;ctx.globalAlpha=1-k;ctx.strokeStyle=PAL[f.c];ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(f.x,f.y,6+k*22,0,Math.PI*2);ctx.stroke();}
+  ctx.globalAlpha=1;
+}
+function rlGraph(){
+  const cv=$('#r-graph'),ctx=fitCanvas(cv),W=cv._W,H=cv._H;if(W<60)return;
+  ctx.fillStyle=PAL.stage;ctx.fillRect(0,0,W,H);
+  const nar=W<520,L=nar?46:56,R=nar?58:76,T=16,B=42,pw=W-L-R,ph=H-T-B,ymax=.25;
+  const X=t=>L+t/TMAX*pw,Y=c=>T+(1-c/ymax)*ph;
+  ctx.font=fontPx(13,400);ctx.fillStyle=PAL.muted;ctx.strokeStyle=PAL.grid;ctx.lineWidth=1;
+  for(let i=0;i<=5;i++){const c=i*.05,y=Y(c);line(ctx,L,y,L+pw,y);ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(c.toFixed(2),L-6,y);}
+  for(let t=0;t<=TMAX;t+=60){if(nar&&t%120!==0)continue;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(String(t),X(t),T+ph+6);}
+  ctx.strokeStyle=PAL.muted;ctx.lineWidth=1.3;line(ctx,L,T,L,T+ph);line(ctx,L,T+ph,L+pw,T+ph);
+  ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('time / s',L+pw/2,H-3);
+  ctx.save();ctx.translate(12,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textBaseline='middle';ctx.fillText(nar?'conc. / mol dm⁻³':'concentration / mol dm⁻³',0,0);ctx.restore();
+  if(RL.ghost&&RL.ghost.hist.length>1){ctx.strokeStyle=PAL.muted;ctx.globalAlpha=.45;ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();RL.ghost.hist.forEach((h,i)=>{const x=X(h[0]),y=Y(h[1]);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    const g=RL.ghost.hist[RL.ghost.hist.length-1];if(g[0]>=60){ctx.font=fontPx(13,400);ctx.fillStyle=PAL.muted;ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText('previous run',Math.min(X(g[0]),L+pw)-4,Y(g[1])-8);}}
+  const r0=r0Of(RL.sub,RL.A0,RL.B0);
+  if(RL.t>0){const tEnd=Math.min(TMAX,RL.A0/r0);ctx.strokeStyle=PAL.accent;ctx.lineWidth=1.8;ctx.setLineDash([6,5]);line(ctx,X(0),Y(RL.A0),X(tEnd),Y(RL.A0-r0*tEnd));ctx.setLineDash([]);
+    ctx.fillStyle=PAL.accent;ctx.font=fontPx(13,700);ctx.textBaseline='bottom';const lx=X(tEnd)+6,txt='tangent at t = 0';ctx.textAlign=lx+ctx.measureText(txt).width>L+pw?'right':'left';ctx.fillText(txt,ctx.textAlign==='right'?X(tEnd)-6:lx,Y(RL.A0-r0*tEnd)-6);}
+  const ser=[{i:1,lab:'[RX]',col:PAL.ink},{i:2,lab:'[OH-]',col:lblCol('O')},{i:3,lab:'[ROH]',col:PAL.sel}],ends=[];
+  for(const s of ser){
+    ctx.strokeStyle=s.col;ctx.lineWidth=2.6;ctx.lineJoin='round';ctx.beginPath();
+    RL.hist.forEach((h,j)=>{const x=X(h[0]),y=Y(h[s.i]);if(j)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+    const ly=Y(RL.y[s.i-1]);ctx.lineTo(X(RL.t),ly);ctx.stroke();
+    ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(X(RL.t),ly,3.6,0,Math.PI*2);ctx.fill();
+    ends.push({lab:s.lab,col:s.col,y:ly});
+  }
+  ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<17)ends[i].y=ends[i-1].y+17;
+  for(const e of ends)drawF(ctx,e.lab,L+pw+8,clamp(e.y,T+6,T+ph+4),13,{align:'l',w:700,col:e.col});
+}
+function rlReadout(){
+  $('#r-readout').innerHTML=`t = ${Math.round(RL.t)} s · [RX] = ${RL.y[0].toFixed(3)} · [OH<sup>−</sup>] = ${RL.y[1].toFixed(3)} mol dm<sup>−3</sup>`;
+}
+function rlUI(){
+  $('#r-a-out').textContent=RL.A0.toFixed(2)+' mol dm⁻³';$('#r-b-out').textContent=RL.B0.toFixed(2)+' mol dm⁻³';
+  for(const id of ['#r-a','#r-b']){const el=$(id);el.style.setProperty('--v',((el.value-el.min)/(el.max-el.min)*100)+'%');}
+  $$('#v-rate-lab .seg[data-k="rsub"] button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===RL.sub)));
+  $('#r-run').textContent=RL.run?'Pause':RL.t>=TMAX?'Finished':RL.t>0?'Continue':'Run';$('#r-run').disabled=RL.t>=TMAX;
+  $('#r-rec').disabled=!(RL.t>0);
+  const r0=r0Of(RL.sub,RL.A0,RL.B0);
+  $('#r-r0').innerHTML=RL.t>0?`Initial rate for this mixture: <b>${sci(r0)} mol dm<sup>−3</sup> s<sup>−1</sup></b>, the gradient of the dashed tangent at t = 0 (sign dropped).`:'Press Run to start the reaction.';
+  $('#r-rows').innerHTML=RL.results.map((r,i)=>`<tr${r.ex?' class="ex"':''}><td>${i+1}</td><td>${SUBS[r.sub].deg}</td><td class="n">${r.A0.toFixed(2)}</td><td class="n">${r.B0.toFixed(2)}</td><td class="n">${sci(r.r0)}</td><td><button type="button" class="x" data-del="${i}" aria-label="Remove run ${i+1}">×</button></td></tr>`).join('')||'<tr><td colspan="6">No runs recorded yet.</td></tr>';
+  $('#r-cap').innerHTML=(RL.results.some(r=>r.ex)?'Run 1 is an example. ':'')+'RX: 1° is 1-bromobutane, 2° is 2-bromobutane, 3° is 2-bromo-2-methylpropane. Concentrations in mol dm<sup>−3</sup>, rates in mol dm<sup>−3</sup> s<sup>−1</sup>.';
+  $('#r-name').innerHTML=`${RNAME[RL.sub]}, ${chem(RFORM[RL.sub])}`;
+  const out=[],R=RL.results,same=(a,b)=>Math.abs(a-b)<1e-9;
+  const ordTxt=(o,sp)=>Math.abs(o)<.08?`zero order in ${sp}`:Math.abs(o-1)<.08?`first order in ${sp}`:Math.abs(o-2)<.08?`second order in ${sp}`:`order in ${sp} about ${o.toFixed(1)}, not a whole number: more than one mechanism is at work`;
+  for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){
+    const a=R[i],b=R[j];if(a.sub!==b.sub)continue;const fr=b.r0/a.r0;
+    if(same(a.A0,b.A0)&&!same(a.B0,b.B0)){const f=b.B0/a.B0;out.push(`Runs ${i+1} and ${j+1}, ${RNAME[a.sub]}: [OH<sup>−</sup>] × ${fmtF(f)} with [RX] unchanged, rate × ${fmtF(fr)}. So the reaction is ${ordTxt(Math.log(fr)/Math.log(f),'OH<sup>−</sup>')}.`);}
+    else if(same(a.B0,b.B0)&&!same(a.A0,b.A0)){const f=b.A0/a.A0;out.push(`Runs ${i+1} and ${j+1}, ${RNAME[a.sub]}: [RX] × ${fmtF(f)} with [OH<sup>−</sup>] unchanged, rate × ${fmtF(fr)}. So the reaction is ${ordTxt(Math.log(fr)/Math.log(f),'RX')}.`);}
+  }
+  $('#r-an-list').innerHTML=out.length?out.slice(0,8).map(x=>`<li>${x}</li>`).join(''):'<li>Record two runs of the same halogenoalkane that differ in only one starting concentration.</li>';
+  $('#r-rev-list').innerHTML=`<li>${RNAME.p}: rate = <i>k</i>[${chem(RFORM.p)}][OH<sup>−</sup>], ${SN(2)}. Here <i>k</i> = 0.15 dm<sup>3</sup> mol<sup>−1</sup> s<sup>−1</sup>.</li><li>${RNAME.t}: rate = <i>k</i>[${chem(RFORM.t)}], ${SN(1)}. Here <i>k</i> = 0.012 s<sup>−1</sup>.</li><li>${RNAME.s}: rate = <i>k</i><sub>1</sub>[RX] + <i>k</i><sub>2</sub>[RX][OH<sup>−</sup>], both mechanisms side by side. Here <i>k</i><sub>1</sub> = 0.004 s<sup>−1</sup> and <i>k</i><sub>2</sub> = 0.05 dm<sup>3</sup> mol<sup>−1</sup> s<sup>−1</sup>.</li><li>These rate constants are illustrative, chosen so a run fits in a lesson.</li>`;
+}
+function rlLegend(){
+  const sw=(el,r)=>`<svg width="${r*2+2}" height="${r*2+2}" aria-hidden="true"><circle cx="${r+1}" cy="${r+1}" r="${r}" fill="${elCol(el)}" stroke="${rgba(elEdge(el),.6)}"/></svg>`;
+  $('#r-legend').innerHTML=`<span>${sw('C',7)}${sw('Br',6)} halogenoalkane, RX</span><span>${sw('O',6)} hydroxide ion</span><span>${sw('C',7)}${sw('O',5)} alcohol, ROH</span><span>${sw('Br',6)} bromide ion</span><span><svg width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="${rgba(PAL.sel,.25)}"/><circle cx="9" cy="9" r="5" fill="${elCol('C')}"/></svg> carbocation</span>`;
+}
+function rlTick(dt){
+  if(RL.run){rlAdvance(dt);RL.dirty=true;}
+  else if(RL.fx.length){rlFx(dt);RL.dirty=true;}
+  if(RL.dirty){RL.dirty=false;rlDrawBox();rlGraph();rlReadout();}
+}
+function rlInit(){
+  $('#v-rate-lab .seg[data-k="rsub"]').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;RL.sub=b.dataset.v;rlReset();});
+  $('#r-a').addEventListener('input',e=>{RL.A0=+e.target.value;rlReset();});
+  $('#r-b').addEventListener('input',e=>{RL.B0=+e.target.value;rlReset();});
+  $('#r-run').addEventListener('click',()=>{if(RL.t>=TMAX)return;RL.run=!RL.run;rlUI();});
+  $('#r-reset').addEventListener('click',()=>rlReset());
+  $('#r-speed').addEventListener('change',e=>{RL.speed=+e.target.value;});
+  $('#r-rec').addEventListener('click',()=>{if(!(RL.t>0))return;RL.results.push({sub:RL.sub,A0:RL.A0,B0:RL.B0,r0:r0Of(RL.sub,RL.A0,RL.B0)});rlUI();});
+  $('#r-rows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;RL.results.splice(+b.dataset.del,1);rlUI();});
+  rlSpawn();RL.y=[RL.A0,RL.B0,0,0,0];RL.hist=[[0,RL.A0,RL.B0,0]];
+  RL.speed=5;for(let i=0;i<240;i++)rlAdvance(1/30);
+  rlUI();
+}
+
+/* ---------- silver nitrate race ---------- */
+const RA={tubes:[{sub:'p',lg:'F'},{sub:'p',lg:'Cl'},{sub:'p',lg:'Br'},{sub:'p',lg:'I'}],t:60,run:false,speed:10,seen:{},dirty:true,dots:[]};
+const CF={p:1,s:4,t:100},LF={Cl:1,Br:6,I:30};
+const tVis=tb=>!tb||tb.lg==='F'?Infinity:1200/(CF[tb.sub]*LF[tb.lg]);
+function conv(tb,t){const tv=tVis(tb);if(!isFinite(tv))return 0;return 1-Math.exp(Math.log(.95)/tv*t);}
+const PRE={halo:[['p','F'],['p','Cl'],['p','Br'],['p','I']],class:[['p','Br'],['s','Br'],['t','Br'],null],mix:[['t','Cl'],['p','I'],['s','Br'],['p','Cl']]};
+const mmss=t=>{t=Math.max(0,Math.ceil(t-1e-6));return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;};
+function raSeed(){let s=90731;const r=()=>(s=s*16807%2147483647)/2147483647;RA.dots=[0,1,2,3].map(()=>Array.from({length:130},()=>({x:r(),y:r(),r:1.4+r()*2.2,a:.35+r()*.65})));}
+function raCheck(){RA.tubes.forEach((tb,i)=>{if(tb&&RA.seen[i]==null&&conv(tb,RA.t)>=.05)RA.seen[i]=tVis(tb);});}
+function raPickers(){
+  const opts='<option value="">Empty</option>'+['p','s','t'].map(k=>`<optgroup label="${SUBS[k].Cls}">${['F','Cl','Br','I'].map(x=>`<option value="${k}|${x}">${SUBS[k].name(x)}</option>`).join('')}</optgroup>`).join('');
+  $('#a-pickers').innerHTML=RA.tubes.map((tb,i)=>`<label>Tube ${i+1}<select data-i="${i}" id="a-pick-${i}">${opts}</select></label>`).join('');
+  $$('#a-pickers select').forEach((sl,i)=>{const tb=RA.tubes[i];sl.value=tb?`${tb.sub}|${tb.lg}`:'';});
+}
+function raReset(){RA.t=0;RA.run=false;RA.seen={};raUI();RA.dirty=true;}
+function raUI(){
+  $('#a-time').textContent=mmss(RA.t);
+  const finite=RA.tubes.filter(tb=>tb&&isFinite(tVis(tb))),allSeen=RA.tubes.every((tb,i)=>!tb||!isFinite(tVis(tb))||RA.seen[i]!=null);
+  $('#a-run').textContent=RA.run?'Pause':RA.t>0?(allSeen&&finite.length?'Done':'Continue'):'Start';
+  const order=Object.keys(RA.seen).map(Number).sort((a,b)=>RA.seen[a]-RA.seen[b]);
+  const rest=RA.tubes.map((tb,i)=>i).filter(i=>RA.tubes[i]&&RA.seen[i]==null);
+  $('#a-rank').innerHTML=order.map((i,k)=>{const tb=RA.tubes[i],pp=HALO[tb.lg].ppt;return `<li><span class="pos">${k+1}</span><span>${SUBS[tb.sub].name(tb.lg)}<small><span class="sw" style="background:${pp.col}"></span>${pp.c} precipitate of ${pp.f}, tube ${i+1}</small></span><span class="t">${mmss(RA.seen[i])}</span></li>`;}).join('')+
+    rest.map(i=>{const tb=RA.tubes[i],f=tb.lg==='F';return `<li><span class="pos">·</span><span>${SUBS[tb.sub].name(tb.lg)}<small>${RA.t>0?(f&&RA.t>600?'stays clear: no precipitate':'still clear'):'not started'}, tube ${i+1}</small></span><span class="t"></span></li>`;}).join('')||'<li><span class="pos">·</span><span>Choose halogenoalkanes for the tubes.</span><span></span></li>';
+}
+function raTick(dt){
+  if(RA.run){
+    RA.t+=dt*RA.speed;raCheck();
+    const fin=RA.tubes.map((tb,i)=>tb&&isFinite(tVis(tb))?tVis(tb):0),mx=Math.max(0,...fin);
+    const allSeen=RA.tubes.every((tb,i)=>!tb||!isFinite(tVis(tb))||RA.seen[i]!=null);
+    if((allSeen&&RA.t>Math.max(mx*1.6,mx+30,RA.tubes.some(tb=>tb&&tb.lg==='F')?660:0))||RA.t>2400){RA.run=false;}
+    raUI();RA.dirty=true;
+  }
+  if(RA.dirty){RA.dirty=false;raDraw();}
+}
+function raDraw(){
+  const cv=$('#a-bath'),ctx=fitCanvas(cv),W=cv._W,H=cv._H;if(W<60)return;
+  ctx.fillStyle=PAL.stage;ctx.fillRect(0,0,W,H);
+  const slot=W/4,tw=clamp(slot*.34,30,54),top=36,bot=H-74,bathTop=top+(bot-top)*.3;
+  ctx.fillStyle=rgba(PAL.water,.17);rrect(ctx,8,bathTop,W-16,H-bathTop-40,14);ctx.fill();
+  ctx.strokeStyle=rgba(PAL.water,.55);ctx.lineWidth=2;ctx.beginPath();
+  for(let x=10;x<=W-10;x+=4){const y=bathTop+2+Math.sin(x/16+RA.t*.05)*2.2;if(x===10)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();
+  ctx.fillStyle=PAL.muted;ctx.font=fontPx(13,700);ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(W<560?'50 °C':'water bath, 50 °C',W/2,bathTop+10);
+  RA.tubes.forEach((tb,i)=>{
+    const cx=slot*(i+.5),x0=cx-tw/2,x1=cx+tw/2,rb=tw/2,liq=top+(bot-top)*.36;
+    ctx.fillStyle=PAL.muted;ctx.font=fontPx(13,700);ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(String(i+1),cx,top-8);
+    const tube=()=>{ctx.beginPath();ctx.moveTo(x0,top);ctx.lineTo(x0,bot-rb);ctx.arc(cx,bot-rb,rb,Math.PI,0,true);ctx.lineTo(x1,top);};
+    if(tb){
+      const f=conv(tb,RA.t),pp=HALO[tb.lg].ppt,op=clamp(f/.32,0,1);
+      ctx.save();tube();ctx.closePath();ctx.clip();
+      ctx.fillStyle=PAL.dark?'rgba(140,175,210,.22)':'rgba(140,175,205,.28)';ctx.fillRect(x0,liq,tw,bot-liq+2);
+      if(pp&&op>0){
+        ctx.fillStyle=rgba(pp.col,op*.84);ctx.fillRect(x0,liq,tw,bot-liq+2);
+        const shade=mix(pp.col,.18,'b');
+        for(const d of RA.dots[i]){const dx=x0+3+d.x*(tw-6),dy=liq+4+d.y*(bot-liq-6);ctx.globalAlpha=op*d.a;ctx.fillStyle=shade;ctx.beginPath();ctx.arc(dx+.6,dy+.6,d.r,0,Math.PI*2);ctx.fill();ctx.fillStyle=pp.col;ctx.beginPath();ctx.arc(dx,dy,d.r,0,Math.PI*2);ctx.fill();}
+        ctx.globalAlpha=1;const sh=Math.max(0,f-.12)*24;if(sh>.5){ctx.fillStyle=shade;ctx.fillRect(x0,bot-sh,tw,sh+2);}if(sh>.5){ctx.strokeStyle=rgba(mix(pp.col,.35,'b'),.8);ctx.lineWidth=1.2;line(ctx,x0,bot-sh,x1,bot-sh);}
+      }
+      ctx.restore();
+      ctx.strokeStyle=rgba(PAL.water,.9);ctx.lineWidth=1.6;line(ctx,x0+1,liq,x1-1,liq);
+    }
+    ctx.fillStyle=PAL.dark?'rgba(255,255,255,.05)':'rgba(255,255,255,.4)';tube();ctx.fill();
+    ctx.strokeStyle=PAL.muted;ctx.lineWidth=1.6;tube();ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;line(ctx,x0+5,top+10,x0+5,bot-rb-4);
+    ctx.lineWidth=2.4;ctx.strokeStyle=PAL.muted;line(ctx,x0-4,top,x1+4,top);
+    ctx.textAlign='center';ctx.textBaseline='top';
+    if(!tb){ctx.fillStyle=PAL.muted;ctx.font=fontPx(13,400);ctx.fillText('empty',cx,H-34);return;}
+    const seen=RA.seen[i],pp=HALO[tb.lg].ppt;
+    ctx.fillStyle=PAL.ink;ctx.font=fontPx(14,700);
+    ctx.fillText(seen!=null?mmss(seen):tb.lg==='F'&&RA.t>600?'no ppt':'—',cx,H-36);
+    ctx.fillStyle=PAL.muted;ctx.font=fontPx(13,400);
+    ctx.fillText(seen!=null?pp.c:tb.lg==='F'?'AgF soluble':'clear',cx,H-18);
+  });
+}
+function raInit(){
+  raSeed();raPickers();raCheck();raUI();
+  $('#a-pickers').addEventListener('change',e=>{const sl=e.target.closest('select');if(!sl)return;const v=sl.value;RA.tubes[+sl.dataset.i]=v?{sub:v.split('|')[0],lg:v.split('|')[1]}:null;raReset();});
+  $('#a-run').addEventListener('click',()=>{const allSeen=RA.tubes.every((tb,i)=>!tb||!isFinite(tVis(tb))||RA.seen[i]!=null);if(!RA.run&&allSeen&&RA.t>0&&!RA.tubes.some(tb=>tb&&tb.lg==='F'&&RA.t<660)){raReset();}RA.run=!RA.run;raUI();});
+  $('#a-reset').addEventListener('click',raReset);
+  $('#a-speed').addEventListener('change',e=>{RA.speed=+e.target.value;});
+  $$('[data-pre]').forEach(b=>b.addEventListener('click',()=>{RA.tubes=PRE[b.dataset.pre].map(x=>x?{sub:x[0],lg:x[1]}:null);raPickers();raReset();}));
+}
+
+/* ---------- check yourself ---------- */
+const QUIZ=[
+  {q:'In CH<sub>3</sub>CH<sub>2</sub>Br + OH<sup>−</sup> → CH<sub>3</sub>CH<sub>2</sub>OH + Br<sup>−</sup>, which species is the nucleophile?',o:['OH<sup>−</sup>','CH<sub>3</sub>CH<sub>2</sub>Br','Br<sup>−</sup>','CH<sub>3</sub>CH<sub>2</sub>OH'],e:'OH<sup>−</sup> donates a lone pair to the δ+ carbon to form the new C–O bond. Br<sup>−</sup> is the leaving group.'},
+  {q:'What does a full-headed curly arrow show in a mechanism?',o:['The movement of a pair of electrons','The movement of a single electron','The movement of an atom or ion','The direction in which a molecule moves'],e:'A full-headed curly arrow shows an electron pair moving. It starts at a lone pair or a bond and points to where the pair ends up.'},
+  {q:'For 2-bromo-2-methylpropane with OH<sup>−</sup>, rate = <i>k</i>[(CH<sub>3</sub>)<sub>3</sub>CBr]. What happens to the rate if [OH<sup>−</sup>] is doubled?',o:['It stays the same','It doubles','It quadruples','It halves'],e:'OH<sup>−</sup> is not involved in the rate-determining step, the formation of the carbocation, so it does not appear in the rate equation.'},
+  {q:'Which halogenoalkane is hydrolysed fastest by aqueous silver nitrate in ethanol?',o:['1-iodobutane','1-bromobutane','1-chlorobutane','1-fluorobutane'],e:'C–I has the lowest bond enthalpy (228 kJ mol<sup>−1</sup>), so it breaks most easily and a yellow precipitate of AgI appears first.'},
+  {q:'Why does 2-bromo-2-methylpropane react mainly by S<sub>N</sub>1?',o:['Its three methyl groups stabilise the carbocation and block attack from the back of the carbon','Its C–Br bond is stronger than in other bromoalkanes','It is the most polar bromoalkane','Hydroxide ions cannot reach any part of the molecule'],e:'The positive inductive effect of three alkyl groups stabilises the tertiary carbocation, and their bulk blocks backside attack (steric hindrance).'},
+  {q:'Which statement about the S<sub>N</sub>2 transition state is correct?',o:['Carbon is partly bonded to both the nucleophile and the leaving group','It is a carbocation intermediate that can be isolated','The nucleophile and the leaving group are on the same side of the carbon','It forms in the second, fast step'],e:'S<sub>N</sub>2 is concerted: the C–Nu bond forms as the C–X bond breaks, with the nucleophile opposite the leaving group. It is drawn in square brackets with ‡.'},
+  {q:'One enantiomer of 2-bromobutane reacts with OH<sup>−</sup> by S<sub>N</sub>2. What forms?',o:['One enantiomer of butan-2-ol, with inverted configuration','A racemic mixture of butan-2-ol','Butan-2-ol with exactly the same configuration','Butan-1-ol'],e:'S<sub>N</sub>2 is stereospecific. Backside attack turns the other three groups inside out, like an umbrella in the wind.'},
+  {q:'An energy profile has two humps with a dip between them, and the first hump is higher. Which statement fits?',o:['S<sub>N</sub>1: the dip is the carbocation intermediate and step 1 is rate-determining','S<sub>N</sub>1: the dip is the carbocation intermediate and step 2 is rate-determining','S<sub>N</sub>2: the dip is the transition state','S<sub>N</sub>2: the two humps are the reactants and the products'],e:'Each hump is a transition state and the dip is an intermediate. The step with the larger activation energy, here the first, is the slow, rate-determining step.'}
+];
+const QORD=[[1,0,3,2],[2,0,1,3],[3,1,0,2],[1,2,0,3],[0,2,3,1],[2,3,1,0],[1,0,2,3],[3,0,2,1]];
+const QA={};
+function qRender(){
+  $('#q-list').innerHTML=QUIZ.map((Q,i)=>`<div class="card q" id="q-${i}"><h3>${i+1}. ${Q.q}</h3><ol>${QORD[i].map(k=>`<li><button type="button" data-q="${i}" data-o="${k}">${Q.o[k]}</button></li>`).join('')}</ol><p class="fb" hidden></p></div>`).join('');
+  for(const k in QA)delete QA[k];qScore();
+}
+function qScore(){const n=Object.keys(QA).length,c=Object.values(QA).filter(Boolean).length;$('#q-score').textContent=n?`${c} of ${n} correct${n===QUIZ.length?' — all answered':''}`:'Not started yet';}
+function qInit(){
+  qRender();
+  $('#q-list').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-q]');if(!b)return;const i=+b.dataset.q;if(i in QA)return;
+    const ok=+b.dataset.o===0,card=$('#q-'+i);QA[i]=ok;
+    $$('button',card).forEach(x=>{x.disabled=true;if(+x.dataset.o===0)x.classList.add('right');});
+    if(!ok)b.classList.add('wrong');
+    const fb=$('.fb',card);fb.hidden=false;fb.innerHTML=(ok?'<b>Correct.</b> ':`<b>Not quite.</b> The answer is: ${QUIZ[i].o[0]}. `)+QUIZ[i].e;
+    qScore();
+  });
+  $('#q-reset').addEventListener('click',qRender);
+}
+
+/* ---------- page ---------- */
+const APP={view:'mechanism'};
+const VIEWS=['mechanism','rate-lab','silver-nitrate','check'];
+function dirtyAll(){M.dirty=true;M.stripDirty=true;RL.dirty=true;RA.dirty=true;}
+function showView(v){
+  if(!VIEWS.includes(v))v='mechanism';APP.view=v;
+  $$('.view').forEach(s=>{s.hidden=s.dataset.view!==v;});
+  $$('.tabs a').forEach(a=>{if(a.dataset.view===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  dirtyAll();
+}
+const route=()=>showView((location.hash||'#mechanism').slice(1));
+function themeChanged(){readPal();dirtyAll();mInfo();rlLegend();}
+let last=0;
+function loop(now){
+  const dt=last?Math.min(.05,Math.max(0,(now-last)/1000)):0;last=now;
+  try{if(APP.view==='mechanism')mTick(dt);else if(APP.view==='rate-lab')rlTick(dt);else if(APP.view==='silver-nitrate')raTick(dt);}catch(err){console.error(err);}
+  requestAnimationFrame(loop);
+}
+function start(data){
+  data=data||{};
+  readPal();
+  if(data.scn)Object.assign(M.scn,data.scn);
+  if(data.mode==='model'||data.mode==='formula'){M.mode=data.mode;M.pitch=data.mode==='model'?VIEW0.pitch:0;}
+  if(typeof data.p==='number')M.p=clamp(data.p,0,1);
+  if(Array.isArray(data.results))RL.results=data.results;
+  if(Array.isArray(data.tubes)&&data.tubes.length===4)RA.tubes=data.tubes;
+  mInit();rlInit();raInit();qInit();
+  mSync();rlLegend();
+  $$('.tabs a').forEach(a=>a.addEventListener('click',()=>showView(a.dataset.view)));
+  window.addEventListener('hashchange',route);
+  route();
+  const ro=new ResizeObserver(dirtyAll);
+  for(const id of ['#m-stage-box','#r-box','#r-graph','#a-bath'])ro.observe($(id));
+  ro.observe($('#m-energy').parentElement);
+  const roStrip=new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w!==M.stripW){M.stripW=w;M.stripDirty=true;}});
+  roStrip.observe($('#m-strip-box').parentElement);
+  const mo=new MutationObserver(themeChanged);
+  mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
+  if(window.matchMedia){const mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',themeChanged);}
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(dirtyAll);
+  requestAnimationFrame(loop);
+  if(window.claude&&window.claude.hot&&typeof window.claude.hot.snapshot==='function')window.claude.hot.snapshot(()=>({scn:{sub:M.scn.sub,lg:M.scn.lg,nu:M.scn.nu,mech:M.scn.mech,face:M.scn.face},mode:M.mode,p:M.p,results:RL.results,tubes:RA.tubes}));
+}
+if(window.claude&&window.claude.hot&&typeof window.claude.hot.ready==='function')window.claude.hot.ready(start);
+else start(window.claude&&window.claude.hot?window.claude.hot.data:{});
+
+})();
+</script>
+</body>
+</html>

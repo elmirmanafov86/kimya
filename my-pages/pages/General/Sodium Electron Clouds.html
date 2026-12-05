@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sodium Electron Clouds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE   everyday science tool for a chemistry class: calm, exact, luminous
+   IDEA    a lab viewing window framed by two objects from the chemistry room: the periodic-table tile and the orbital box diagram
+   PICTURE the live 3D sodium atom, dot clouds sampled from |psi|^2 that turn under the hand
+   COLOUR  graphite ground and panels, light ink; n = 1 violet, n = 2 aqua, n = 3 sodium-flame yellow
+   TYPE    IBM Plex Sans 600 for titles + IBM Plex Sans 400/500
+   LAYOUT  laptop: controls | atom | facts and graphs; 720px: controls beside a sticky atom; phone: tile, sticky atom, controls */
+:root{color-scheme:dark;--bg:#0f1114;--panel:#16181d;--raise:#1e2128;--line:#2a2e36;--edge:#3d434e;--ink:#eceef2;--soft:#cfd3da;--mute:#a8aeb9;--n1:#8a6ee2;--n2:#00b3a9;--n3:#c49203;--px:#db1f0f;--py:#007d49;--pz:#c6279b;--pos:#e47b3f;--neg:#4697e4;--f:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow:hidden}
+button{font:inherit;color:var(--ink);background:var(--raise);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--edge)}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+sub,sup{font-size:.72em;line-height:0}
+a{color:var(--ink);text-underline-offset:2px}
+.app{height:100%;display:grid;grid-template-columns:minmax(290px,330px) minmax(0,1fr) minmax(300px,360px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head view info" "ctrl view info"}
+.head{grid-area:head;background:var(--panel);border-right:1px solid var(--line);padding:20px 20px 2px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center}
+.ctrl{grid-area:ctrl;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:0 20px 24px}
+.view{grid-area:view;position:relative;overflow:hidden;background:var(--bg)}
+.info{grid-area:info;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:0 20px 28px}
+.tile{width:76px;height:94px;border:1px solid #474d58;border-radius:6px;background:var(--raise);display:grid;grid-template-rows:auto 1fr auto auto;padding:4px 6px 5px;line-height:1.15}
+.zn{font-size:13px;font-weight:500}
+.sym{font-size:31px;font-weight:600;text-align:center;align-self:center;letter-spacing:-.01em}
+.nm,.ar{font-size:13px;text-align:center;color:var(--mute)}
+h1{font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:600}
+.cfg{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.cfg b{font-weight:500;color:var(--ink)}
+.lede{grid-column:1/-1;margin:14px 0 12px;font-size:16px;color:var(--soft)}
+.blk{padding:18px 0;border-top:1px solid var(--line)}
+.info .blk:first-child{border-top:0}
+h2{font-size:17px;font-weight:600;line-height:1.25;margin:0 0 10px}
+h3{font-size:15px;font-weight:600;margin:14px 0 2px}
+.bh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.bh h2{margin:0}
+.bh div{display:flex;gap:6px}
+.sm{font-size:14px;padding:0 12px}
+.diagram{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px}
+.eaxis{position:relative;margin:10px 0 12px 9px;border-left:1.5px solid #59606c}
+.eaxis::before{content:"";position:absolute;top:-8px;left:-5.75px;border-style:solid;border-width:0 5px 9px;border-color:transparent transparent #59606c}
+.eaxis span{position:absolute;top:40%;left:-30px;transform:rotate(-90deg);font-size:13px;color:var(--mute)}
+.lv{display:grid;grid-template-columns:78px minmax(0,1fr);gap:4px;align-items:center;padding:6px 0}
+.lv+.lv{border-top:1px dashed #30353e}
+.lvl{background:transparent;border-color:transparent;display:flex;align-items:center;gap:8px;padding:0 6px;font-size:15px;white-space:nowrap;justify-self:start}
+.lvl[aria-pressed=false]{color:var(--mute)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 9px var(--c);flex:none;display:inline-block}
+.sub{display:flex;align-items:center;gap:10px;padding:3px 0}
+.sub.p{padding-bottom:20px}
+.sl{width:24px;font-weight:500;font-size:15px}
+.boxes{display:flex;gap:6px}
+.box{width:44px;height:44px;padding:0;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 24%,transparent);border-radius:6px;display:flex;align-items:center;justify-content:center;gap:1px;font-size:19px;line-height:1;position:relative}
+.box:hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 38%,transparent)}
+.box[aria-pressed=false]{background:transparent;border-color:#3a3f49;color:var(--mute)}
+.box b{font-weight:500;opacity:0;transition:opacity .3s}
+.box.e1 .u,.box.e2 .u,.box.e2 .d{opacity:1}
+.box i{position:absolute;bottom:-21px;left:0;right:0;font-size:13px;font-style:normal;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.lab{font-size:14px;color:var(--mute);margin:2px 0 6px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:12px}
+.seg label{position:relative}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:7px;font-size:14px;line-height:1.2;text-align:center;padding:0 4px;color:var(--mute)}
+.seg input:checked+span{background:var(--raise);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge)}
+.seg input:focus-visible+span{outline:2px solid var(--ink)}
+.rng{display:block;margin:4px 0 8px}
+.rl{display:block;font-size:14px;color:var(--mute)}
+input[type=range]{width:100%;appearance:none;-webkit-appearance:none;background:transparent;height:34px;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#3a3f49}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ink);margin-top:-9px;border:0}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#3a3f49}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--ink);border:0}
+input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ends{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);margin-top:-4px}
+.sw{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-size:15px}
+.sw input{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:12px;background:#2c3039;border:1px solid var(--edge);position:relative;flex:none;margin:0;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#c9ced6;transition:transform .2s}
+.sw input:checked{background:var(--ink);border-color:var(--ink)}
+.sw input:checked::after{transform:translateX(16px);background:var(--panel)}
+.sw input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sw small{font-size:13px;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.acts button{font-size:14px;padding:0 8px}
+#gl,#ov{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gl{touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+#ov{pointer-events:none}
+.chip{background:rgba(15,17,20,.86);border:1px solid var(--line);border-radius:8px}
+.hud{position:absolute;left:14px;right:72px;bottom:14px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
+.cap{max-width:470px;margin:0;padding:8px 12px;font-size:15px;line-height:1.4;transition:opacity .6s,visibility .6s}
+.cap.off{opacity:0;visibility:hidden}
+.legend{padding:8px 12px;font-size:14px}
+.legend .keys{display:flex;flex-wrap:wrap;gap:4px 14px}
+.legend .keys span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend .sc{color:var(--mute);font-size:13px;margin-top:3px}
+.zoom{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;padding:0;font-size:22px;line-height:1;background:rgba(30,33,40,.9)}
+.nogl{position:absolute;inset:0;margin:auto;height:max-content;max-width:300px;padding:14px 16px;text-align:center}
+.ch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:18px}
+.ch h2{margin:0;font-size:24px;letter-spacing:-.01em}
+.qn{font-size:14px;color:var(--mute)}
+.shape{margin:4px 0 10px;font-size:16px;color:var(--soft)}
+.facts{margin:0}
+.facts div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:7px 0;border-top:1px solid var(--line)}
+.facts dt{color:var(--mute);font-size:14px}
+.facts dd{margin:0;text-align:right;font-weight:500;font-size:15px}
+.nw{white-space:nowrap}
+.cnote{font-size:15px;color:var(--soft);margin:12px 0 12px}
+.desc{font-size:14px;color:var(--mute);margin:-4px 0 8px}
+.lg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--soft);margin:0 0 2px}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.lg .off{opacity:.4}
+.fig{position:relative;height:230px;margin:0 -4px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+.tick{fill:var(--mute);font-size:13px}
+.gl1{stroke:#262a31}
+.gl0{stroke:#454b56}
+.crv{fill:none;stroke-width:2;stroke-linejoin:round}
+.cl{font-size:13px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.xh{stroke:var(--ink);stroke-dasharray:3 3;opacity:.75}
+.read{font-size:14px;color:var(--soft);margin:8px 0 0;min-height:42px}
+.ie{display:grid;gap:3px}
+.ie-row{display:grid;grid-template-columns:34px 24px minmax(0,1fr) 62px;align-items:center;gap:8px;min-height:26px;font-size:14px;border-radius:4px;padding:0 4px;margin:0 -4px}
+.ie-row:hover,.ie-row:focus-visible{background:var(--raise);outline:none}
+.ie-ord{color:var(--mute)}
+.ie-orb{font-weight:500}
+.ie-tr{position:relative;height:12px}
+.ie-tr span{position:absolute;left:0;top:0;bottom:0;border-radius:0 3px 3px 0;background:var(--c)}
+.ie-val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ie-jump{font-size:13px;color:var(--soft);padding:1px 0 3px 70px}
+.about p{margin:0 0 6px;font-size:15px;color:var(--soft)}
+.about .src{font-size:14px;color:var(--mute);margin-top:12px}
+@media (max-width:1099px){
+.app{grid-template-columns:minmax(280px,330px) minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"head view" "ctrl view" "info view";overflow-y:auto}
+.view{position:sticky;top:0;height:100vh;height:100dvh;align-self:start}
+.ctrl,.info{overflow:visible;border-left:0;border-right:1px solid var(--line)}
+.info{border-top:1px solid var(--line)}
+}
+@media (max-width:699px){
+.app{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "view" "ctrl" "info"}
+.view{height:54vh;height:54svh;z-index:3;border-bottom:1px solid var(--line)}
+.head,.ctrl,.info{border-right:0;padding-left:16px;padding-right:16px}
+.head{padding-top:16px}
+h1{font-size:28px}
+.hud{left:10px;right:62px;bottom:10px;gap:6px}
+.cap{font-size:14px;padding:6px 10px}
+.legend{font-size:13px;padding:6px 10px}
+.zoom{right:10px;bottom:10px}
+}
+@media (prefers-reduced-motion:reduce){.cap,.box b,.sw input,.sw input::after{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="head">
+    <div class="tile" aria-hidden="true"><span class="zn">11</span><span class="sym">Na</span><span class="nm">Sodium</span><span class="ar">22.990</span></div>
+    <div>
+      <h1>Sodium atom</h1>
+      <p class="cfg"><b>1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>1</sup></b>, 11 electrons in 6 orbitals</p>
+    </div>
+    <p class="lede">Each dot is a place an electron could be found, scattered with probability <span class="nw">|ψ|²</span> from the Schrödinger equation. Clouds are densest where electrons are most likely to be.</p>
+  </header>
+
+  <main class="view" id="view">
+    <canvas id="gl" tabindex="0" role="img" aria-label="Rotating 3D view of the electron clouds of a sodium atom"></canvas>
+    <canvas id="ov" aria-hidden="true"></canvas>
+    <div class="hud"><p class="cap chip off" id="cap" aria-live="polite"></p><div class="legend chip" id="legend"><div class="keys" id="keys"></div><div class="sc" id="scnote"></div></div></div>
+    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+    <p class="nogl chip" id="nogl" hidden>The 3D view needs WebGL 2, which is switched off in this browser. The graphs and facts still work.</p>
+  </main>
+
+  <aside class="ctrl">
+    <section class="blk" style="border-top:0">
+      <div class="bh"><h2>Orbitals</h2><div><button class="sm" id="all">Show all</button><button class="sm" id="none">Clear</button></div></div>
+      <div class="diagram">
+        <div class="eaxis" aria-hidden="true"><span>Energy</span></div>
+        <div>
+          <div class="lv">
+            <button class="lvl" data-n="3" aria-pressed="true"><i class="dot" style="--c:var(--n3)"></i>n = 3</button>
+            <div><div class="sub"><span class="sl">3s</span><div class="boxes"><button class="box" data-o="3s" aria-pressed="true" aria-label="3s orbital"><b class="u">↑</b><b class="d">↓</b></button></div></div></div>
+          </div>
+          <div class="lv">
+            <button class="lvl" data-n="2" aria-pressed="true"><i class="dot" style="--c:var(--n2)"></i>n = 2</button>
+            <div>
+              <div class="sub p"><span class="sl">2p</span><div class="boxes">
+                <button class="box" data-o="2px" aria-pressed="true" aria-label="2p x orbital"><b class="u">↑</b><b class="d">↓</b><i>x</i></button>
+                <button class="box" data-o="2py" aria-pressed="true" aria-label="2p y orbital"><b class="u">↑</b><b class="d">↓</b><i>y</i></button>
+                <button class="box" data-o="2pz" aria-pressed="true" aria-label="2p z orbital"><b class="u">↑</b><b class="d">↓</b><i>z</i></button>
+              </div></div>
+              <div class="sub"><span class="sl">2s</span><div class="boxes"><button class="box" data-o="2s" aria-pressed="true" aria-label="2s orbital"><b class="u">↑</b><b class="d">↓</b></button></div></div>
+            </div>
+          </div>
+          <div class="lv">
+            <button class="lvl" data-n="1" aria-pressed="true"><i class="dot" style="--c:var(--n1)"></i>n = 1</button>
+            <div><div class="sub"><span class="sl">1s</span><div class="boxes"><button class="box" data-o="1s" aria-pressed="true" aria-label="1s orbital"><b class="u">↑</b><b class="d">↓</b></button></div></div></div>
+          </div>
+        </div>
+      </div>
+      <p class="note">Click a box to show or hide a cloud (or a level for the whole shell); hover to pick one out. The three 2p clouds together make a sphere, so view one at a time to see its dumbbell.</p>
+    </section>
+    <section class="blk">
+      <h2>Display</h2>
+      <p class="lab" id="cm-lab">Colour by</p>
+      <div class="seg" role="radiogroup" aria-labelledby="cm-lab">
+        <label><input type="radio" name="cm" id="cm-level" value="level" checked><span>Energy level</span></label>
+        <label><input type="radio" name="cm" id="cm-orb" value="orbital"><span>Orbital</span></label>
+        <label><input type="radio" name="cm" id="cm-phase" value="phase"><span>Sign of ψ</span></label>
+      </div>
+      <label class="rng" for="scale"><span class="rl">Radial scale</span><input type="range" id="scale" min="0" max="100" value="80"><span class="ends"><span>True scale</span><span>Inner shells enlarged</span></span></label>
+      <label class="sw"><input type="checkbox" id="slice"><span>Slice through the nucleus</span></label>
+      <label class="sw"><input type="checkbox" id="surf"><span>90% boundary surfaces <small id="surfnote"></small></span></label>
+      <div class="two"><label class="sw"><input type="checkbox" id="axes" checked><span>Axes</span></label>
+      <label class="sw"><input type="checkbox" id="spin" checked><span>Auto-rotate</span></label></div>
+      <label class="rng" for="bright"><span class="rl">Brightness</span><input type="range" id="bright" min="-100" max="100" value="0"></label>
+      <div class="acts"><button id="replay">Replay filling</button><button id="reset">Reset view</button></div>
+    </section>
+  </aside>
+
+  <aside class="info">
+    <section class="blk" id="card">
+      <div class="ch"><i class="dot" id="cdot" style="--c:var(--n3)"></i><h2 id="cname">3s orbital</h2><span class="qn" id="cqn">n = 3, l = 0</span></div>
+      <p class="shape" id="cshape"></p>
+      <dl class="facts">
+        <div><dt>Electrons</dt><dd id="cel"></dd></div>
+        <div><dt>Nodes</dt><dd id="cnodes"></dd></div>
+        <div><dt>Most probable distance</dt><dd id="cmp" class="nw"></dd></div>
+        <div><dt>Average distance</dt><dd id="cmean" class="nw"></dd></div>
+        <div><dt>90% of the cloud lies within</dt><dd id="c90" class="nw"></dd></div>
+        <div><dt>Effective nuclear charge (Slater’s rules)</dt><dd id="czeff" class="nw"></dd></div>
+      </dl>
+      <p class="cnote" id="cnote"></p>
+      <button class="sm" id="solo">Show only this orbital</button>
+    </section>
+    <section class="blk">
+      <h2>How far from the nucleus?</h2>
+      <p class="desc">Radial probability of each orbital against distance (log scale). Dips to zero are radial nodes.</p>
+      <div class="lg" id="radlg"></div>
+      <div class="fig"><svg id="rad" role="img" aria-label="Radial probability curves for the 1s, 2s, 2p and 3s orbitals of sodium"></svg></div>
+      <p class="read" id="radread"></p>
+    </section>
+    <section class="blk">
+      <h2>Successive ionisation energies</h2>
+      <p class="desc">kJ mol<sup>−1</sup>, log scale. A big jump means the next electron sits in a shell closer to the nucleus.</p>
+      <div class="ie" id="ie"></div>
+      <p class="read" id="ieread">Hover a bar to see which electron is removed.</p>
+    </section>
+    <section class="blk about">
+      <h2>About the model</h2>
+      <h3>What the dots are</h3>
+      <p>For each orbital the Schrödinger equation gives a wavefunction ψ, and |ψ|² is the probability density of finding the electron at a point. The clouds are random samples of that density, 22 000 to 64 000 dots per orbital. Electrons do not travel along paths; the cloud is the full picture.</p>
+      <h3>How the orbitals were calculated</h3>
+      <p>Sodium’s electrons repel each other, so its Schrödinger equation has no exact solution. Here each electron moves in the average field of the nucleus and the other ten electrons, and that field is found self-consistently (Kohn–Sham density-functional theory, local-density approximation, non-relativistic). The radial part of each orbital was solved numerically; the angular part is exact, so s orbitals are spheres and the p orbitals follow x/r, y/r and z/r. The computed orbital energies match NIST’s reference values for sodium to within 0.00001 hartree.</p>
+      <h3>Scale</h3>
+      <p>The inner shells start enlarged so that all three levels are visible. Slide Radial scale to True scale to see how far the 3s cloud really reaches. The nucleus, radius about 3 fm, is drawn as a dot; at true scale it would be about 60 000 times smaller than the atom.</p>
+      <h3>Good to know</h3>
+      <p>A full 2p sub-level is spherically symmetric (Unsöld’s theorem), which is why the three dumbbells merge into a shell. Spin is shown by the arrows in the orbital diagram; it does not change a cloud’s shape. The sign of ψ is arbitrary overall; what matters is where it changes.</p>
+      <p class="src">Sources: <a href="https://math.nist.gov/DFTdata/atomdata/tables/11Na.html" target="_blank" rel="noopener">NIST atomic reference data, Na</a>; ionisation energies from the CRC Handbook via <a href="https://en.wikipedia.org/wiki/Ionization_energies_of_the_elements_(data_page)" target="_blank" rel="noopener">Wikipedia’s data page</a>.</p>
+    </section>
+  </aside>
+</div>
+<script>const RAD={r0:0.001,r1:18,n:640,u:{"1s":[0.069203,0.07026,0.071334,0.072423,0.073529,0.074652,0.075792,0.076948,0.078122,0.079314,0.080524,0.081752,0.082999,0.084264,0.085548,0.086852,0.088175,0.089518,0.090881,0.092265,0.093669,0.095095,0.096541,0.09801,0.0995,0.10101,0.10255,0.10411,0.10569,0.10729,0.10892,0.11057,0.11225,0.11396,0.11568,0.11744,0.11922,0.12102,0.12286,0.12472,0.12661,0.12852,0.13047,0.13244,0.13444,0.13647,0.13853,0.14063,0.14275,0.1449,0.14709,0.14931,0.15156,0.15384,0.15616,0.15851,0.1609,0.16332,0.16577,0.16827,0.17079,0.17336,0.17596,0.1786,0.18128,0.184,0.18676,0.18955,0.19239,0.19527,0.19819,0.20115,0.20416,0.20721,0.2103,0.21343,0.21662,0.21984,0.22312,0.22644,0.2298,0.23322,0.23668,0.2402,0.24376,0.24738,0.25104,0.25476,0.25853,0.26235,0.26623,0.27016,0.27415,0.27819,0.28229,0.28644,0.29066,0.29493,0.29926,0.30365,0.30811,0.31262,0.3172,0.32184,0.32654,0.33131,0.33615,0.34105,0.34601,0.35105,0.35615,0.36132,0.36656,0.37187,0.37726,0.38271,0.38824,0.39385,0.39952,0.40528,0.41111,0.41701,0.423,0.42906,0.4352,0.44142,0.44773,0.45411,0.46058,0.46713,0.47377,0.48049,0.4873,0.49419,0.50118,0.50825,0.51541,0.52266,0.53,0.53743,0.54495,0.55257,0.56028,0.56809,0.57599,0.58399,0.59209,0.60028,0.60857,0.61696,0.62545,0.63404,0.64273,0.65153,0.66042,0.66942,0.67853,0.68774,0.69705,0.70647,0.71599,0.72563,0.73536,0.74521,0.75517,0.76523,0.7754,0.78568,0.79608,0.80658,0.81719,0.82792,0.83875,0.8497,0.86075,0.87192,0.8832,0.8946,0.9061,0.91772,0.92945,0.94129,0.95324,0.9653,0.97748,0.98976,1.0022,1.0147,1.0273,1.04,1.0528,1.0658,1.0788,1.092,1.1052,1.1186,1.1321,1.1457,1.1593,1.1731,1.187,1.201,1.215,1.2292,1.2435,1.2578,1.2723,1.2868,1.3014,1.3161,1.3309,1.3458,1.3607,1.3757,1.3908,1.406,1.4212,1.4365,1.4519,1.4673,1.4828,1.4983,1.5138,1.5295,1.5451,1.5608,1.5765,1.5923,1.6081,1.6239,1.6397,1.6555,1.6714,1.6872,1.7031,1.7189,1.7347,1.7505,1.7663,1.782,1.7977,1.8134,1.829,1.8445,1.86,1.8754,1.8908,1.9061,1.9212,1.9363,1.9513,1.9661,1.9809,1.9955,2.01,2.0243,2.0385,2.0525,2.0664,2.08,2.0935,2.1068,2.1199,2.1328,2.1454,2.1578,2.17,2.1819,2.1936,2.205,2.2161,2.2269,2.2374,2.2476,2.2575,2.267,2.2762,2.2851,2.2936,2.3017,2.3095,2.3168,2.3238,2.3303,2.3364,2.3421,2.3473,2.3521,2.3565,2.3603,2.3637,2.3666,2.369,2.3709,2.3722,2.3731,2.3734,2.3731,2.3724,2.371,2.3691,2.3667,2.3636,2.36,2.3558,2.351,2.3456,2.3395,2.3329,2.3257,2.3178,2.3094,2.3003,2.2906,2.2802,2.2693,2.2577,2.2455,2.2327,2.2192,2.2051,2.1904,2.1751,2.1592,2.1427,2.1255,2.1078,2.0895,2.0706,2.0512,2.0311,2.0106,1.9894,1.9678,1.9456,1.9229,1.8997,1.8761,1.8519,1.8273,1.8023,1.7768,1.751,1.7247,1.6981,1.6711,1.6438,1.6162,1.5883,1.5601,1.5317,1.5031,1.4742,1.4452,1.4159,1.3866,1.3571,1.3276,1.2979,1.2683,1.2386,1.2089,1.1792,1.1496,1.12,1.0906,1.0613,1.0321,1.0031,0.97425,0.94563,0.91725,0.88913,0.86128,0.83373,0.80649,0.77959,0.75304,0.72687,0.70108,0.6757,0.65075,0.62623,0.60216,0.57855,0.55542,0.53278,0.51064,0.489,0.46788,0.44728,0.42722,0.40769,0.3887,0.37025,0.35235,0.335,0.3182,0.30194,0.28624,0.27108,0.25646,0.24238,0.22883,0.21581,0.20332,0.19133,0.17986,0.16888,0.1584,0.14839,0.13885,0.12977,0.12114,0.11295,0.10518,0.097817,0.090856,0.084283,0.078082,0.07224,0.066747,0.061586,0.056746,0.052212,0.047973,0.044014,0.040322,0.036884,0.033689,0.030724,0.027976,0.025433,0.023085,0.02092,0.018926,0.017094,0.015414,0.013874,0.012466,0.011182,0.010012,0.0089479,0.0079821,0.0071075,0.0063166,0.0056027,0.00496,0.0043823,0.003864,0.0034,0.0029856,0.0026162,0.0022876,0.0019959,0.0017376,0.0015094,0.0013081,0.0011311,0.00097579,0.00083979,0.00072099,0.00061751,0.00052759,0.00044961,0.00038216,0.00032403,0.00027401,0.00023108,0.00019435,0.00016303,0.00013636,0.00011373,0.000094588,0.000078441,0.000064855,0.000053458,0.000043934,0.000035995,0.000029396,0.000023929,0.000019419,0.000015706,0.00001266,0.00001017,0.0000081431,0.0000064966,0.0000051643,0.000004091,0.0000032289,0.0000025389,0.0000019886,0.000001552,0.0000012065,9.3412e-7,7.2033e-7,5.5332e-7,4.2324e-7,3.2236e-7,2.445e-7,1.8467e-7,1.3885e-7,1.0392e-7,7.7451e-8,5.7457e-8,4.242e-8,3.1168e-8,2.2799e-8,1.6593e-8,1.2016e-8,8.6576e-9,6.2078e-9,4.4274e-9,3.1406e-9,2.2164e-9,1.5559e-9,1.086e-9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2s":[0.017012,0.017272,0.017536,0.017804,0.018076,0.018352,0.018632,0.018916,0.019205,0.019498,0.019795,0.020097,0.020404,0.020715,0.02103,0.021351,0.021676,0.022006,0.022341,0.022681,0.023026,0.023377,0.023733,0.024093,0.02446,0.024832,0.025209,0.025592,0.025981,0.026375,0.026776,0.027182,0.027595,0.028013,0.028438,0.028869,0.029307,0.029751,0.030201,0.030659,0.031123,0.031594,0.032071,0.032556,0.033049,0.033548,0.034055,0.034569,0.035091,0.03562,0.036158,0.036703,0.037256,0.037817,0.038387,0.038965,0.039551,0.040146,0.04075,0.041362,0.041984,0.042614,0.043254,0.043903,0.044561,0.045229,0.045907,0.046594,0.047291,0.047999,0.048717,0.049445,0.050183,0.050932,0.051692,0.052463,0.053245,0.054038,0.054842,0.055658,0.056486,0.057325,0.058176,0.05904,0.059915,0.060803,0.061704,0.062617,0.063544,0.064483,0.065435,0.066401,0.067381,0.068374,0.069381,0.070402,0.071437,0.072487,0.073551,0.07463,0.075724,0.076833,0.077957,0.079096,0.080252,0.081423,0.08261,0.083813,0.085033,0.086269,0.087522,0.088792,0.090079,0.091384,0.092705,0.094045,0.095402,0.096778,0.098172,0.099584,0.10101,0.10246,0.10393,0.10542,0.10693,0.10846,0.11,0.11157,0.11316,0.11476,0.11639,0.11804,0.11971,0.1214,0.12311,0.12485,0.1266,0.12838,0.13018,0.132,0.13385,0.13571,0.1376,0.13952,0.14145,0.14341,0.1454,0.1474,0.14943,0.15149,0.15357,0.15567,0.1578,0.15995,0.16213,0.16433,0.16656,0.16881,0.17109,0.17339,0.17572,0.17807,0.18045,0.18286,0.18529,0.18775,0.19023,0.19274,0.19528,0.19784,0.20043,0.20305,0.20569,0.20836,0.21105,0.21377,0.21652,0.21929,0.22209,0.22492,0.22777,0.23065,0.23355,0.23648,0.23944,0.24242,0.24543,0.24846,0.25152,0.2546,0.25771,0.26084,0.26399,0.26717,0.27038,0.2736,0.27685,0.28012,0.28342,0.28673,0.29007,0.29343,0.29681,0.30021,0.30362,0.30706,0.31052,0.31399,0.31748,0.32099,0.32451,0.32804,0.33159,0.33516,0.33873,0.34232,0.34592,0.34953,0.35315,0.35677,0.3604,0.36404,0.36768,0.37132,0.37497,0.37861,0.38226,0.3859,0.38954,0.39318,0.39681,0.40043,0.40404,0.40764,0.41123,0.4148,0.41835,0.42189,0.4254,0.4289,0.43237,0.43581,0.43922,0.44261,0.44596,0.44927,0.45255,0.45578,0.45898,0.46213,0.46522,0.46827,0.47127,0.47421,0.47709,0.4799,0.48266,0.48534,0.48795,0.49049,0.49295,0.49532,0.49762,0.49982,0.50194,0.50395,0.50587,0.50769,0.5094,0.511,0.51248,0.51385,0.51509,0.51621,0.5172,0.51805,0.51876,0.51933,0.51976,0.52003,0.52015,0.5201,0.51989,0.51951,0.51896,0.51823,0.51732,0.51621,0.51492,0.51343,0.51173,0.50983,0.50772,0.50539,0.50285,0.50008,0.49707,0.49384,0.49036,0.48665,0.48268,0.47846,0.47399,0.46925,0.46425,0.45898,0.45344,0.44762,0.44152,0.43513,0.42846,0.42149,0.41423,0.40666,0.3988,0.39063,0.38215,0.37336,0.36425,0.35484,0.3451,0.33504,0.32467,0.31397,0.30294,0.29159,0.27992,0.26792,0.25559,0.24294,0.22996,0.21666,0.20303,0.18908,0.17481,0.16022,0.14532,0.1301,0.11458,0.098743,0.082606,0.066173,0.049446,0.032431,0.015133,-0.0024414,-0.020285,-0.038393,-0.056756,-0.075367,-0.094218,-0.1133,-0.13261,-0.15212,-0.17184,-0.19175,-0.21185,-0.23211,-0.25253,-0.27309,-0.29379,-0.31461,-0.33554,-0.35655,-0.37765,-0.39881,-0.42001,-0.44125,-0.4625,-0.48376,-0.505,-0.5262,-0.54736,-0.56844,-0.58944,-0.61033,-0.63111,-0.65174,-0.67221,-0.6925,-0.7126,-0.73247,-0.75212,-0.7715,-0.79062,-0.80944,-0.82794,-0.84612,-0.86394,-0.8814,-0.89847,-0.91513,-0.93137,-0.94717,-0.9625,-0.97736,-0.99173,-1.0056,-1.0189,-1.0317,-1.044,-1.0556,-1.0667,-1.0772,-1.0871,-1.0964,-1.105,-1.113,-1.1204,-1.1271,-1.1331,-1.1385,-1.1432,-1.1472,-1.1505,-1.1532,-1.1551,-1.1564,-1.1569,-1.1568,-1.156,-1.1545,-1.1524,-1.1495,-1.146,-1.1418,-1.137,-1.1315,-1.1254,-1.1186,-1.1113,-1.1033,-1.0948,-1.0856,-1.0759,-1.0657,-1.0549,-1.0436,-1.0318,-1.0195,-1.0067,-0.99351,-0.97989,-0.96585,-0.95143,-0.93664,-0.92151,-0.90606,-0.89029,-0.87425,-0.85795,-0.84141,-0.82466,-0.80771,-0.79059,-0.77332,-0.75592,-0.73841,-0.72083,-0.70318,-0.68548,-0.66777,-0.65006,-0.63237,-0.61472,-0.59714,-0.57963,-0.56222,-0.54493,-0.52777,-0.51077,-0.49393,-0.47728,-0.46083,-0.44459,-0.42859,-0.41282,-0.39731,-0.38206,-0.3671,-0.35242,-0.33804,-0.32396,-0.3102,-0.29676,-0.28365,-0.27087,-0.25843,-0.24634,-0.23459,-0.22319,-0.21214,-0.20144,-0.19109,-0.18109,-0.17145,-0.16215,-0.1532,-0.14459,-0.13632,-0.12839,-0.12079,-0.11351,-0.10656,-0.099917,-0.093582,-0.087548,-0.081809,-0.076355,-0.071179,-0.066274,-0.061631,-0.057242,-0.053097,-0.049191,-0.045512,-0.042053,-0.038804,-0.035759,-0.032907,-0.03024,-0.02775,-0.025429,-0.023267,-0.021258,-0.019393,-0.017665,-0.016066,-0.014588,-0.013226,-0.011971,-0.010818,-0.0097588,-0.008789,-0.0079018,-0.0070917,-0.0063534,-0.0056818,-0.0050718,-0.0045189,-0.0040187,-0.0035671,-0.00316,-0.0027938,-0.0024652,-0.0021708,-0.0019076,-0.0016727,-0.0014637,-0.0012781,-0.0011134,-0.0009679,-0.0008395,-0.00072643,-0.00062711,-0.00054011,-0.00046406,-0.00039773,-0.00034002,-0.00028998,-0.00024667,-0.00020927,-0.00017707,-0.00014943,-0.00012576,-0.00010554,-0.000088333,-0.000073719,-0.000061342,-0.00005089,-0.000042098,-0.000034719,-0.000028543,-0.000023392,-0.000019112,-0.000015564,-0.000012633,-0.00001022,-0.0000082403,-0.0000066211,-0.0000053012,-0.0000042299,-0.0000033631,-0.000002664,-0.0000021022,-0.0000016531,-0.0000012948,-0.0000010102,-7.8505e-7,-6.0776e-7,-4.6855e-7,-3.5971e-7,-2.7503e-7,-2.0941e-7,-1.5875e-7,-1.198e-7,-9.0031e-8,-6.7352e-8,-5.015e-8,-3.7165e-8,-2.7422e-8,-2.0133e-8,-1.4708e-8,-1.0693e-8,-7.7364e-9,-5.5681e-9,-3.9862e-9,-2.8396e-9,-2.0122e-9,-1.4179e-9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2p":[0.000039599,0.000040829,0.000042097,0.000043404,0.000044751,0.000046141,0.000047574,0.000049051,0.000050573,0.000052143,0.000053762,0.000055431,0.000057151,0.000058925,0.000060754,0.000062639,0.000064583,0.000066587,0.000068653,0.000070783,0.000072979,0.000075243,0.000077577,0.000079984,0.000082465,0.000085023,0.000087659,0.000090378,0.00009318,0.00009607,0.000099048,0.00010212,0.00010529,0.00010855,0.00011191,0.00011538,0.00011896,0.00012264,0.00012645,0.00013036,0.0001344,0.00013857,0.00014286,0.00014728,0.00015185,0.00015655,0.0001614,0.00016639,0.00017155,0.00017686,0.00018233,0.00018798,0.00019379,0.00019979,0.00020597,0.00021235,0.00021892,0.00022569,0.00023267,0.00023987,0.00024728,0.00025493,0.00026281,0.00027094,0.00027931,0.00028795,0.00029685,0.00030602,0.00031548,0.00032522,0.00033527,0.00034562,0.0003563,0.0003673,0.00037864,0.00039033,0.00040238,0.00041479,0.00042759,0.00044079,0.00045438,0.0004684,0.00048284,0.00049773,0.00051308,0.00052889,0.00054519,0.000562,0.00057931,0.00059716,0.00061555,0.00063451,0.00065404,0.00067417,0.00069493,0.00071631,0.00073835,0.00076106,0.00078447,0.00080859,0.00083345,0.00085907,0.00088547,0.00091268,0.00094071,0.00096961,0.00099938,0.0010301,0.0010617,0.0010943,0.0011278,0.0011624,0.0011981,0.0012348,0.0012726,0.0013116,0.0013518,0.0013932,0.0014359,0.0014798,0.0015251,0.0015718,0.0016198,0.0016694,0.0017204,0.001773,0.0018271,0.0018829,0.0019404,0.0019996,0.0020607,0.0021235,0.0021883,0.002255,0.0023237,0.0023945,0.0024674,0.0025425,0.0026199,0.0026996,0.0027817,0.0028662,0.0029533,0.003043,0.0031354,0.0032306,0.0033286,0.0034296,0.0035335,0.0036406,0.0037509,0.0038645,0.0039814,0.0041018,0.0042259,0.0043536,0.0044851,0.0046205,0.00476,0.0049035,0.0050514,0.0052036,0.0053603,0.0055217,0.0056878,0.0058589,0.006035,0.0062163,0.0064029,0.006595,0.0067928,0.0069963,0.0072059,0.0074216,0.0076436,0.0078721,0.0081074,0.0083494,0.0085986,0.008855,0.0091189,0.0093904,0.0096698,0.0099574,0.010253,0.010558,0.010871,0.011193,0.011525,0.011866,0.012217,0.012578,0.01295,0.013332,0.013725,0.014129,0.014545,0.014973,0.015413,0.015865,0.016331,0.016809,0.017301,0.017807,0.018327,0.018862,0.019412,0.019978,0.020559,0.021157,0.021771,0.022402,0.023051,0.023719,0.024404,0.025109,0.025833,0.026577,0.027342,0.028127,0.028934,0.029764,0.030616,0.031491,0.03239,0.033313,0.034262,0.035236,0.036236,0.037263,0.038318,0.039401,0.040513,0.041655,0.042827,0.04403,0.045265,0.046532,0.047833,0.049167,0.050537,0.051943,0.053384,0.054864,0.056381,0.057938,0.059534,0.061172,0.062851,0.064573,0.066338,0.068148,0.070004,0.071906,0.073855,0.075853,0.077901,0.079999,0.082149,0.084351,0.086607,0.088918,0.091285,0.093709,0.096191,0.098732,0.10133,0.104,0.10672,0.10951,0.11237,0.11529,0.11828,0.12133,0.12446,0.12766,0.13093,0.13427,0.13769,0.14118,0.14475,0.1484,0.15213,0.15594,0.15983,0.1638,0.16786,0.172,0.17623,0.18055,0.18496,0.18945,0.19404,0.19872,0.20349,0.20836,0.21332,0.21838,0.22354,0.22879,0.23414,0.2396,0.24515,0.2508,0.25656,0.26242,0.26839,0.27446,0.28063,0.28691,0.29329,0.29978,0.30638,0.31309,0.3199,0.32681,0.33384,0.34097,0.34821,0.35556,0.36301,0.37057,0.37823,0.386,0.39387,0.40185,0.40993,0.41811,0.42639,0.43477,0.44325,0.45182,0.46049,0.46925,0.47811,0.48705,0.49608,0.50519,0.51439,0.52366,0.53302,0.54244,0.55194,0.56151,0.57114,0.58083,0.59057,0.60038,0.61023,0.62012,0.63006,0.64004,0.65004,0.66007,0.67013,0.6802,0.69029,0.70038,0.71047,0.72056,0.73063,0.74069,0.75072,0.76073,0.7707,0.78062,0.7905,0.80031,0.81007,0.81975,0.82936,0.83888,0.8483,0.85762,0.86684,0.87594,0.88491,0.89375,0.90245,0.911,0.91939,0.92762,0.93568,0.94355,0.95123,0.95872,0.966,0.97307,0.97991,0.98653,0.99291,0.99904,1.0049,1.0105,1.0159,1.021,1.0258,1.0303,1.0345,1.0384,1.042,1.0453,1.0483,1.051,1.0533,1.0553,1.057,1.0583,1.0593,1.0599,1.0602,1.0601,1.0597,1.0589,1.0578,1.0563,1.0544,1.0522,1.0496,1.0467,1.0434,1.0397,1.0357,1.0313,1.0266,1.0216,1.0161,1.0104,1.0043,0.99787,0.99112,0.98404,0.97665,0.96894,0.96092,0.95261,0.944,0.9351,0.92592,0.91647,0.90675,0.89678,0.88656,0.8761,0.86541,0.85449,0.84336,0.83203,0.8205,0.80879,0.7969,0.78484,0.77263,0.76027,0.74778,0.73516,0.72243,0.70959,0.69666,0.68364,0.67055,0.65739,0.64419,0.63094,0.61766,0.60435,0.59104,0.57773,0.56442,0.55114,0.53789,0.52467,0.51151,0.4984,0.48536,0.4724,0.45953,0.44675,0.43408,0.42153,0.40909,0.39679,0.38462,0.3726,0.36073,0.34902,0.33748,0.32611,0.31492,0.30391,0.2931,0.28248,0.27206,0.26185,0.25185,0.24205,0.23248,0.22312,0.21398,0.20507,0.19639,0.18792,0.17969,0.17169,0.16391,0.15636,0.14904,0.14195,0.13509,0.12845,0.12203,0.11583,0.10986,0.1041,0.098553,0.093218,0.088091,0.083168,0.078446,0.073922,0.06959,0.065446,0.061488,0.057711,0.054108,0.050678,0.047414,0.044312,0.041367,0.038575,0.03593,0.033427,0.031062,0.028831,0.026726,0.024745,0.022882,0.021132,0.019491,0.017953,0.016515,0.015171,0.013918,0.01275,0.011663,0.010654,0.0097172,0.0088497,0.0080476,0.0073068,0.0066238,0.005995,0.0054172,0.004887,0.0044013,0.0039572,0.0035518,0.0031822,0.002846,0.0025408,0.0022642,0.0020138,0.0017878,0.0015841,0.0014008,0.0012363,0.0010889,0.00095713,0.00083953,0.0007348,0.00064179,0.00055932,0.00048636,0.00042195,0.00036526,0.00031544,0.00027177,0.00023359,0.00020029,0.0001713,0.00014614,0.00012436,0.00010556,0.000089359,0.000075441,0.000063524,0.000053341,0.000044663,0.000037291,0.000031049,0.000025775,0.000021332,0.000017603,0.000014481,0.000011876,0.0000097081,0.0000079116,0.0000064265,0.0000052026,0.0000041975,0.0000033756,0.0000027051,0.0000021601,0.0000017188,0.0000013629,0.0000010766,8.4722e-7,6.643e-7,5.1889e-7,4.037e-7,3.1281e-7,2.4148e-7,1.8564e-7,1.4211e-7,1.0833e-7,8.2249e-8,6.217e-8,4.6782e-8,3.505e-8,2.6145e-8,1.9411e-8,1.4342e-8,1.055e-8,7.7236e-9,5.626e-9,4.0775e-9,2.9415e-9,2.1109e-9,1.5068e-9,1.07e-9,0,0,0,0,0,0,0,0,0,0],"3s":[0.0031489,0.003197,0.0032458,0.0032954,0.0033457,0.0033968,0.0034486,0.0035013,0.0035547,0.0036089,0.003664,0.0037199,0.0037766,0.0038341,0.0038926,0.0039519,0.0040121,0.0040732,0.0041352,0.0041982,0.0042621,0.0043269,0.0043927,0.0044596,0.0045274,0.0045962,0.004666,0.0047369,0.0048089,0.0048819,0.004956,0.0050312,0.0051076,0.0051851,0.0052637,0.0053435,0.0054245,0.0055067,0.0055901,0.0056747,0.0057606,0.0058478,0.0059362,0.006026,0.0061171,0.0062095,0.0063033,0.0063985,0.0064951,0.0065931,0.0066926,0.0067935,0.0068959,0.0069998,0.0071052,0.0072122,0.0073207,0.0074308,0.0075425,0.0076559,0.0077709,0.0078876,0.008006,0.0081261,0.008248,0.0083716,0.008497,0.0086242,0.0087533,0.0088843,0.0090171,0.0091519,0.0092885,0.0094272,0.0095679,0.0097105,0.0098552,0.010002,0.010151,0.010302,0.010455,0.01061,0.010768,0.010928,0.01109,0.011254,0.011421,0.01159,0.011761,0.011935,0.012112,0.01229,0.012472,0.012655,0.012842,0.013031,0.013222,0.013417,0.013614,0.013813,0.014016,0.014221,0.014429,0.01464,0.014854,0.015071,0.01529,0.015513,0.015739,0.015968,0.0162,0.016435,0.016673,0.016914,0.017159,0.017407,0.017658,0.017913,0.018171,0.018432,0.018697,0.018965,0.019237,0.019512,0.019791,0.020074,0.02036,0.02065,0.020944,0.021241,0.021543,0.021848,0.022157,0.02247,0.022787,0.023108,0.023433,0.023762,0.024095,0.024432,0.024773,0.025119,0.025469,0.025823,0.026181,0.026544,0.026911,0.027282,0.027658,0.028038,0.028423,0.028812,0.029206,0.029604,0.030007,0.030414,0.030826,0.031243,0.031665,0.032091,0.032522,0.032957,0.033398,0.033843,0.034293,0.034748,0.035207,0.035672,0.036141,0.036615,0.037094,0.037578,0.038067,0.03856,0.039059,0.039562,0.04007,0.040583,0.041101,0.041624,0.042152,0.042684,0.043221,0.043763,0.04431,0.044861,0.045418,0.045978,0.046544,0.047114,0.047688,0.048268,0.048851,0.049439,0.050031,0.050628,0.051229,0.051834,0.052443,0.053056,0.053673,0.054294,0.054918,0.055546,0.056178,0.056813,0.057452,0.058094,0.058739,0.059387,0.060037,0.060691,0.061347,0.062005,0.062666,0.063328,0.063993,0.064659,0.065327,0.065996,0.066666,0.067338,0.06801,0.068682,0.069355,0.070028,0.0707,0.071372,0.072044,0.072714,0.073383,0.074051,0.074716,0.075379,0.07604,0.076698,0.077353,0.078004,0.078651,0.079294,0.079932,0.080565,0.081193,0.081815,0.08243,0.083039,0.08364,0.084234,0.08482,0.085397,0.085964,0.086523,0.087071,0.087608,0.088134,0.088649,0.089151,0.08964,0.090115,0.090577,0.091023,0.091455,0.09187,0.092268,0.09265,0.093013,0.093357,0.093682,0.093987,0.094271,0.094534,0.094774,0.094991,0.095184,0.095353,0.095496,0.095613,0.095703,0.095765,0.095799,0.095803,0.095777,0.095719,0.09563,0.095508,0.095352,0.095161,0.094935,0.094673,0.094373,0.094036,0.093659,0.093242,0.092785,0.092286,0.091745,0.09116,0.090532,0.089858,0.089138,0.088371,0.087557,0.086694,0.085782,0.084821,0.083808,0.082743,0.081627,0.080457,0.079233,0.077955,0.076622,0.075233,0.073788,0.072285,0.070725,0.069107,0.06743,0.065695,0.063899,0.062045,0.060129,0.058154,0.056118,0.054021,0.051863,0.049644,0.047364,0.045022,0.04262,0.040157,0.037633,0.035049,0.032404,0.0297,0.026937,0.024115,0.021235,0.018298,0.015304,0.012255,0.0091506,0.0059928,0.0027824,-0.00047952,-0.0037914,-0.0071519,-0.01056,-0.014013,-0.017511,-0.021051,-0.024631,-0.028249,-0.031904,-0.035593,-0.039314,-0.043065,-0.046843,-0.050645,-0.054469,-0.058313,-0.062172,-0.066045,-0.069929,-0.073819,-0.077714,-0.081609,-0.085501,-0.089387,-0.093262,-0.097124,-0.10097,-0.10479,-0.10859,-0.11236,-0.11609,-0.11979,-0.12344,-0.12705,-0.13061,-0.13412,-0.13756,-0.14094,-0.14425,-0.14749,-0.15065,-0.15373,-0.15672,-0.15962,-0.16243,-0.16513,-0.16773,-0.17022,-0.17259,-0.17485,-0.17698,-0.17898,-0.18085,-0.18259,-0.18418,-0.18563,-0.18693,-0.18808,-0.18907,-0.1899,-0.19057,-0.19107,-0.19139,-0.19155,-0.19152,-0.19132,-0.19093,-0.19035,-0.18959,-0.18864,-0.18749,-0.18615,-0.18461,-0.18287,-0.18093,-0.1788,-0.17646,-0.17391,-0.17117,-0.16822,-0.16506,-0.1617,-0.15814,-0.15437,-0.1504,-0.14623,-0.14186,-0.13728,-0.13251,-0.12754,-0.12237,-0.11701,-0.11146,-0.10572,-0.099789,-0.093677,-0.087386,-0.080917,-0.074274,-0.06746,-0.06048,-0.053337,-0.046035,-0.038579,-0.030972,-0.02322,-0.015328,-0.0072992,0.00085952,0.0091435,0.017548,0.026066,0.034693,0.043423,0.052249,0.061166,0.070167,0.079247,0.088398,0.097614,0.10689,0.11621,0.12558,0.13499,0.14443,0.15389,0.16337,0.17286,0.18235,0.19183,0.2013,0.21075,0.22018,0.22956,0.23891,0.24821,0.25745,0.26663,0.27573,0.28476,0.2937,0.30255,0.3113,0.31995,0.32848,0.3369,0.34518,0.35334,0.36136,0.36923,0.37695,0.38452,0.39192,0.39915,0.40621,0.41309,0.41979,0.42629,0.4326,0.4387,0.4446,0.45029,0.45576,0.46101,0.46603,0.47083,0.47538,0.47969,0.48376,0.48758,0.49114,0.49444,0.49748,0.50026,0.50276,0.50499,0.50693,0.5086,0.50999,0.51108,0.51189,0.5124,0.51263,0.51255,0.51218,0.51151,0.51055,0.50928,0.50772,0.50586,0.50371,0.50126,0.49852,0.49548,0.49216,0.48856,0.48467,0.48051,0.47608,0.47137,0.46641,0.4612,0.45573,0.45002,0.44408,0.43791,0.43153,0.42493,0.41814,0.41115,0.40398,0.39664,0.38914,0.38149,0.3737,0.36578,0.35775,0.34961,0.34138,0.33307,0.32468,0.31625,0.30777,0.29925,0.29072,0.28218,0.27364,0.26513,0.25664,0.24819,0.23979,0.23145,0.22319,0.21501,0.20692,0.19894,0.19108,0.18333,0.17572,0.16824,0.16091,0.15374,0.14672,0.13987,0.13319,0.12669,0.12036,0.11422,0.10827,0.10251,0.096932,0.091552,0.086364,0.08137,0.076568,0.07196,0.067542,0.063314,0.059273,0.055418,0.051744,0.048249,0.044929,0.04178,0.038797,0.035977,0.033315,0.030806,0.028444,0.026225,0.024144,0.022194,0.020371,0.01867,0.017084,0.015608,0.014237,0.012966,0.01179,0.010702,0.0096991,0.0087755,0.0079264,0.007147,0.0064333,0.0057807,0.0051851,0.0046425,0.0041492,0.0037015,0.0032959,0.0029292,0.0025984,0.0023005,0.0020327]},props:{"1s":{"mp":5,"mean":7.6,"r90":13.6,"r99":21.8,"nodes":[],"E":-37.719974},"2s":{"mp":32.3,"mean":41.9,"r90":67.2,"r99":101.4,"nodes":[10.5],"E":-2.063399},"2p":{"mp":28.6,"mean":42.7,"r90":74.1,"r99":120,"nodes":[],"E":-1.060635},"3s":{"mp":171.7,"mean":216.2,"r90":338.5,"r99":492.9,"nodes":[10.3,54.9],"E":-0.103415}}};</script>
+<script>
+{
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const A0 = 52.917721; // pm per bohr
+const RN = RAD.n, LR0 = Math.log(RAD.r0), LST = Math.log(RAD.r1 / RAD.r0) / (RN - 1);
+const RG = Float64Array.from({ length: RN }, (_, j) => RAD.r0 * Math.exp(j * LST));
+const NAMES = ['1s', '2s', '2p', '3s'];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+// ---------- radial functions: interpolation, cumulative probability, sampling ----------
+function uAt(nm, r) {
+  const a = RAD.u[nm];
+  if (r <= RAD.r0) return a[0] * r / RAD.r0;
+  if (r >= RAD.r1) return 0;
+  const t = (Math.log(r) - LR0) / LST, i = Math.min(RN - 2, Math.floor(t)), f = t - i;
+  return a[i] * (1 - f) + a[i + 1] * f;
+}
+const Rabs = (nm, r) => Math.abs(uAt(nm, r)) / Math.max(r, 1e-12);
+const CDF = {};
+for (const nm of NAMES) {
+  const a = RAD.u[nm], c = new Float64Array(RN);
+  let s = 0;
+  for (let j = 1; j < RN; j++) { s += 0.5 * (RG[j] - RG[j - 1]) * (a[j - 1] * a[j - 1] + a[j] * a[j]); c[j] = s; }
+  for (let j = 0; j < RN; j++) c[j] /= s;
+  CDF[nm] = c;
+}
+function cumAt(nm, r) {
+  if (r <= RAD.r0) return 0;
+  if (r >= RAD.r1) return 1;
+  const t = (Math.log(r) - LR0) / LST, i = Math.min(RN - 2, Math.floor(t)), f = t - i, c = CDF[nm];
+  return c[i] * (1 - f) + c[i + 1] * f;
+}
+function sampleR(nm, xi) {
+  const c = CDF[nm];
+  let lo = 0, hi = RN - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (c[m] < xi) lo = m; else hi = m; }
+  const d = c[hi] - c[lo], f = d > 0 ? (xi - c[lo]) / d : 0;
+  return RG[lo] + f * (RG[hi] - RG[lo]);
+}
+let seed = 20261201;
+function rnd() { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+
+// ---------- orbitals ----------
+const ORBS = [
+  { id: '1s', rad: '1s', n: 1, l: 0, ax: -1, e: 2, zeff: '10.70', N: 22000, w: 2 },
+  { id: '2s', rad: '2s', n: 2, l: 0, ax: -1, e: 2, zeff: '6.85', N: 26000, w: 1 },
+  { id: '2px', rad: '2p', n: 2, l: 1, ax: 0, e: 2, zeff: '6.85', N: 24000, w: 0.85 },
+  { id: '2py', rad: '2p', n: 2, l: 1, ax: 1, e: 2, zeff: '6.85', N: 24000, w: 0.85 },
+  { id: '2pz', rad: '2p', n: 2, l: 1, ax: 2, e: 2, zeff: '6.85', N: 24000, w: 0.85 },
+  { id: '3s', rad: '3s', n: 3, l: 0, ax: -1, e: 1, zeff: '2.20', N: 64000, w: 0.8 }
+];
+const O = {};
+for (const o of ORBS) { O[o.id] = o; Object.assign(o, { vis: true, filled: o.e, count: 0, dim: 1, dimT: 1, hl: 0, mean: RAD.props[o.rad].mean / A0 }); }
+const LEVEL_IDS = { 1: ['1s'], 2: ['2s', '2px', '2py', '2pz'], 3: ['3s'] };
+const AXN = ['x', 'y', 'z'], PLANE = ['yz', 'xz', 'xy'];
+
+for (const o of ORBS) {
+  const N = o.N, b = new Float32Array(N * 4);
+  for (let k = 0; k < N; k++) {
+    const r = sampleR(o.rad, rnd());
+    let x, y, z, sg;
+    if (o.l === 0) {
+      const c = 2 * rnd() - 1, ph = 2 * Math.PI * rnd(), s = Math.sqrt(1 - c * c);
+      x = s * Math.cos(ph); y = s * Math.sin(ph); z = c; sg = uAt(o.rad, r) >= 0 ? 1 : -1;
+    } else {
+      const c = Math.cbrt(2 * rnd() - 1), ph = 2 * Math.PI * rnd(), s = Math.sqrt(Math.max(0, 1 - c * c)), v = [0, 0, 0];
+      v[o.ax] = c; v[(o.ax + 1) % 3] = s * Math.cos(ph); v[(o.ax + 2) % 3] = s * Math.sin(ph);
+      x = v[0]; y = v[1]; z = v[2]; sg = c >= 0 ? 1 : -1;
+    }
+    b[4 * k] = x * r; b[4 * k + 1] = y * r; b[4 * k + 2] = z * r; b[4 * k + 3] = sg;
+  }
+  o.buf = b;
+}
+
+// ---------- 90% boundary surfaces ----------
+function outerRoot(nm, lev) {
+  for (let j = RN - 1; j > 0; j--) {
+    const a = Rabs(nm, RG[j - 1]);
+    if (a >= lev) { const b = Rabs(nm, RG[j]); return RG[j - 1] + (a - lev) / ((a - b) || 1) * (RG[j] - RG[j - 1]); }
+  }
+  return 0;
+}
+function innerRoot(nm, lev) {
+  for (let j = 1; j < RN; j++) {
+    const b = Rabs(nm, RG[j]);
+    if (b >= lev) { const a = Rabs(nm, RG[j - 1]); return RG[j - 1] + (lev - a) / ((b - a) || 1) * (RG[j] - RG[j - 1]); }
+  }
+  return 0;
+}
+function threshold90(o) {
+  const M = 9000, w = new Float64Array(M);
+  for (let k = 0; k < M; k++) {
+    const p = [o.buf[4 * k], o.buf[4 * k + 1], o.buf[4 * k + 2]], r = Math.hypot(p[0], p[1], p[2]), R = Rabs(o.rad, r);
+    w[k] = R * R * (o.l === 0 ? 1 : 3 * (p[o.ax] / r) ** 2);
+  }
+  w.sort();
+  return w[Math.floor(0.1 * M)];
+}
+function surfaceMesh(o) {
+  const t = threshold90(o), P = [], I = [];
+  if (o.l === 0) {
+    const rs = outerRoot(o.rad, Math.sqrt(t)), nt = 30, np = 56;
+    for (let i = 0; i <= nt; i++) { const th = Math.PI * i / nt; for (let j = 0; j <= np; j++) { const ph = 2 * Math.PI * j / np; P.push(rs * Math.sin(th) * Math.cos(ph), rs * Math.sin(th) * Math.sin(ph), rs * Math.cos(th)); } }
+    for (let i = 0; i < nt; i++) for (let j = 0; j < np; j++) { const a = i * (np + 1) + j, b = a + np + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
+  } else {
+    const lev = Math.sqrt(t / 3), ri = innerRoot(o.rad, lev), ro = outerRoot(o.rad, lev), M = 72, K = 56;
+    for (const sg of [1, -1]) {
+      const base = P.length / 3;
+      for (let i = 0; i <= M; i++) {
+        const r = ri + (ro - ri) * (1 - Math.cos(Math.PI * i / M)) / 2;
+        const c = (i === 0 || i === M) ? 1 : Math.min(1, lev / Math.max(Rabs(o.rad, r), 1e-12)), th = Math.acos(c);
+        for (let j = 0; j <= K; j++) {
+          const ph = 2 * Math.PI * j / K, v = [0, 0, 0];
+          v[o.ax] = sg * r * Math.cos(th); v[(o.ax + 1) % 3] = r * Math.sin(th) * Math.cos(ph); v[(o.ax + 2) % 3] = r * Math.sin(th) * Math.sin(ph);
+          P.push(v[0], v[1], v[2]);
+        }
+      }
+      for (let i = 0; i < M; i++) for (let j = 0; j < K; j++) { const a = base + i * (K + 1) + j, b = a + K + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
+    }
+  }
+  return { P: new Float32Array(P), I: new Uint16Array(I) };
+}
+
+// ---------- colours ----------
+const css = getComputedStyle(document.documentElement);
+const hex = v => css.getPropertyValue(v).trim();
+const lin1 = c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+const enc1 = c => c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
+function glow(h) { const c = [1, 3, 5].map(i => lin1(parseInt(h.slice(i, i + 2), 16) / 255)), m = Math.max(...c); return c.map(v => v / m); }
+const COLVAR = { level: { '1s': '--n1', '2s': '--n2', '2px': '--n2', '2py': '--n2', '2pz': '--n2', '3s': '--n3' }, orbital: { '1s': '--n1', '2s': '--n2', '2px': '--px', '2py': '--py', '2pz': '--pz', '3s': '--n3' } };
+const GL_COL = {};
+for (const v of ['--n1', '--n2', '--n3', '--px', '--py', '--pz', '--pos', '--neg']) GL_COL[v] = glow(hex(v));
+const BG = [1, 3, 5].map(i => parseInt(hex('--bg').slice(i, i + 2), 16) / 255);
+
+// ---------- state ----------
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S = { mode: 'level', mag: 0.8, slice: false, surf: false, axes: true, spin: !reduce, bright: 0, ring: null, spot: null, focus: '3s' };
+const FOV = 32 * Math.PI / 180, REF = RAD.props['3s'].r99 / A0, SLAB = 0.05, AXL = 1;
+const AZ0 = Math.PI / 4, EL0 = 0.3;
+const cam = { az: AZ0, el: EL0, zoom: 1 };
+let camT = null;
+let fitDist = 4, dirty = true, dprNow = 1;
+const gam = () => 1 - 0.68 * S.mag;
+const dispR = r => Math.pow(r / REF, gam());
+const dist = () => fitDist * cam.zoom;
+
+// ---------- matrices ----------
+function persp(fy, asp, n, f) { const t = 1 / Math.tan(fy / 2), nf = 1 / (n - f); return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) * nf, -1, 0, 0, 2 * f * n * nf, 0]); }
+function viewM() {
+  const d = dist(), ce = Math.cos(cam.el), e = [d * ce * Math.cos(cam.az), d * ce * Math.sin(cam.az), d * Math.sin(cam.el)];
+  const f = [-e[0] / d, -e[1] / d, -e[2] / d], sl = Math.hypot(f[1], f[0]), s = [f[1] / sl, -f[0] / sl, 0];
+  const u = [s[1] * f[2] - s[2] * f[1], s[2] * f[0] - s[0] * f[2], s[0] * f[1] - s[1] * f[0]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  return new Float32Array([s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -dot(s, e), -dot(u, e), dot(f, e), 1]);
+}
+const mulM = (M, p) => [0, 1, 2, 3].map(i => M[i] * p[0] + M[4 + i] * p[1] + M[8 + i] * p[2] + M[12 + i] * p[3]);
+
+// ---------- WebGL ----------
+const cv = $('#gl'), ov = $('#ov'), oc = ov.getContext('2d'), view = $('#view');
+const gl = cv.getContext('webgl2', { antialias: true, alpha: false, premultipliedAlpha: false });
+let progP, progT, progS, progL, fbo = null, ftex = null, hdr = false, triVao, axVao, extCBF = null;
+function prog(vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    gl.attachShader(p, sh);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name; u[nm] = gl.getUniformLocation(p, nm); }
+  return { p, u };
+}
+const RADIAL_GLSL = 'vec3 disp(vec3 q){float r=length(q);return r>1e-9?q*(pow(r/uRef,uG)/r):vec3(0.0);}';
+function initGL() {
+  progP = prog(`#version 300 es
+precision highp float;
+layout(location=0) in vec4 aP;
+uniform mat4 uV,uP;uniform float uG,uRef,uSz,uSl,uDz,uPh,uA,uHi;uniform vec3 uCol,uPos,uNeg;
+out vec3 vC;
+${RADIAL_GLSL}
+void main(){
+  vec4 v=uV*vec4(disp(aP.xyz),1.0);
+  float dz=v.z-uDz;
+  if(uSl>0.0&&abs(dz)>uSl){gl_Position=vec4(2.0,2.0,2.0,1.0);gl_PointSize=1.0;vC=vec3(0.0);return;}
+  gl_Position=uP*v;gl_PointSize=uSz;
+  vec3 c=uPh>0.5?(aP.w>0.0?uPos:uNeg):uCol;
+  c=mix(c,vec3(1.0),0.42*uHi);
+  float k=uSl>0.0?1.0:clamp(0.82+0.28*dz,0.5,1.12);
+  vC=c*uA*k;
+}`, `#version 300 es
+precision mediump float;
+in vec3 vC;out vec4 o;
+void main(){vec2 q=gl_PointCoord*2.0-1.0;float d=dot(q,q);if(d>1.0)discard;o=vec4(vC*exp(-2.6*d),1.0);}`);
+  progT = prog(`#version 300 es
+layout(location=0) in vec2 aQ;void main(){gl_Position=vec4(aQ,0.0,1.0);}`, `#version 300 es
+precision highp float;
+uniform sampler2D uT;uniform float uE;uniform vec3 uBg;out vec4 o;
+void main(){
+  vec3 c=texelFetch(uT,ivec2(gl_FragCoord.xy),0).rgb*uE;
+  float m=max(max(c.r,c.g),c.b);
+  vec3 t=m>1e-6?c*((1.0-exp(-m))/m):c;
+  t=pow(t,vec3(1.0/2.2));
+  o=vec4(uBg+t*(1.0-uBg),1.0);
+}`);
+  progS = prog(`#version 300 es
+precision highp float;
+layout(location=0) in vec3 aP;
+uniform mat4 uV,uP;uniform float uG,uRef;out vec3 vV;
+${RADIAL_GLSL}
+void main(){vec4 v=uV*vec4(disp(aP),1.0);vV=v.xyz;gl_Position=uP*v;}`, `#version 300 es
+precision highp float;
+in vec3 vV;uniform vec3 uCol;uniform float uA;out vec4 o;
+void main(){vec3 n=normalize(cross(dFdx(vV),dFdy(vV)));float f=1.0-abs(dot(n,normalize(-vV)));o=vec4(uCol*uA*(0.03+0.97*f*f*f),1.0);}`);
+  progL = prog(`#version 300 es
+layout(location=0) in vec4 aL;uniform mat4 uV,uP;out float vA;
+void main(){gl_Position=uP*uV*vec4(aL.xyz,1.0);vA=aL.w;}`, `#version 300 es
+precision mediump float;
+in float vA;out vec4 o;void main(){o=vec4(0.80,0.83,0.88,vA);}`);
+  // buffers
+  for (const o of ORBS) {
+    o.vao = gl.createVertexArray(); gl.bindVertexArray(o.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, o.buf, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+    const m = surfaceMesh(o);
+    o.svao = gl.createVertexArray(); gl.bindVertexArray(o.svao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, m.P, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.I, gl.STATIC_DRAW);
+    o.sn = m.I.length;
+  }
+  triVao = gl.createVertexArray(); gl.bindVertexArray(triVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const L = [];
+  for (let k = 0; k < 3; k++) { const a = [0, 0, 0, 0.28], b = [0, 0, 0, 0.28], c = [0, 0, 0, 0.6], d = [0, 0, 0, 0.6]; a[k] = -AXL; d[k] = AXL; L.push(...a, ...b, ...c, ...d); }
+  axVao = gl.createVertexArray(); gl.bindVertexArray(axVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(L), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  extCBF = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
+}
+function makeFbo(w, h) {
+  if (ftex) gl.deleteTexture(ftex);
+  if (!fbo) fbo = gl.createFramebuffer();
+  ftex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, ftex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  hdr = false;
+  if (extCBF) {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ftex, 0);
+    hdr = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  }
+  if (!hdr) {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ftex, 0);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+let glOK = !!gl;
+if (glOK) { try { initGL(); } catch (err) { glOK = false; console.error(err); } }
+if (!glOK) { $('#nogl').hidden = false; cv.style.display = 'none'; }
+
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  if (!w || !h) return;
+  dprNow = Math.min(2, window.devicePixelRatio || 1);
+  const W = Math.max(1, Math.round(w * dprNow)), H = Math.max(1, Math.round(h * dprNow));
+  ov.width = W; ov.height = H;
+  if (glOK && (cv.width !== W || cv.height !== H)) { cv.width = W; cv.height = H; makeFbo(W, H); }
+  fitDist = 1.1 / (Math.tan(FOV / 2) * Math.min(1, w / h));
+  dirty = true;
+}
+const roView = new ResizeObserver(resize);
+roView.observe(view);
+
+function colorOf(o) { return GL_COL[COLVAR[S.mode === 'orbital' ? 'orbital' : 'level'][o.id]]; }
+function draw() {
+  const W = cv.width, H = cv.height;
+  if (!W || !H || !glOK) return;
+  const P = persp(FOV, W / H, 0.01, 80), V = viewM(), g = gam(), d = dist();
+  const ppu = (H / 2) / Math.tan(FOV / 2) / d, sz = Math.max(1.5, 2.1 * dprNow), acc = hdr ? 1 : 0.25;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, W, H);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  const u = progP.u;
+  gl.useProgram(progP.p);
+  gl.uniformMatrix4fv(u.uV, false, V); gl.uniformMatrix4fv(u.uP, false, P);
+  gl.uniform1f(u.uG, g); gl.uniform1f(u.uRef, REF); gl.uniform1f(u.uSz, sz); gl.uniform1f(u.uDz, -d);
+  gl.uniform1f(u.uSl, S.slice ? SLAB : 0); gl.uniform1f(u.uPh, S.mode === 'phase' ? 1 : 0);
+  gl.uniform3fv(u.uPos, GL_COL['--pos']); gl.uniform3fv(u.uNeg, GL_COL['--neg']);
+  for (const o of ORBS) {
+    const n = Math.floor(o.count);
+    if (n < 1 || o.dim < 0.01) continue;
+    const rd = Math.pow(o.mean / REF, g), rpx = rd * ppu;
+    const share = Math.pow(Math.max(1, LEVEL_IDS[o.n].filter(id => O[id].vis).length), -0.6);
+    const szo = clamp(1.05 * Math.sqrt(Math.PI * (1.7 * rpx) ** 2 / o.N), sz, 4.2 * dprNow) * (S.slice ? 1.25 : 1);
+    gl.uniform1f(u.uSz, szo);
+    let a = 0.9 * Math.PI * rpx * rpx / (o.N * szo * szo) * o.w * share;
+    if (S.slice) a *= clamp(rd / SLAB, 1, 16) * 0.55;
+    gl.uniform1f(u.uA, Math.min(a, 3) * o.dim * acc);
+    gl.uniform3fv(u.uCol, colorOf(o)); gl.uniform1f(u.uHi, o.hl);
+    gl.bindVertexArray(o.vao); gl.drawArrays(gl.POINTS, 0, n);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND);
+  gl.useProgram(progT.p);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ftex);
+  gl.uniform1i(progT.u.uT, 0); gl.uniform1f(progT.u.uE, 1.15 * Math.pow(2, S.bright / 55) / acc); gl.uniform3fv(progT.u.uBg, BG);
+  gl.bindVertexArray(triVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (S.surf && !S.slice) {
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(progS.p);
+    gl.uniformMatrix4fv(progS.u.uV, false, V); gl.uniformMatrix4fv(progS.u.uP, false, P);
+    gl.uniform1f(progS.u.uG, g); gl.uniform1f(progS.u.uRef, REF);
+    for (const o of ORBS) {
+      if (!o.vis || o.filled < 1 || o.dim < 0.01) continue;
+      const sh = Math.pow(Math.max(1, LEVEL_IDS[o.n].filter(id => O[id].vis).length), -0.5);
+      gl.uniform3fv(progS.u.uCol, colorOf(o).map(enc1)); gl.uniform1f(progS.u.uA, 0.34 * o.dim * sh);
+      gl.bindVertexArray(o.svao); gl.drawElements(gl.TRIANGLES, o.sn, gl.UNSIGNED_SHORT, 0);
+    }
+  }
+  if (S.axes) {
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(progL.p);
+    gl.uniformMatrix4fv(progL.u.uV, false, V); gl.uniformMatrix4fv(progL.u.uP, false, P);
+    gl.bindVertexArray(axVao); gl.drawArrays(gl.LINES, 0, 12);
+  }
+  gl.bindVertexArray(null);
+  drawOverlay(P, V);
+}
+function drawOverlay(P, V) {
+  const W = ov.width, H = ov.height, w = W / dprNow, h = H / dprNow;
+  oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, W, H); oc.setTransform(dprNow, 0, 0, dprNow, 0, 0);
+  const proj = p => { const c = mulM(P, mulM(V, [p[0], p[1], p[2], 1])); return [(c[0] / c[3] + 1) / 2 * w, (1 - c[1] / c[3]) / 2 * h, c[3]]; };
+  const c0 = proj([0, 0, 0]), f = (h / 2) / Math.tan(FOV / 2), d = dist();
+  const g0 = oc.createRadialGradient(c0[0], c0[1], 0, c0[0], c0[1], 6);
+  g0.addColorStop(0, 'rgba(255,255,255,1)'); g0.addColorStop(0.45, 'rgba(255,255,255,.85)'); g0.addColorStop(1, 'rgba(255,255,255,0)');
+  oc.fillStyle = g0; oc.beginPath(); oc.arc(c0[0], c0[1], 6, 0, 7); oc.fill();
+  oc.font = '500 14px ' + hex('--f'); oc.textAlign = 'center'; oc.textBaseline = 'middle';
+  if (S.axes) for (let k = 0; k < 3; k++) {
+    const p = [0, 0, 0]; p[k] = AXL * 1.07;
+    const s = proj(p);
+    if (s[2] > 0) { const x = clamp(s[0], 14, w - 14), y = clamp(s[1], 14, h - 14); oc.fillStyle = 'rgba(15,17,20,.75)'; oc.beginPath(); oc.arc(x, y, 10, 0, 7); oc.fill(); oc.fillStyle = '#dfe3e9'; oc.fillText(AXN[k], x, y - 1); }
+  }
+  if (S.ring) {
+    const rd = dispR(S.ring), rp = rd < d ? f * rd / Math.sqrt(d * d - rd * rd) : 0;
+    oc.setLineDash([5, 4]); oc.lineWidth = 1.5; oc.strokeStyle = 'rgba(236,238,242,.9)';
+    oc.beginPath(); oc.arc(c0[0], c0[1], rp, 0, 7); oc.stroke(); oc.setLineDash([]);
+    const t = Math.round(S.ring * A0) + ' pm', ty = Math.max(14, c0[1] - rp - 12);
+    oc.fillStyle = 'rgba(15,17,20,.85)'; const tw = oc.measureText(t).width + 14; oc.fillRect(c0[0] - tw / 2, ty - 11, tw, 22);
+    oc.fillStyle = '#eceef2'; oc.fillText(t, c0[0], ty);
+  }
+  if (S.mag < 0.005) {
+    const pxPerPm = f / d / (REF * A0);
+    let L = 10;
+    for (const c of [10, 20, 50, 100, 200, 500]) if (c * pxPerPm <= 150) L = c;
+    const bw = L * pxPerPm, x1 = w - 72, x0 = x1 - bw, y = h - 30;
+    oc.strokeStyle = '#eceef2'; oc.lineWidth = 2;
+    oc.beginPath(); oc.moveTo(x0, y - 5); oc.lineTo(x0, y); oc.lineTo(x1, y); oc.lineTo(x1, y - 5); oc.stroke();
+    oc.fillStyle = '#eceef2'; oc.fillText(L + ' pm', (x0 + x1) / 2, y - 13);
+  }
+}
+
+// ---------- UI: orbital boxes, info card, legend ----------
+const boxes = $$('.box'), lvls = $$('.lvl'), cap = $('#cap');
+const INFO = {
+  '1s': { name: '1s orbital', qn: 'n = 1, l = 0', shape: 'Sphere', nodes: 'None', note: 'Closest to the nucleus. Its two electrons feel almost the full +11 nuclear charge, so this cloud is about 25 times smaller across than the 3s cloud. Removing one (from Na<sup>9+</sup>) takes 141 362 kJ mol<sup>−1</sup>.' },
+  '2s': { name: '2s orbital', qn: 'n = 2, l = 0', shape: 'Sphere with one radial node', note: 'Bigger than 1s. A thin spherical shell has zero probability; inside it is a small inner region where ψ has the opposite sign (try Sign of ψ).' },
+  '3s': { name: '3s orbital', qn: 'n = 3, l = 0', shape: 'Sphere with two radial nodes', note: 'Sodium’s single valence electron, the one lost when Na forms Na<sup>+</sup>. Its small inner lobes penetrate the inner shells. Excited to 3p, it falls back by giving out sodium’s yellow light (589 nm).' }
+};
+for (const k of [0, 1, 2]) INFO['2p' + AXN[k]] = { name: `2p<sub>${AXN[k]}</sub> orbital`, qn: 'n = 2, l = 1', shape: `Dumbbell along the ${AXN[k]}-axis`, nodes: `1 angular: the ${PLANE[k]}-plane`, note: `Two lobes on either side of the nucleus, with opposite signs of ψ. The probability density is zero everywhere on the ${PLANE[k]}-plane, which passes through the nucleus.` };
+const pm = v => `<span class="nw">${Math.round(v)} pm</span>`;
+for (const id of ['2s', '3s']) { const nd = RAD.props[id].nodes; INFO[id].nodes = `${nd.length} radial, at ${nd.map(pm).join(' and ')}`; }
+function showInfo(id) {
+  const o = O[id], i = INFO[id], p = RAD.props[o.rad];
+  $('#cdot').style.setProperty('--c', `var(${COLVAR[S.mode === 'orbital' ? 'orbital' : 'level'][id]})`);
+  $('#cname').innerHTML = i.name; $('#cqn').textContent = i.qn; $('#cshape').textContent = i.shape;
+  $('#cel').textContent = o.e === 2 ? '2 (↑↓)' : '1 (↑)';
+  $('#cnodes').innerHTML = i.nodes;
+  $('#cmp').textContent = Math.round(p.mp) + ' pm'; $('#cmean').textContent = Math.round(p.mean) + ' pm'; $('#c90').textContent = Math.round(p.r90) + ' pm';
+  $('#czeff').textContent = o.zeff; $('#cnote').innerHTML = i.note;
+  $('#solo').innerHTML = `Show only ${i.name.replace(' orbital', '')}`;
+}
+function syncBoxes() {
+  for (const b of boxes) {
+    const o = O[b.dataset.o];
+    b.setAttribute('aria-pressed', o.vis);
+    b.classList.toggle('e1', o.filled === 1); b.classList.toggle('e2', o.filled === 2);
+    b.style.setProperty('--c', `var(${COLVAR[S.mode === 'orbital' ? 'orbital' : 'level'][o.id]})`);
+  }
+  for (const b of lvls) b.setAttribute('aria-pressed', LEVEL_IDS[b.dataset.n].every(id => O[id].vis));
+  $('#cdot').style.setProperty('--c', `var(${COLVAR[S.mode === 'orbital' ? 'orbital' : 'level'][S.focus]})`);
+  drawRad();
+  dirty = true;
+}
+function legend() {
+  const K = S.mode === 'level' ? [['--n1', 'n = 1'], ['--n2', 'n = 2'], ['--n3', 'n = 3']]
+    : S.mode === 'orbital' ? [['--n1', '1s'], ['--n2', '2s'], ['--px', '2p<sub>x</sub>'], ['--py', '2p<sub>y</sub>'], ['--pz', '2p<sub>z</sub>'], ['--n3', '3s']]
+      : [['--pos', 'ψ positive'], ['--neg', 'ψ negative']];
+  $('#keys').innerHTML = K.map(([c, t]) => `<span><i class="dot" style="--c:var(${c})"></i>${t}</span>`).join('');
+  $('#scnote').textContent = (S.mag < 0.005 ? 'True scale' : 'Inner shells enlarged, not to scale') + (S.slice ? '; thin slice through the nucleus' : '');
+}
+
+// ---------- electron-filling animation ----------
+const SUP = n => String(n).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
+const STEPS = [
+  ['1s', '1st electron goes into 1s, the lowest-energy orbital (aufbau principle).'],
+  ['1s', '2nd electron: 1s again, with opposite spin. An orbital holds at most two electrons (Pauli).'],
+  ['2s', '3rd electron: 2s.'],
+  ['2s', '4th electron: 2s, spin paired.'],
+  ['2px', '5th electron: 2p<sub>x</sub>, a dumbbell along x.'],
+  ['2py', '6th electron: 2p<sub>y</sub>. Hund’s rule: one electron in each 2p orbital before any pairing.'],
+  ['2pz', '7th electron: 2p<sub>z</sub>.'],
+  ['2px', '8th electron pairs up in 2p<sub>x</sub>.'],
+  ['2py', '9th electron pairs up in 2p<sub>y</sub>.'],
+  ['2pz', '10th electron pairs up in 2p<sub>z</sub>. The n = 2 shell is now full.'],
+  ['3s', '11th electron: 3s, sodium’s single valence electron, far out from the nucleus.']
+];
+const END = 'Ground state: 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>1</sup>. Hover an orbital box to pick out one cloud.';
+const STEP_T = 0.8;
+const B = { on: false, k: -1, t: 0 };
+let capTimer = 0;
+function setCap(html, hold) {
+  cap.innerHTML = html; cap.classList.remove('off');
+  clearTimeout(capTimer);
+  if (!hold) capTimer = setTimeout(() => cap.classList.add('off'), 9000);
+}
+function startBuild() {
+  for (const o of ORBS) { o.vis = true; o.filled = 0; o.count = 0; o.dimT = 1; }
+  S.spot = null; B.on = true; B.k = -1; B.t = STEP_T; camT = { az: AZ0, el: EL0 };
+  syncBoxes();
+}
+function finishBuild() {
+  if (!B.on) return;
+  B.on = false;
+  for (const o of ORBS) { o.filled = o.e; o.dimT = 1; }
+  setCap(END); syncBoxes();
+}
+function stepBuild(dt) {
+  B.t += dt;
+  if (B.t < STEP_T) return;
+  B.t = 0; B.k++;
+  if (B.k >= STEPS.length) { finishBuild(); return; }
+  const [id, txt] = STEPS[B.k], o = O[id];
+  o.filled++;
+  for (const q of ORBS) q.dimT = q === o ? 1 : 0.16;
+  S.focus = id; showInfo(id); setCap(txt, true); syncBoxes();
+}
+
+// ---------- main loop ----------
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  let busy = false;
+  if (B.on) { stepBuild(dt); busy = true; }
+  for (const o of ORBS) {
+    const target = o.vis ? o.N * o.filled / o.e : 0;
+    if (o.count !== target) { const rate = o.N * (target > o.count ? 1.5 : 5); o.count = target > o.count ? Math.min(target, o.count + rate * dt) : Math.max(target, o.count - rate * dt); busy = true; }
+    const dT = B.on ? o.dimT : S.spot ? (o.id === S.spot ? 1 : 0.1) : 1;
+    if (Math.abs(o.dim - dT) > 0.002) { o.dim += (dT - o.dim) * Math.min(1, dt * 9); busy = true; } else o.dim = dT;
+    const hT = (B.on && B.k >= 0 && B.k < STEPS.length && STEPS[B.k][0] === o.id) || (!B.on && S.spot === o.id) ? 1 : 0;
+    if (Math.abs(o.hl - hT) > 0.002) { o.hl += (hT - o.hl) * Math.min(1, dt * 7); busy = true; } else o.hl = hT;
+  }
+  if (S.spin && !B.on) { cam.az += dt * 0.16; busy = true; }
+  if (camT) {
+    const da = Math.atan2(Math.sin(camT.az - cam.az), Math.cos(camT.az - cam.az)), k = Math.min(1, dt * 4);
+    cam.az += da * k; cam.el += (camT.el - cam.el) * k; busy = true;
+    if (Math.abs(da) < 0.002 && Math.abs(camT.el - cam.el) < 0.002) camT = null;
+  }
+  if (busy || dirty) { draw(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+
+// ---------- interaction: canvas ----------
+const ptrs = new Map();
+let pinch0 = 0, zoom0 = 1;
+const pdist = () => { const v = [...ptrs.values()]; return Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]); };
+function stopSpin() { if (S.spin) { S.spin = false; $('#spin').checked = false; } }
+cv.addEventListener('pointerdown', e => {
+  camT = null; cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); stopSpin();
+  if (ptrs.size === 2) { pinch0 = pdist(); zoom0 = cam.zoom; }
+});
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const p = ptrs.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1];
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 1) { cam.az -= dx * 0.008; cam.el = clamp(cam.el + dy * 0.008, -1.45, 1.45); }
+  else if (ptrs.size === 2 && pinch0 > 0) cam.zoom = clamp(zoom0 * pinch0 / Math.max(1, pdist()), 0.08, 3);
+  dirty = true;
+});
+const ptrUp = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; };
+cv.addEventListener('pointerup', ptrUp); cv.addEventListener('pointercancel', ptrUp);
+cv.addEventListener('wheel', e => { e.preventDefault(); cam.zoom = clamp(cam.zoom * Math.exp((e.deltaMode === 1 ? 16 : 1) * e.deltaY * 0.0012), 0.08, 3); dirty = true; }, { passive: false });
+cv.addEventListener('keydown', e => {
+  const k = e.key, st = 0.08;
+  if (k === 'ArrowLeft') cam.az += st; else if (k === 'ArrowRight') cam.az -= st;
+  else if (k === 'ArrowUp') cam.el = clamp(cam.el - st, -1.45, 1.45); else if (k === 'ArrowDown') cam.el = clamp(cam.el + st, -1.45, 1.45);
+  else if (k === '+' || k === '=') cam.zoom = clamp(cam.zoom / 1.15, 0.08, 3); else if (k === '-') cam.zoom = clamp(cam.zoom * 1.15, 0.08, 3);
+  else return;
+  e.preventDefault(); stopSpin(); dirty = true;
+});
+$('#zin').addEventListener('click', () => { cam.zoom = clamp(cam.zoom / 1.25, 0.08, 3); dirty = true; });
+$('#zout').addEventListener('click', () => { cam.zoom = clamp(cam.zoom * 1.25, 0.08, 3); dirty = true; });
+
+// ---------- interaction: panel ----------
+for (const b of boxes) {
+  const id = b.dataset.o;
+  b.addEventListener('click', () => { finishBuild(); const o = O[id]; o.vis = !o.vis; if (o.vis) o.count = 0; S.focus = id; showInfo(id); syncBoxes(); });
+  b.addEventListener('pointerenter', () => { if (B.on) return; S.spot = id; showInfo(id); });
+  b.addEventListener('pointerleave', () => { if (S.spot === id) { S.spot = null; showInfo(S.focus); } });
+  b.addEventListener('focus', () => { if (B.on) return; S.spot = id; showInfo(id); });
+  b.addEventListener('blur', () => { if (S.spot === id) { S.spot = null; showInfo(S.focus); } });
+}
+for (const b of lvls) b.addEventListener('click', () => {
+  finishBuild();
+  const ids = LEVEL_IDS[b.dataset.n], on = !ids.every(id => O[id].vis);
+  for (const id of ids) { const o = O[id]; if (on && !o.vis) o.count = 0; o.vis = on; }
+  syncBoxes();
+});
+$('#all').addEventListener('click', () => { finishBuild(); for (const o of ORBS) { if (!o.vis) o.count = 0; o.vis = true; } syncBoxes(); });
+$('#none').addEventListener('click', () => { finishBuild(); for (const o of ORBS) o.vis = false; syncBoxes(); });
+$('#solo').addEventListener('click', () => {
+  finishBuild();
+  for (const o of ORBS) { const on = o.id === S.focus; if (on && !o.vis) o.count = 0; o.vis = on; }
+  const o = O[S.focus];
+  if (o.l === 1) {
+    stopSpin();
+    const off = v => Math.abs(Math.atan2(Math.sin(v - cam.az), Math.cos(v - cam.az)));
+    const near = (a, b) => off(a) < off(b) ? a : b;
+    camT = o.ax === 0 ? { az: near(Math.PI / 2 - 0.35, -Math.PI / 2 - 0.35), el: 0.22 } : o.ax === 1 ? { az: near(0.35, Math.PI + 0.35), el: 0.22 } : { az: cam.az, el: 0.16 };
+  }
+  syncBoxes();
+});
+for (const r of $$('input[name=cm]')) r.addEventListener('change', () => { S.mode = r.value; syncBoxes(); legend(); showInfo(S.focus); });
+$('#scale').addEventListener('input', e => { S.mag = e.target.value / 100; legend(); dirty = true; });
+$('#slice').addEventListener('change', e => { S.slice = e.target.checked; $('#surfnote').textContent = S.slice && S.surf ? '(hidden while slicing)' : ''; legend(); dirty = true; });
+$('#surf').addEventListener('change', e => { S.surf = e.target.checked; $('#surfnote').textContent = S.slice && S.surf ? '(hidden while slicing)' : ''; dirty = true; });
+$('#axes').addEventListener('change', e => { S.axes = e.target.checked; dirty = true; });
+$('#spin').addEventListener('change', e => { S.spin = e.target.checked; });
+$('#bright').addEventListener('input', e => { S.bright = +e.target.value; dirty = true; });
+$('#replay').addEventListener('click', () => { startBuild(); });
+$('#reset').addEventListener('click', () => { camT = null; cam.az = AZ0; cam.el = EL0; cam.zoom = 1; dirty = true; });
+$('#spin').checked = S.spin;
+
+// ---------- radial probability chart ----------
+const svg = $('#rad'), radRead = $('#radread');
+const CRV = { '1s': ['--n1', ''], '2s': ['--n2', ''], '2p': ['--n2', '6 4'], '3s': ['--n3', ''] };
+let YMAX = 0;
+for (const nm of NAMES) for (let j = 0; j < RN; j++) YMAX = Math.max(YMAX, RG[j] * RAD.u[nm][j] ** 2);
+YMAX *= 1.16;
+const radOn = nm => nm === '2p' ? ['2px', '2py', '2pz'].some(id => O[id].vis) : O[nm].vis;
+let hoverPm = null;
+const RAD_DEFAULT = 'Hover or drag across the graph: a ring of that radius appears around the atom, with the chance of finding each electron inside it.';
+const pct = v => { const p = v * 100; return p >= 99.95 ? '100%' : p >= 99 ? p.toFixed(1) + '%' : p >= 10 ? Math.round(p) + '%' : p >= 0.1 ? p.toFixed(1) + '%' : '<0.1%'; };
+function drawRad() {
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const m = { l: 8, r: 10, t: 24, b: 30 };
+  const X = v => m.l + Math.log10(v) / 3 * (W - m.l - m.r), Y = v => H - m.b - v / YMAX * (H - m.t - m.b);
+  let s = '';
+  for (let dec = 0; dec < 3; dec++) for (let k = 2; k < 10; k++) { const x = X(k * 10 ** dec); s += `<line class="gl1" x1="${x}" x2="${x}" y1="${H - m.b}" y2="${H - m.b + 4}"/>`; }
+  for (const t of [1, 10, 100, 1000]) {
+    const x = X(t);
+    s += `<line class="gl1" x1="${x}" x2="${x}" y1="${m.t - 6}" y2="${H - m.b}"/><text class="tick" x="${x}" y="${H - m.b + 19}" text-anchor="${t === 1 ? 'start' : t === 1000 ? 'end' : 'middle'}">${t} pm</text>`;
+  }
+  s += `<line class="gl0" x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}"/>`;
+  const labels = [];
+  for (const nm of NAMES) {
+    if (!radOn(nm)) continue;
+    let d = '', best = [0, 0];
+    for (let j = 0; j < RN; j++) {
+      const r = RG[j] * A0; if (r < 1 || r > 1000) continue;
+      const v = RG[j] * RAD.u[nm][j] ** 2;
+      d += (d ? 'L' : 'M') + X(r).toFixed(1) + ',' + Y(v).toFixed(1);
+      if (v > best[1]) best = [r, v];
+    }
+    s += `<path class="crv" d="${d}" style="stroke:var(${CRV[nm][0]})"${CRV[nm][1] ? ` stroke-dasharray="${CRV[nm][1]}"` : ''}/>`;
+    labels.push({ nm, x: X(best[0]), y: Y(best[1]) - 9 });
+  }
+  const i2s = labels.findIndex(L => L.nm === '2s'), i2p = labels.findIndex(L => L.nm === '2p');
+  if (i2s >= 0 && i2p >= 0) { const a = labels[i2s], b = labels[i2p]; labels.splice(Math.max(i2s, i2p), 1); labels.splice(Math.min(i2s, i2p), 1, { nm: '2s, 2p', x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) }); }
+  labels.sort((a, b) => a.y - b.y);
+  const placed = [];
+  for (const L of labels) {
+    for (const q of placed) if (Math.abs(q.x - L.x) < 24 && Math.abs(q.y - L.y) < 15) L.x = q.x + (L.x >= q.x ? 24 : -24);
+    L.x = clamp(L.x, m.l + 10, W - m.r - 10); L.y = Math.max(13, L.y);
+    placed.push(L);
+    s += `<text class="cl" x="${L.x}" y="${L.y}" text-anchor="middle">${L.nm}</text>`;
+  }
+  if (hoverPm) {
+    const x = X(hoverPm);
+    s += `<line class="xh" x1="${x}" x2="${x}" y1="${m.t - 6}" y2="${H - m.b}"/>`;
+    for (const nm of NAMES) if (radOn(nm)) { const r = hoverPm / A0, v = r * uAt(nm, r) ** 2; s += `<circle cx="${x}" cy="${Y(v)}" r="4" style="fill:var(${CRV[nm][0]});stroke:var(--panel);stroke-width:2"/>`; }
+  }
+  svg.innerHTML = s;
+  $('#radlg').innerHTML = NAMES.map(nm => `<span class="${radOn(nm) ? '' : 'off'}"><svg width="20" height="8" aria-hidden="true"><line x1="1" x2="19" y1="4" y2="4" style="stroke:var(${CRV[nm][0]});stroke-width:2"${CRV[nm][1] ? ' stroke-dasharray="5 3"' : ''}/></svg>${nm}</span>`).join('');
+}
+function radHover(e) {
+  const b = svg.getBoundingClientRect(), W = b.width;
+  const f = clamp((e.clientX - b.left - 8) / (W - 18), 0, 1), r = 10 ** (3 * f);
+  hoverPm = r; S.ring = r / A0; dirty = true;
+  const on = NAMES.filter(radOn);
+  radRead.innerHTML = on.length ? `Inside ${Math.round(r)} pm: ` + on.map(nm => `${nm} <b class="nw">${pct(cumAt(nm, r / A0))}</b>`).join(', ') : 'Turn on an orbital to see its curve.';
+  drawRad();
+}
+svg.addEventListener('pointermove', radHover);
+svg.addEventListener('pointerdown', radHover);
+const radLeave = () => { hoverPm = null; S.ring = null; radRead.textContent = RAD_DEFAULT; drawRad(); dirty = true; };
+svg.addEventListener('pointerleave', radLeave);
+svg.addEventListener('pointercancel', radLeave);
+radRead.textContent = RAD_DEFAULT;
+const roRad = new ResizeObserver(drawRad);
+roRad.observe(svg);
+
+// ---------- ionisation energy chart ----------
+const IE = [495.8, 4562, 6910.3, 9543, 13354, 16613, 20117, 25496, 28932, 141362, 159076];
+const IEO = ['3s', '2p', '2p', '2p', '2p', '2p', '2p', '2s', '2s', '1s', '1s'];
+const LVC = { '1s': '--n1', '2s': '--n2', '2p': '--n2', '3s': '--n3' };
+const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th'];
+const fmt = v => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const LMIN = 2, LMAX = Math.log10(200000);
+$('#ie').innerHTML = IE.map((v, k) => {
+  const w = ((Math.log10(v) - LMIN) / (LMAX - LMIN) * 100).toFixed(1);
+  const row = `<div class="ie-row" tabindex="0" data-k="${k}"><span class="ie-ord">${ORD[k]}</span><span class="ie-orb">${IEO[k]}</span><span class="ie-tr"><span style="width:${w}%;--c:var(${LVC[IEO[k]]})"></span></span><span class="ie-val">${fmt(v)}</span></div>`;
+  const jump = k === 0 ? `<div class="ie-jump">×${(IE[1] / IE[0]).toFixed(1)} jump: the 2nd electron comes from the full n = 2 shell</div>`
+    : k === 8 ? `<div class="ie-jump">×${(IE[9] / IE[8]).toFixed(1)} jump: the 10th electron comes from n = 1, next to the nucleus</div>` : '';
+  return row + jump;
+}).join('');
+const ieRead = $('#ieread');
+const ieShow = k => { const a = k === 0 ? 'Na' : 'Na' + (k > 1 ? SUP(k) : '') + '⁺', b = 'Na' + (k + 1 > 1 ? SUP(k + 1) : '') + '⁺'; ieRead.innerHTML = `${ORD[k]}: ${a}(g) → ${b}(g) + e<sup>−</sup> needs <b class="nw">${fmt(IE[k])} kJ mol<sup>−1</sup></b>. The electron comes from ${IEO[k]}.`; };
+for (const r of $$('.ie-row')) { const k = +r.dataset.k; r.addEventListener('pointerenter', () => ieShow(k)); r.addEventListener('focus', () => ieShow(k)); }
+
+// ---------- start ----------
+showInfo('3s'); legend(); syncBoxes(); resize();
+if (glOK && !reduce) startBuild(); else { for (const o of ORBS) o.count = o.N; setCap(END); }
+if (document.fonts) document.fonts.ready.then(() => { drawRad(); dirty = true; });
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
