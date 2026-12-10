@@ -4,7 +4,9 @@ const fs = require("fs");
 const path = require("path");
 const { execSync } = require("child_process");
 
-const SITE_TITLE = "Resources"; // browser tab name only; not shown on the page
+// Change these two lines to change the heading at the top of the homepage
+const SITE_TITLE = "Reactions of a Curious Mind";
+const SITE_SUBTITLE = "Elmir's explorations and imagination in the study of chemistry";
 const SRC = path.join(__dirname, "pages");
 const OUT = path.join(__dirname, "dist");
 
@@ -84,14 +86,14 @@ const index = `<!DOCTYPE html>
   }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
-  header.top { max-width:1100px; margin:0 auto; padding:48px 20px 16px; }
+  header.top { max-width:1100px; margin:0 auto; padding:48px 20px 20px; }
   h1 { margin:0 0 6px; font-size:2rem; letter-spacing:-.02em; }
-  .sub { color:var(--muted); margin:0 0 24px; }
+  .sub { color:var(--muted); margin:0; font-size:1.05rem; }
   .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
   input[type=search] { flex:1 1 260px; padding:10px 14px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font-size:1rem; }
   .chip { padding:7px 14px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--ink); cursor:pointer; font-size:.9rem; }
   .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; }
-  main { max-width:1100px; margin:0 auto; padding:40px 20px 60px; display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+  main { max-width:1100px; margin:0 auto; padding:8px 20px 60px; display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:8px; }
   .card h2 { font-size:1.1rem; margin:4px 0 0; line-height:1.3; }
   .card h2 a { color:var(--ink); text-decoration:none; }
@@ -107,6 +109,10 @@ const index = `<!DOCTYPE html>
 </style>
 </head>
 <body>
+<header class="top">
+  <h1>${esc(SITE_TITLE)}</h1>
+  <p class="sub">${esc(SITE_SUBTITLE)}</p>
+</header>
 <main id="grid">${cards}
   ${pages.length ? "" : '<div class="empty">No pages yet.</div>'}
 </main>
