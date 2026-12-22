@@ -73,6 +73,18 @@ const cards = pages.map((p) => `
       </footer>
     </article>`).join("");
 
+// "Bonding" button at the top of the homepage. It opens three buttons that lead to the
+// simulations inside bonding.html. It appears once bonding.html is in any /pages folder.
+const bonding = pages.find((p) => /(^|\/)bonding\.html$/i.test(p.url));
+const bondingTab = !bonding ? "" : `
+<nav class="topics" aria-label="Topics">
+  <button class="topic" id="bonding-tab" aria-expanded="false" aria-controls="bonding-menu">Bonding</button>
+  <div class="submenu" id="bonding-menu" hidden>
+    ${["Ionic", "Covalent", "Metallic"].map((t) =>
+      `<a href="${esc(bonding.url)}#${t.toLowerCase()}" target="_blank" rel="noopener">${t} bonding</a>`).join("\n    ")}
+  </div>
+</nav>`;
+
 const index = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -106,13 +118,23 @@ const index = `<!DOCTYPE html>
   .btn:hover { border-color:var(--accent); }
   .empty { grid-column:1/-1; text-align:center; color:var(--muted); padding:40px; }
   .count { color:var(--muted); font-size:.9rem; margin-left:auto; }
+  .topics { max-width:1100px; margin:0 auto; padding:0 20px 16px; }
+  .topic { font:inherit; font-weight:600; min-height:44px; padding:8px 20px; border:1px solid var(--accent); border-radius:10px; background:var(--card); color:var(--accent); cursor:pointer; }
+  .topic::after { content:"\\25BE"; margin-left:8px; }
+  .topic[aria-expanded=true] { background:var(--accent); color:var(--bg); }
+  .topic[aria-expanded=true]::after { content:"\\25B4"; }
+  .submenu { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:10px; }
+  .submenu[hidden] { display:none; }
+  .submenu a { display:flex; align-items:center; justify-content:center; min-height:56px; padding:10px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); font-weight:600; text-align:center; text-decoration:none; }
+  .submenu a:hover { border-color:var(--accent); color:var(--accent); }
+  @media (max-width:560px) { .submenu { grid-template-columns:minmax(0,1fr); } }
 </style>
 </head>
 <body>
 <header class="top">
   <h1>${esc(SITE_TITLE)}</h1>
   <p class="sub">${esc(SITE_SUBTITLE)}</p>
-</header>
+</header>${bondingTab}
 <main id="grid">${cards}
   ${pages.length ? "" : '<div class="empty">No pages yet.</div>'}
 </main>
@@ -123,6 +145,12 @@ const index = `<!DOCTYPE html>
     catch { prompt("Copy this link:", url); }
     setTimeout(() => b.textContent = "Copy link", 1500);
   }));
+  const tab = document.getElementById("bonding-tab");
+  if (tab) tab.addEventListener("click", () => {
+    const menu = document.getElementById("bonding-menu");
+    menu.hidden = !menu.hidden;
+    tab.setAttribute("aria-expanded", String(!menu.hidden));
+  });
 </script>
 </body>
 </html>`;
