@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physical Trends in Periodic Table</title>
+<meta name="description" content="Interactive simulation of sodium and its ions showing atomic radius, ionic radius, ionisation energy and density trends across the periodic table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE   everyday science tool for a chemistry class: calm, exact, luminous (companion to the sodium atom simulation)
+   IDEA    a lab viewing window with the periodic-table tile and four "property cards" like a data-booklet entry
+   PICTURE true-scale electron clouds of Na, Na+, Na- and Cl- acting out each property: touching atoms, an electron leaving, an electron arriving, ions in NaCl
+   COLOUR  graphite ground and panels, light ink; shells n = 1 violet, n = 2 aqua, n = 3 sodium-flame yellow; sodium highlighted in yellow in charts
+   TYPE    IBM Plex Sans 600 for titles and values + IBM Plex Sans 400/500
+   LAYOUT  laptop: properties and controls | scene | explanation, density graph, trends; 720px: controls beside a sticky scene; phone: tile, sticky scene, controls */
+:root{color-scheme:dark;--bg:#0f1114;--panel:#16181d;--raise:#1e2128;--line:#2a2e36;--edge:#3d434e;--ink:#eceef2;--soft:#cfd3da;--mute:#a8aeb9;--bar:#5d6470;--n1:#8a6ee2;--n2:#00b3a9;--n3:#c49203;--f:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow:hidden}
+button{font:inherit;color:var(--ink);background:var(--raise);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--edge)}
+button:focus-visible,canvas:focus-visible,.trow:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+sub,sup{font-size:.72em;line-height:0}
+a{color:var(--ink);text-underline-offset:2px}
+.nw{white-space:nowrap}
+.app{height:100%;display:grid;grid-template-columns:minmax(290px,330px) minmax(0,1fr) minmax(310px,370px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head view info" "ctrl view info"}
+.head{grid-area:head;background:var(--panel);border-right:1px solid var(--line);padding:20px 20px 2px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center}
+.ctrl{grid-area:ctrl;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:0 20px 24px}
+.view{grid-area:view;position:relative;overflow:hidden;background:var(--bg)}
+.info{grid-area:info;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:0 20px 28px}
+.tile{width:76px;height:94px;border:1px solid #474d58;border-radius:6px;background:var(--raise);display:grid;grid-template-rows:auto 1fr auto auto;padding:4px 6px 5px;line-height:1.15}
+.zn{font-size:13px;font-weight:500}
+.sym{font-size:31px;font-weight:600;text-align:center;align-self:center}
+.nm,.ar{font-size:13px;text-align:center;color:var(--mute)}
+h1{font-size:25px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:600}
+.cfg{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.cfg b{font-weight:500;color:var(--ink)}
+.lede{grid-column:1/-1;margin:14px 0 12px;font-size:16px;color:var(--soft)}
+.lede a{color:var(--ink);font-weight:500}
+.blk{padding:18px 0;border-top:1px solid var(--line)}
+.blk.first{border-top:0}
+h2{font-size:17px;font-weight:600;line-height:1.25;margin:0 0 10px}
+h3{font-size:15px;font-weight:600;margin:14px 0 6px}
+.props{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.props button{min-height:86px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:6px;border-radius:10px;background:var(--bg)}
+.props button[aria-pressed=true]{background:var(--raise);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pn{font-size:14px;line-height:1.25;color:var(--soft)}
+.pv{font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1;white-space:nowrap}
+.pv small{font-size:13px;font-weight:500;color:var(--mute);letter-spacing:0}
+.grp[hidden]{display:none}
+.lab{font-size:14px;color:var(--mute);margin:2px 0 4px}
+.rng{display:block;margin:2px 0 6px}
+.rl{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute)}
+.rl output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;appearance:none;-webkit-appearance:none;background:transparent;height:34px;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#3a3f49}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ink);margin-top:-9px;border:0}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#3a3f49}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--ink);border:0}
+input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ends{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);margin-top:-4px}
+.sw{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-size:15px}
+.sw input{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:12px;background:#2c3039;border:1px solid var(--edge);position:relative;flex:none;margin:0;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#c9ced6;transition:transform .2s}
+.sw input:checked{background:var(--ink);border-color:var(--ink)}
+.sw input:checked::after{transform:translateX(16px);background:var(--panel)}
+.sw input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.row2 button{font-size:14px;padding:0 8px}
+.seg.s5{grid-template-columns:repeat(6,minmax(0,1fr))}
+.seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:8px}
+.seg label{position:relative}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:7px;font-size:14px;line-height:1.2;text-align:center;padding:0 4px;color:var(--mute)}
+.seg input:checked+span{background:var(--raise);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge)}
+.seg input:focus-visible+span{outline:2px solid var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--soft);margin-top:8px}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.k-dash{width:22px;border-top:2px dashed var(--ink)}
+.k-dot{width:22px;border-top:2px dotted #f2c14e}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:4px}
+.steps button{min-height:40px;padding:0;font-size:14px;background:var(--bg)}
+.steps button[aria-pressed=true]{background:var(--raise);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.steps button.n1{color:#b9a8ff}.steps button.n2{color:#4fd8cf}.steps button.n3{color:#e6b53a}
+.k-dash2{width:22px;border-top:2px dashed #8f96a3}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+#gl,#ov{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gl{touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+#ov{pointer-events:none}
+.chip{background:rgba(15,17,20,.88);border:1px solid var(--line);border-radius:8px}
+.hud{position:absolute;left:14px;right:72px;bottom:14px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
+.cap{max-width:500px;margin:0;padding:8px 12px;font-size:15px;line-height:1.4}
+.legend{padding:7px 12px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend .sc{color:var(--mute);font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 9px var(--c);flex:none;display:inline-block}
+.zoom{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;padding:0;font-size:22px;line-height:1;background:rgba(30,33,40,.9)}
+.ediag{position:absolute;top:14px;right:14px;width:190px;padding:10px 12px 12px}
+.ediag[hidden]{display:none}
+.et{font-size:13px;color:var(--mute)}
+.ebox{position:relative;height:220px;margin:10px 0 0 30px}
+.eax{position:absolute;left:0;top:0;bottom:0;border-left:1px solid var(--edge)}
+.etk{position:absolute;left:-30px;width:24px;text-align:right;font-size:13px;color:var(--mute);transform:translateY(-50%);font-variant-numeric:tabular-nums}
+.elv{position:absolute;left:8px;right:0;border-top:2px solid var(--ink)}
+.elv span{position:absolute;right:0;bottom:3px;font-size:13px;white-space:nowrap}
+.elv.lo span{bottom:auto;top:3px}
+.earr{position:absolute;left:22px;width:2px;background:#f2c14e}
+.emk{position:absolute;left:23px;width:12px;height:12px;border-radius:50%;background:#f2c14e;transform:translate(-50%,-50%);box-shadow:0 0 10px #f2c14e}
+.ede{position:absolute;left:36px;font-size:14px;font-weight:600;transform:translateY(-50%);white-space:nowrap;font-variant-numeric:tabular-nums}
+.nogl{position:absolute;inset:0;margin:auto;height:max-content;max-width:300px;padding:14px 16px;text-align:center}
+.ptitle{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:18px}
+.ptitle h2{margin:0;font-size:22px;letter-spacing:-.01em}
+.big{font-size:30px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.big small{font-size:15px;font-weight:500;color:var(--mute);letter-spacing:0}
+.def{margin:8px 0;font-size:15px;color:var(--soft)}
+.eq{margin:10px 0;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:16px;line-height:1.6}
+.card p{font-size:15px;color:var(--soft);margin:8px 0}
+.check{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:baseline;font-size:14px;margin:12px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.check b{font-weight:600;color:var(--ink);white-space:nowrap}
+.check span{color:var(--soft)}
+.fig{position:relative;height:200px;margin:4px -4px 0}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.tick{fill:var(--mute);font-size:13px}
+.g1{stroke:#262a31}
+.g0{stroke:#454b56}
+.crv{fill:none;stroke-width:2;stroke-linejoin:round}
+.cl{font-size:13px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.cm{font-size:13px;fill:var(--soft);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.desc{font-size:14px;color:var(--mute);margin:2px 0 6px}
+.trend h3{margin:16px 0 6px}
+.trows{display:grid;gap:3px}
+.trow{display:grid;grid-template-columns:44px minmax(0,1fr) 78px;align-items:center;gap:8px;min-height:26px;font-size:14px;border-radius:4px;padding:0 4px;margin:0 -4px}
+.trow:hover{background:var(--raise)}
+.trow .s{font-weight:500}
+.trow .tb{position:relative;height:12px}
+.trow .tb span{position:absolute;left:0;top:0;bottom:0;border-radius:0 3px 3px 0;background:var(--bar)}
+.trow.me .tb span{background:var(--n3)}
+button.trow{width:calc(100% + 8px);background:none;border:0;color:inherit;font:inherit;text-align:left;min-height:28px;cursor:pointer}
+.trow.sq .tb span{background:var(--c)}
+.trow.sq.me{background:var(--raise);outline:1px solid var(--edge)}
+.jump{font-size:13px;color:var(--soft);margin:0;padding:1px 0 3px 52px}
+.trow.calc .tb span{background:repeating-linear-gradient(135deg,#5d6470 0 4px,transparent 4px 7px)}
+.trow.me .s,.trow.me .v{color:var(--ink);font-weight:600}
+.trow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--soft)}
+.trow .v i{font-style:normal;color:var(--mute);font-size:13px}
+.why{margin:10px 0 0;padding-left:18px;font-size:15px;color:var(--soft)}
+.why li{margin:4px 0}
+.about p{margin:0 0 6px;font-size:15px;color:var(--soft)}
+.about .src{font-size:14px;color:var(--mute);margin-top:12px}
+@media (max-width:1099px){
+.app{grid-template-columns:minmax(280px,330px) minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"head view" "ctrl view" "info view";overflow-y:auto}
+.view{position:sticky;top:0;height:100vh;height:100dvh;align-self:start}
+.ctrl,.info{overflow:visible;border-left:0;border-right:1px solid var(--line)}
+.info{border-top:1px solid var(--line)}
+}
+@media (max-width:699px){
+.app{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "view" "ctrl" "info"}
+.view{height:56vh;height:56svh;z-index:3;border-bottom:1px solid var(--line)}
+.head,.ctrl,.info{border-right:0;padding-left:16px;padding-right:16px}
+.head{padding-top:16px}
+h1{font-size:27px}
+.hud{left:10px;right:62px;bottom:10px;gap:6px}
+.cap{font-size:14px;padding:6px 10px}
+.legend{font-size:13px;padding:5px 10px}
+.legend .sc{display:none}
+.zoom{right:10px;bottom:10px}
+.ediag{top:10px;right:10px;width:150px;padding:8px 10px}
+.ebox{height:130px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="head">
+    <div class="tile" aria-hidden="true"><span class="zn">11</span><span class="sym">Na</span><span class="nm">Sodium</span><span class="ar">22.990</span></div>
+    <div>
+      <h1>Physical Trends in Periodic Table</h1>
+      <p class="cfg">Starting from <b>sodium, [Ne] 3s<sup>1</sup></b>, compared with its Period 3 neighbours</p>
+    </div>
+    <p class="lede">Computed electron clouds show why atomic radius, ionisation energy, electron affinity and ionic radius change across the table. <a href="https://ptable.com/#Properties" target="_blank" rel="noopener">Explore these properties for every element on Ptable</a>.</p>
+  </header>
+
+  <main class="view" id="view">
+    <canvas id="gl" tabindex="0" role="img" aria-label="3D view of sodium electron clouds acting out the selected property"></canvas>
+    <canvas id="ov" aria-hidden="true"></canvas>
+    <div class="ediag chip" id="ediag" hidden><div class="et">Energy, kJ mol<sup>−1</sup></div><div class="ebox" id="ebox"></div></div>
+    <div class="hud"><p class="cap chip" id="cap" aria-live="polite"></p><div class="legend chip"><span><i class="dot" style="--c:var(--n1)"></i>n = 1</span><span><i class="dot" style="--c:var(--n2)"></i>n = 2</span><span><i class="dot" style="--c:var(--n3)"></i>n = 3</span><span class="sc">True scale</span></div></div>
+    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+    <p class="nogl chip" id="nogl" hidden>The 3D view needs WebGL 2, which is switched off in this browser. The explanations and charts still work.</p>
+  </main>
+
+  <aside class="ctrl">
+    <section class="blk first">
+      <h2>Property</h2>
+      <div class="props" role="group" aria-label="Choose a property">
+        <button data-p="rad" aria-pressed="true"><span class="pn">Atomic radius (empirical)</span><span class="pv">180 <small>pm</small></span></button>
+        <button data-p="ie" aria-pressed="false"><span class="pn">First ionisation energy</span><span class="pv">+496 <small>kJ mol<sup>−1</sup></small></span></button>
+        <button data-p="ea" aria-pressed="false"><span class="pn">Electron affinity</span><span class="pv">−53 <small>kJ mol<sup>−1</sup></small></span></button>
+        <button data-p="ion" aria-pressed="false"><span class="pn">Ionic radius of Na<sup>+</sup></span><span class="pv">116 <small>pm</small></span></button>
+      </div>
+    </section>
+    <section class="blk">
+      <h2 id="sc-title">Scene</h2>
+      <div class="grp" id="g-rad">
+        <p class="lab" style="margin-top:0">Pick out one atom</p>
+        <div class="seg s5" role="radiogroup" aria-label="Highlight an atom">
+          <label><input type="radio" name="hl" value="" checked><span>All</span></label>
+          <label><input type="radio" name="hl" value="Na"><span>Na</span></label>
+          <label><input type="radio" name="hl" value="Mg"><span>Mg</span></label>
+          <label><input type="radio" name="hl" value="P"><span>P</span></label>
+          <label><input type="radio" name="hl" value="Cl"><span>Cl</span></label>
+          <label><input type="radio" name="hl" value="Ar"><span>Ar</span></label>
+        </div>
+        <div class="key"><span><i class="k-dash"></i>empirical atomic radius</span><span><i class="k-dash2"></i>argon: calculated radius (no empirical value)</span></div>
+        <p class="note">All five atoms are drawn to the same true scale. Each cloud is computed for that element.</p>
+      </div>
+      <div class="grp" id="g-anim" hidden>
+        <div id="g-el">
+          <p class="lab" style="margin-top:0">Element</p>
+          <div class="seg" role="radiogroup" aria-label="Element to ionise">
+            <label><input type="radio" name="el" value="Na" checked><span>Sodium, 1st</span></label>
+            <label><input type="radio" name="el" value="Mg"><span>Magnesium, 1st</span></label>
+            <label><input type="radio" name="el" value="Ar"><span>Argon, 1st</span></label>
+            <label><input type="radio" name="el" value="seq"><span>Sodium, all 11</span></label>
+          </div>
+        </div>
+        <div id="g-seq" hidden>
+          <p class="lab">Which ionisation of sodium</p>
+          <div class="steps" id="steps"></div>
+          <label class="sw"><input type="checkbox" id="chain"><span>Play all 11 in a row</span></label>
+        </div>
+        <label class="rng" for="prog"><span class="rl"><span>Progress</span><output id="prog-out">0%</output></span><input type="range" id="prog" min="0" max="1000" value="0"></label>
+        <div class="ends"><span id="end0">Na(g)</span><span id="end1">Na<sup>+</sup>(g) + e<sup>−</sup></span></div>
+        <div class="row2"><button id="play">Play</button><button id="back">Start again</button></div>
+        <div class="key"><span><i class="k-dot"></i>density 0.001 e/bohr³ (computed size)</span></div>
+      </div>
+      <div class="grp" id="g-ion" hidden>
+        <div class="seg" role="radiogroup" aria-label="Ionic radius scene">
+          <label><input type="radio" name="im" id="im-atom" value="atom" checked><span>Atom and ion</span></label>
+          <label><input type="radio" name="im" id="im-nacl" value="nacl"><span>In NaCl</span></label>
+        </div>
+        <div class="key"><span><i class="k-dash"></i>tabulated radius</span><span id="k-min" hidden><i class="k-dot"></i>lowest density between ions (computed)</span></div>
+      </div>
+    </section>
+    <section class="blk">
+      <h2>Display</h2>
+      <label class="sw"><input type="checkbox" id="spin"><span>Auto-rotate</span></label>
+      <label class="rng" for="bright"><span class="rl"><span>Brightness</span></span><input type="range" id="bright" min="-100" max="100" value="0"></label>
+      <div class="row2"><button id="reset">Reset view</button><button id="labels" aria-pressed="true">Labels on</button></div>
+    </section>
+  </aside>
+
+  <aside class="info">
+    <section class="blk first card" id="card"></section>
+    <section class="blk trend" id="trend"></section>
+    <section class="blk about">
+      <h2>About the model</h2>
+      <p>The clouds are computed, not drawn by hand. For each atom and ion shown (Na, Mg, P, Cl, Ar, Na<sup>+</sup>, Na<sup>−</sup>, Mg<sup>+</sup>, Ar<sup>+</sup>, Cl<sup>−</sup>, and every sodium ion from Na<sup>2+</sup> to Na<sup>10+</sup>), every electron’s Schrödinger (Kohn–Sham) equation is solved in the average field of the nucleus and the other electrons (density-functional theory, local-density approximation). A self-interaction correction stops each electron repelling itself, which is what keeps the extra electron in Na<sup>−</sup> and Cl<sup>−</sup> bound. Without that correction the same program reproduces NIST’s reference energies for Na and Na<sup>+</sup>.</p>
+      <p>Each dot is a random position drawn from |ψ|², coloured by shell. Everything is drawn to true scale except the nucleus dot; sub-levels are drawn as spherical shells (exact for full sub-levels; for P, Cl and Ar<sup>+</sup> it is the usual spherical average).</p>
+      <p>Companion to the <a href="https://claude.ai/artifact/SctSFtrmQN23PsNiynsEzs" target="_blank" rel="noopener">sodium electron clouds simulation</a>, which shows each orbital’s shape.</p>
+      <p class="src">Data: sodium values and empirical atomic radii from <a href="https://www.webelements.com/sodium/atoms.html" target="_blank" rel="noopener">WebElements</a> (Slater 1964); ionic radii are Shannon crystal radii, 6-coordinate, as listed by WebElements; other ionisation energies (CRC Handbook) and electron affinities from Wikipedia’s <a href="https://en.wikipedia.org/wiki/Ionization_energies_of_the_elements_(data_page)" target="_blank" rel="noopener">ionisation energy</a> and <a href="https://en.wikipedia.org/wiki/Electron_affinity_(data_page)" target="_blank" rel="noopener">electron affinity</a> data pages; <a href="https://math.nist.gov/DFTdata/atomdata/tables/11Na.html" target="_blank" rel="noopener">NIST atomic reference data</a>. More properties for every element: <a href="https://ptable.com/#Properties" target="_blank" rel="noopener">Ptable</a>.</p>
+    </section>
+  </aside>
+</div>
+<script src="data.js"></script>
+<script>
+{
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const A0 = 52.917721, U = A0 / 100; // bohr -> display units (1 unit = 100 pm)
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- radial tables -> point clouds ----------
+const RN = DAT.n, RG = Float64Array.from({ length: RN }, (_, j) => DAT.r0 * Math.pow(DAT.r1 / DAT.r0, j / (RN - 1)));
+function cdfOf(u) { const c = new Float64Array(RN); let s = 0; for (let j = 1; j < RN; j++) { s += 0.5 * (RG[j] - RG[j - 1]) * (u[j - 1] ** 2 + u[j] ** 2); c[j] = s; } for (let j = 0; j < RN; j++) c[j] /= s; return c; }
+function sampleR(c, xi) { let lo = 0, hi = RN - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (c[m] < xi) lo = m; else hi = m; } const d = c[hi] - c[lo], f = d > 0 ? (xi - c[lo]) / d : 0; return RG[lo] + f * (RG[hi] - RG[lo]); }
+let seed = 20261208;
+function rnd() { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+const COUNT = { '1s': 9000, '2s': 11000, '2p': 22000, '3s': 46000, '3p': 56000 };
+const SPC = {};
+for (const [name, sp] of Object.entries(DAT.sp)) {
+  const perN = {}; for (const s of sp.shells) perN[s.n] = (perN[s.n] || 0) + 1;
+  SPC[name] = sp.shells.map(s => {
+    const hasP = sp.shells.some(q => q.k === '3p');
+    const N = name === 'Na-' && s.k === '3s' ? 64000 : hasP && s.k === '3s' ? 18000 : hasP && s.k === '3p' ? 44000 : COUNT[s.k];
+    const c = cdfOf(s.u), b = new Float32Array(N * 3);
+    for (let k = 0; k < N; k++) { const r = sampleR(c, rnd()) * U, z = 2 * rnd() - 1, ph = 2 * Math.PI * rnd(), q = Math.sqrt(1 - z * z); b[3 * k] = r * q * Math.cos(ph); b[3 * k + 1] = r * q * Math.sin(ph); b[3 * k + 2] = r * z; }
+    return { k: s.k, n: s.n, N, buf: b, mean: s.mean / 100, w: (s.k === '1s' ? 1.5 : 1) / Math.sqrt(perN[s.n]) };
+  });
+}
+
+// ---------- data for cards and trends ----------
+const P3 = ['Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar'], G1 = ['Li', 'Na', 'K', 'Rb', 'Cs'];
+const TR = {
+  rad: { unit: 'pm', p3: [180, 150, 125, 110, 100, 100, 100, 71], calc: { Ar: 1 }, g1: [145, 180, 220, 235, 260], t3: 'Across Period 3: smaller', t1: 'Down Group 1: larger',
+    why: ['Across a period, each element has one more proton but its outer electrons stay in n = 3 with little extra shielding, so they are pulled closer.', 'Down a group, each element adds a whole shell, so the outer electrons are further out.', 'Empirical radii (Slater) come from bond lengths and are given to about 5 pm. Argon has no empirical value; its calculated radius (71 pm) is shown, lighter.'] },
+  ie: { unit: 'kJ mol⁻¹', p3: [495.85, 737.7, 577.5, 786.5, 1011.8, 999.6, 1251.2, 1520.6], g1: [520.2, 495.85, 418.8, 403.0, 375.7], t3: 'Across Period 3: rises, with dips at Al and S', t1: 'Down Group 1: falls',
+    why: ['Across Period 3 the nuclear charge rises while shielding barely changes, so outer electrons are held more tightly.', 'Al loses a 3p electron, higher in energy than 3s; S loses a paired 3p electron, pushed up by repulsion from its partner.', 'Down Group 1 the outer s electron is further away and better shielded, so it is easier to remove.'] },
+  ea: { unit: 'kJ mol⁻¹ released', p3: [52.8, null, 41.8, 134.1, 72.0, 200.4, 348.6, null], g1: [59.6, 52.8, 48.4, 46.9, 45.5], est: { Mg: 40, Ar: 96 }, t3: 'Across Period 3: more released, except Mg, P and Ar', t1: 'Down Group 1: slightly less released',
+    why: ['Across Period 3 the added electron feels a larger effective nuclear charge, so more energy is released (Cl releases 349).', 'Mg and Ar form no stable anion: the new electron would have to go into a higher sub-level (3p) or a new shell (4s). P is lower than Si because the new electron must pair in a half-filled 3p.', 'Down Group 1 the new electron sits further from the nucleus, so less energy is released.'] },
+  ion: { unit: 'pm', p3: [116, 86, 67.5, 54, null, 170, 167, null], g1: [90, 116, 152, 166, 181], l3: ['Na⁺', 'Mg²⁺', 'Al³⁺', 'Si⁴⁺', 'P³⁻', 'S²⁻', 'Cl⁻', 'Ar'], l1: ['Li⁺', 'Na⁺', 'K⁺', 'Rb⁺', 'Cs⁺'], miss: { P: 'not listed', Ar: 'no ion' }, t3: 'Across Period 3: cations shrink, anions are far larger', t1: 'Down Group 1: larger',
+    why: ['Na⁺ to Si⁴⁺ all have the neon configuration; more protons pull the same 10 electrons closer.', 'S²⁻ and Cl⁻ keep a full n = 3 shell (argon configuration), so they are much larger than the cations, and shrink as the nuclear charge rises. (No crystal radius is listed for P³⁻.)', 'Down Group 1 each ion has one more shell.'] }
+};
+const IEL = {
+  Na: { Z: 11, ie: 495.85, calc: 493, orb: '3s', name: 'sodium', ion: 'Na⁺', eq: 'Na(g) → Na<sup>+</sup>(g) + e<sup>−</sup><br>ΔH = +495.85 kJ mol<sup>−1</sup>',
+    body: ['The electron removed is the 3s electron: the highest in energy, mostly far from the nucleus and shielded by the full n = 1 and n = 2 shells. What remains is Na<sup>+</sup>, with the same 1s² 2s² 2p⁶ configuration as neon and a much smaller cloud.', 'The next electron comes from 2p, much closer to the nucleus: the second ionisation energy is 4562 kJ mol<sup>−1</sup>, more than nine times larger.'] },
+  Mg: { Z: 12, ie: 737.7, calc: 778, orb: '3s', name: 'magnesium', ion: 'Mg⁺', eq: 'Mg(g) → Mg<sup>+</sup>(g) + e<sup>−</sup><br>ΔH = +737.7 kJ mol<sup>−1</sup>',
+    body: ['One of the two 3s electrons is removed. Magnesium has one more proton than sodium, but its extra electron is in the same 3s orbital and shields poorly, so the 3s electrons are pulled closer (average distance 167 pm, against 218 pm in sodium) and held more tightly.', 'So magnesium’s first ionisation energy is about 1.5 times sodium’s. Mg<sup>+</sup> still keeps one 3s electron, so its cloud shrinks less than sodium’s does.'] },
+  Ar: { Z: 18, ie: 1520.6, calc: 1584, orb: '3p', name: 'argon', ion: 'Ar⁺', eq: 'Ar(g) → Ar<sup>+</sup>(g) + e<sup>−</sup><br>ΔH = +1520.6 kJ mol<sup>−1</sup>',
+    body: ['The electron comes from the full 3p sub-level. With 18 protons pulling on the same n = 3 shell, argon’s outer electrons sit close to the nucleus (average distance 88 pm) and are held very tightly.', 'Argon has the highest first ionisation energy in Period 3, about three times sodium’s. That is why noble gases form ions so reluctantly. Ar<sup>+</sup> is left with 3p⁵ and a slightly smaller cloud.'] }
+};
+const SEQ = ['Na', 'Na+', 'Na2+', 'Na3+', 'Na4+', 'Na5+', 'Na6+', 'Na7+', 'Na8+', 'Na9+', 'Na10+', null];
+const SUPN = n => n === 0 ? '' : (n === 1 ? '' : String(n).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')) + '⁺';
+const IONL = k => 'Na' + SUPN(k);
+const IONH = k => k === 0 ? 'Na' : `Na<sup>${k === 1 ? '' : k}+</sup>`;
+const SIE = [495.85, 4562.44, 6910.28, 9545.87, 13354.0, 16617.7, 20117.6, 25490.6, 28931.7, 141364, 159076];
+const SCALC = [493, 4740, 7282, 10120, 13237, 16610, 20212, 25506, 28681, 142833, 157375];
+const SORB = ['3s', '2p', '2p', '2p', '2p', '2p', '2p', '2s', '2s', '1s', '1s'];
+const SCFG = ['1s² 2s² 2p⁶ 3s¹', '1s² 2s² 2p⁶', '1s² 2s² 2p⁵', '1s² 2s² 2p⁴', '1s² 2s² 2p³', '1s² 2s² 2p²', '1s² 2s² 2p¹', '1s² 2s²', '1s² 2s¹', '1s²', '1s¹', 'no electrons'];
+const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th'];
+const SNOTE = [
+  'The 3s electron is alone in the n = 3 shell, mostly far from the nucleus and shielded by the 10 inner electrons, so it is easy to remove.',
+  'The first electron from the n = 2 shell. It is much closer to the nucleus and much less shielded, so the energy jumps more than nine-fold: strong evidence that electrons are arranged in shells.',
+  'Another 2p electron. With fewer electrons left to repel each other, and the same 11 protons, each remaining electron is held more tightly, so the energy keeps rising.',
+  'Another 2p electron. The ion’s charge is now 3+, so the outgoing electron is pulled back harder.',
+  'Another 2p electron. The steady rise continues as the cloud contracts.',
+  'Another 2p electron. Only one 2p electron will be left behind.',
+  'The last 2p electron. After this, the 2p sub-level is empty.',
+  'Now a 2s electron. 2s penetrates closer to the nucleus than 2p, so it is held more tightly, although the step is small compared with a change of shell.',
+  'The last electron of the n = 2 shell. Only the two 1s electrons remain.',
+  'The first electron from the n = 1 shell, right next to the nucleus with nothing shielding it but its partner: another huge jump, almost five-fold.',
+  'The very last electron, alone with 11 protons. Na¹⁰⁺ is a one-electron ion like hydrogen, so its ionisation energy is about 11² × 1312 = 158 752 kJ mol⁻¹, close to the measured 159 076.'];
+const seqCard = () => { const k = S.k; return { name: `${ORD[k]} ionisation energy of sodium`, big: `+${fmtK(SIE[k])} <small>kJ mol<sup>−1</sup></small>`, def: 'Successive ionisation energies: the energies needed to remove the electrons of one mole of gaseous atoms or ions one after another.',
+  eq: `${IONH(k)}(g) → ${IONH(k + 1)}(g) + e<sup>−</sup><br>ΔH = +${fmtK(SIE[k])} kJ mol<sup>−1</sup>`,
+  body: [`Electron removed: <b>${SORB[k]}</b>. Before: ${SCFG[k]}; after: ${SCFG[k + 1]}.`, SNOTE[k]],
+  check: [['Computed', `E(${IONH(k + 1)}) − E(${IONH(k)}) = <span class="nw">${fmtK(SCALC[k])} kJ mol<sup>−1</sup></span>`], ['Measured', `<span class="nw">${fmtK(SIE[k])} kJ mol<sup>−1</sup></span> (WebElements)`]], chart: 'ie' }; };
+const fmtK = v => (v >= 10000 ? Math.round(v) : v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+const ieCard = () => { const E = IEL[S.el]; return { name: `First ionisation energy of ${E.name}`, big: `+${Math.round(E.ie)} <small>kJ mol<sup>−1</sup></small>`, def: 'The minimum energy needed to remove one mole of electrons from one mole of gaseous atoms in their ground state.', eq: E.eq, body: E.body,
+  check: [['Computed', `E(${E.ion}) − E(${S.el}) = <span class="nw">${E.calc} kJ mol<sup>−1</sup></span>`], ['Measured', `<span class="nw">${E.ie} kJ mol<sup>−1</sup></span>`]], chart: 'ie' }; };
+const CARD = {
+  rad: { name: 'Atomic radius (empirical)', big: '180 <small>pm</small>', def: 'An average radius for an atom, worked out from the distances between nuclei in many crystals and molecules (Slater, 1964; accurate to about 5 pm).',
+    body: ['An electron cloud has no sharp edge, so every atomic radius is a convention. The trend is clear in the computed clouds: the average distance of the outer electrons from the nucleus falls from 218 pm in Na to 88 pm in Ar.', 'Across Period 3 each element adds one proton, while the extra electrons go into the same n = 3 shell and shield each other poorly. The outer electrons feel a larger effective nuclear charge and are pulled in. WebElements also lists other radii for sodium: calculated 190 pm, covalent 166 pm, van der Waals 250 pm.'],
+    check: [['Computed', 'average outer-electron distance: Na 218, Mg 167, P 125, Cl 98, Ar 88 pm'], ['Empirical', 'Na 180, Mg 150, P 100, Cl 100 pm; Ar 71 pm (calculated)']], chart: 'rad' },
+  ie: 'dynamic',
+  ea: { name: 'Electron affinity', big: '−53 <small>kJ mol<sup>−1</sup></small>', def: 'The first electron affinity is the enthalpy change when one mole of electrons is added to one mole of gaseous atoms to form 1− ions.',
+    eq: 'Na(g) + e<sup>−</sup> → Na<sup>−</sup>(g)<br>ΔH = −52.8 kJ mol<sup>−1</sup>',
+    body: ['The new electron pairs up in the 3s orbital. It feels only a small net pull through the inner shells and is repelled by the 3s electron already there, so little energy is released: about a tenth of the ionisation energy.', 'Two 3s electrons repelling each other spread out further, so the Na<sup>−</sup> cloud is larger: its 3s electrons are most likely found at 199 pm, against 173 pm in the atom.'],
+    check: [['Computed', '<span class="nw">76 kJ mol<sup>−1</sup></span> released'], ['Measured', '<span class="nw">52.8 kJ mol<sup>−1</sup></span> released'], ['', 'Electron affinities are small differences between large energies; the model gets the sign right and the size roughly right.']], chart: 'ea' },
+  ion: { name: 'Ionic radius of Na<sup>+</sup>', big: '116 <small>pm</small>', def: 'The radius of an ion in an ionic crystal, found by sharing out the measured distance between neighbouring nuclei. Value: Shannon crystal radius, 6-coordinate, as listed by WebElements.',
+    body: ['Na<sup>+</sup> has lost its only n = 3 electron, so the whole third shell is gone: 10 electrons remain around 11 protons. The ion is much smaller than the atom (116 pm against an empirical atomic radius of 180 pm).', 'In NaCl the Na<sup>+</sup> and Cl<sup>−</sup> nuclei are 282 pm apart, which the crystal radii share as 116 + 167 pm. The computed electron density along that line is lowest 115 pm from the sodium nucleus, right where the two radii meet.', 'Some tables, including many textbooks, use Shannon’s effective ionic radii instead (Na<sup>+</sup> 102 pm, Cl<sup>−</sup> 181 pm): the same distance, shared by a different convention.'],
+    check: [['Computed', 'density minimum <span class="nw">115 pm</span> from Na'], ['Tabulated', 'crystal radius of Na<sup>+</sup> <span class="nw">116 pm</span>']], chart: 'ion' }
+};
+
+// ---------- colours ----------
+const css = getComputedStyle(document.documentElement), cvar = v => css.getPropertyValue(v).trim();
+const lin1 = c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+function glow(h) { const c = [1, 3, 5].map(i => lin1(parseInt(h.slice(i, i + 2), 16) / 255)), m = Math.max(...c); return c.map(v => v / m); }
+const LV = { 1: glow(cvar('--n1')), 2: glow(cvar('--n2')), 3: glow(cvar('--n3')) };
+const BG = [1, 3, 5].map(i => parseInt(cvar('--bg').slice(i, i + 2), 16) / 255);
+
+// ---------- state ----------
+const S = { p: 'rad', hl: '', el: 'Na', k: 0, chain: false, t: 0, playing: false, ion: 'atom', spin: false, bright: 0, labels: true };
+const FOV = 30 * Math.PI / 180, AZ0 = -Math.PI / 2 + 0.2, EL0 = 0.24;
+const cam = { az: AZ0, el: EL0, zoom: 1, tx: 0, hw: 6, hh: 4 };
+let dirty = true, dprNow = 1, fade = 1;
+// five atoms in a row for the atomic radius scene: [symbol, empirical radius (pm), calculated?]
+const ROW = [['Na', 180], ['Mg', 150], ['P', 100], ['Cl', 100], ['Ar', 71, 1]];
+const ROWX = (() => { const xs = [0]; for (let i = 1; i < ROW.length; i++) xs.push(xs[i - 1] + ROW[i - 1][1] + ROW[i][1] + 170); const c = (xs[0] + xs.at(-1)) / 2; return xs.map(x => x - c); })();
+function frameOf() {
+  if (S.p === 'rad') return { tx: 0, hw: ROWX.at(-1) + 330, hh: 380 };
+  if (S.p === 'ie' && S.el === 'seq') { const r = DAT.sp[SEQ[S.k]].iso; return { tx: r * 0.75, hw: r * 2.1, hh: r * 1.3 }; }
+  if (S.p === 'ie' || S.p === 'ea') return { tx: 210, hw: 690, hh: 430 };
+  return S.ion === 'atom' ? { tx: 0, hw: 720, hh: 430 } : { tx: 0, hw: 480, hh: 320 };
+}
+function objs() {
+  if (S.p === 'rad') return ROW.map(([el], i) => ({ sp: el, x: ROWX[i], a: !S.hl || S.hl === el ? 1 : 0.14, lab: el }));
+  if (S.p === 'ie' && S.el === 'seq') { const w = sm((S.t - 0.1) / 0.6), o = [{ sp: SEQ[S.k], x: 0, a: 1 - w, lab: IONL(S.k) }]; if (SEQ[S.k + 1]) o.push({ sp: SEQ[S.k + 1], x: 0, a: w, lab: IONL(S.k + 1) }); else o.push({ sp: null, x: 0, a: w, lab: IONL(11) }); return o; }
+  if (S.p === 'ie') { const w = sm((S.t - 0.1) / 0.6); return [{ sp: S.el, x: 0, a: 1 - w, lab: S.el }, { sp: S.el + '+', x: 0, a: w, lab: IEL[S.el].ion }]; }
+  if (S.p === 'ea') { const w = sm((S.t - 0.55) / 0.35); return [{ sp: 'Na', x: 0, a: 1 - w, lab: 'Na' }, { sp: 'Na-', x: 0, a: w, lab: 'Na⁻' }]; }
+  return S.ion === 'atom' ? [{ sp: 'Na', x: -310, a: 1, lab: 'Na atom' }, { sp: 'Na+', x: 290, a: 1, lab: 'Na⁺ ion' }] : [{ sp: 'Na+', x: -141, a: 1, lab: 'Na⁺' }, { sp: 'Cl-', x: 141, a: 1, lab: 'Cl⁻' }];
+}
+function electron() {
+  if (S.p === 'ie' && S.el === 'seq') { const t = S.t, x0 = DAT.sp[SEQ[S.k]].shells.at(-1).mean, F = frameOf(), x1 = F.tx + F.hw * 0.85; return t < 0.12 ? null : { x: x0 + (t - 0.12) / 0.88 * (x1 - x0), a: sm((t - 0.12) / 0.12) }; }
+  if (S.p === 'ie') { const t = S.t, x0 = DAT.sp[S.el].shells.at(-1).mean; return t < 0.12 ? null : { x: x0 + (t - 0.12) / 0.88 * (830 - x0), a: sm((t - 0.12) / 0.12) }; }
+  if (S.p === 'ea') { const t = S.t; return { x: 830 - 630 * sm(t / 0.6), a: 1 - sm((t - 0.56) / 0.12) }; }
+  return null;
+}
+const ieVal = () => S.el === 'seq' ? SIE[S.k] : IEL[S.el].ie;
+function energy() { return S.p === 'ie' ? ieVal() * sm((S.t - 0.05) / 0.8) : S.p === 'ea' ? -52.8 * sm((S.t - 0.55) / 0.35) : 0; }
+
+// ---------- matrices ----------
+function persp(fy, asp, n, f) { const t = 1 / Math.tan(fy / 2), nf = 1 / (n - f); return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) * nf, -1, 0, 0, 2 * f * n * nf, 0]); }
+function eyeOf(d) { const ce = Math.cos(cam.el); return [cam.tx / 100 + d * ce * Math.cos(cam.az), d * ce * Math.sin(cam.az), d * Math.sin(cam.el)]; }
+function viewM(d) {
+  const e = eyeOf(d), T = [cam.tx / 100, 0, 0], f = [T[0] - e[0], -e[1], -e[2]], fl = Math.hypot(...f); f[0] /= fl; f[1] /= fl; f[2] /= fl;
+  const sl = Math.hypot(f[1], f[0]), s = [f[1] / sl, -f[0] / sl, 0], u = [s[1] * f[2] - s[2] * f[1], s[2] * f[0] - s[0] * f[2], s[0] * f[1] - s[1] * f[0]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  return new Float32Array([s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -dot(s, e), -dot(u, e), dot(f, e), 1]);
+}
+const mulM = (M, p) => [0, 1, 2, 3].map(i => M[i] * p[0] + M[4 + i] * p[1] + M[8 + i] * p[2] + M[12 + i] * p[3]);
+
+// ---------- WebGL ----------
+const cv = $('#gl'), ov = $('#ov'), oc = ov.getContext('2d'), view = $('#view');
+const gl = cv.getContext('webgl2', { antialias: true, alpha: false, premultipliedAlpha: false });
+let progP, progT, fbo = null, ftex = null, hdr = false, triVao, extCBF = null;
+function prog(vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); gl.attachShader(p, sh); }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name; u[nm] = gl.getUniformLocation(p, nm); }
+  return { p, u };
+}
+function initGL() {
+  progP = prog(`#version 300 es
+precision highp float;
+layout(location=0) in vec3 aP;
+uniform mat4 uV,uP;uniform vec3 uOff,uCol;uniform float uSz,uA,uZc;
+out vec3 vC;
+void main(){vec4 v=uV*vec4(aP+uOff,1.0);gl_Position=uP*v;gl_PointSize=uSz;float k=clamp(0.84+0.09*(v.z-uZc),0.55,1.1);vC=uCol*uA*k;}`, `#version 300 es
+precision mediump float;
+in vec3 vC;out vec4 o;
+void main(){vec2 q=gl_PointCoord*2.0-1.0;float d=dot(q,q);if(d>1.0)discard;o=vec4(vC*exp(-2.6*d),1.0);}`);
+  progT = prog(`#version 300 es
+layout(location=0) in vec2 aQ;void main(){gl_Position=vec4(aQ,0.0,1.0);}`, `#version 300 es
+precision highp float;
+uniform sampler2D uT;uniform float uE;uniform vec3 uBg;out vec4 o;
+void main(){vec3 c=texelFetch(uT,ivec2(gl_FragCoord.xy),0).rgb*uE;float m=max(max(c.r,c.g),c.b);vec3 t=m>1e-6?c*((1.0-exp(-m))/m):c;t=pow(t,vec3(1.0/2.2));o=vec4(uBg+t*(1.0-uBg),1.0);}`);
+  for (const sp of Object.values(SPC)) for (const s of sp) {
+    s.vao = gl.createVertexArray(); gl.bindVertexArray(s.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, s.buf, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  }
+  triVao = gl.createVertexArray(); gl.bindVertexArray(triVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  extCBF = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
+}
+function makeFbo(w, h) {
+  if (ftex) gl.deleteTexture(ftex);
+  if (!fbo) fbo = gl.createFramebuffer();
+  ftex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, ftex);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); hdr = false;
+  if (extCBF) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ftex, 0); hdr = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; }
+  if (!hdr) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ftex, 0); }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+let glOK = !!gl;
+if (glOK) { try { initGL(); } catch (err) { glOK = false; console.error(err); } }
+if (!glOK) { $('#nogl').hidden = false; cv.style.display = 'none'; }
+
+let fitD = 10;
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;
+  dprNow = Math.min(2, window.devicePixelRatio || 1);
+  const W = Math.max(1, Math.round(w * dprNow)), H = Math.max(1, Math.round(h * dprNow));
+  ov.width = W; ov.height = H;
+  if (glOK && (cv.width !== W || cv.height !== H)) { cv.width = W; cv.height = H; makeFbo(W, H); }
+  dirty = true;
+}
+const roView = new ResizeObserver(resize); roView.observe(view);
+function fitDist(w, h) { const t = Math.tan(FOV / 2); return Math.max(cam.hw / 100 / (t * w / h), cam.hh / 100 / t); }
+
+function draw() {
+  const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;
+  fitD = fitDist(w, h); const d = fitD * cam.zoom, P = persp(FOV, w / h, 0.05, 200), V = viewM(d);
+  const list = objs();
+  if (glOK) {
+    const W = cv.width, H = cv.height, ppu = (H / 2) / Math.tan(FOV / 2), sz0 = Math.max(1.5, 2.1 * dprNow), acc = hdr ? 1 : 0.25;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    const u = progP.u; gl.useProgram(progP.p);
+    gl.uniformMatrix4fv(u.uV, false, V); gl.uniformMatrix4fv(u.uP, false, P);
+    for (const o of list) {
+      if (!o.sp || o.a * fade < 0.004) continue;
+      const vc = mulM(V, [o.x / 100, 0, 0, 1]), depth = -vc[2];
+      gl.uniform3f(u.uOff, o.x / 100, 0, 0); gl.uniform1f(u.uZc, vc[2]);
+      for (const s of SPC[o.sp]) {
+        const rpx = Math.max(3, s.mean * ppu / depth), szo = clamp(1.05 * Math.sqrt(Math.PI * (1.7 * rpx) ** 2 / s.N), sz0, 4.2 * dprNow);
+        const a = Math.min(3, 0.9 * Math.PI * rpx * rpx / (s.N * szo * szo) * s.w) * o.a * fade * acc;
+        gl.uniform1f(u.uSz, szo); gl.uniform1f(u.uA, a); gl.uniform3fv(u.uCol, LV[s.n]);
+        gl.bindVertexArray(s.vao); gl.drawArrays(gl.POINTS, 0, s.N);
+      }
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND);
+    gl.useProgram(progT.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ftex);
+    gl.uniform1i(progT.u.uT, 0); gl.uniform1f(progT.u.uE, 1.2 * Math.pow(2, S.bright / 55) / acc); gl.uniform3fv(progT.u.uBg, BG);
+    gl.bindVertexArray(triVao); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null);
+  }
+  overlay(P, V, d, w, h, list);
+}
+
+// ---------- 2D overlay: nuclei, rings, labels, dimension lines, free electron ----------
+function overlay(P, V, d, w, h, list) {
+  oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, ov.width, ov.height); oc.setTransform(dprNow, 0, 0, dprNow, 0, 0);
+  const f = (h / 2) / Math.tan(FOV / 2);
+  const proj = x => { const v = mulM(V, [x / 100, 0, 0, 1]), c = mulM(P, v); return { x: (c[0] / c[3] + 1) / 2 * w, y: (1 - c[1] / c[3]) / 2 * h, dep: -v[2] }; };
+  const ringPx = (p, rpm) => { const rd = rpm / 100; return rd < p.dep ? f * rd / Math.sqrt(p.dep * p.dep - rd * rd) : 0; };
+  const font = cvar('--f');
+  const chipText = (t, x, y, col, al) => { oc.font = `500 13px ${font}`; const tw = oc.measureText(t).width + 12; x = clamp(x, tw / 2 + 4, w - tw / 2 - 4); y = clamp(y, 13, h - 13); oc.globalAlpha = al ?? 1; oc.fillStyle = 'rgba(15,17,20,.86)'; oc.fillRect(x - tw / 2, y - 11, tw, 22); oc.fillStyle = col || '#eceef2'; oc.textAlign = 'center'; oc.textBaseline = 'middle'; oc.fillText(t, x, y + 0.5); oc.globalAlpha = 1; };
+  const ring = (p, rpm, style, al) => { const R = ringPx(p, rpm); if (R <= 0) return R; oc.globalAlpha = al ?? 1; oc.lineWidth = style === 'dot' ? 2 : 1.6; oc.strokeStyle = style === 'dot' ? '#f2c14e' : 'rgba(236,238,242,.95)'; oc.setLineDash(style === 'dot' ? [2, 4] : [7, 5]); oc.beginPath(); oc.arc(p.x, p.y, R, 0, 7); oc.stroke(); oc.setLineDash([]); oc.globalAlpha = 1; return R; };
+  const nucleus = (p, al) => { const g = oc.createRadialGradient(p.x, p.y, 0, p.x, p.y, 6); g.addColorStop(0, `rgba(255,255,255,${al})`); g.addColorStop(0.45, `rgba(255,255,255,${0.85 * al})`); g.addColorStop(1, 'rgba(255,255,255,0)'); oc.fillStyle = g; oc.beginPath(); oc.arc(p.x, p.y, 6, 0, 7); oc.fill(); };
+  const dim = (a, b, y, txt) => { oc.strokeStyle = 'rgba(236,238,242,.9)'; oc.lineWidth = 1.5; oc.beginPath(); oc.moveTo(a.x, y - 6); oc.lineTo(a.x, y + 6); oc.moveTo(a.x, y); oc.lineTo(b.x, y); oc.moveTo(b.x, y - 6); oc.lineTo(b.x, y + 6); oc.stroke(); chipText(txt, (a.x + b.x) / 2, y - 16); };
+  const pts = list.map(o => proj(o.x));
+  // nuclei (merge coincident ones)
+  const seen = new Set();
+  list.forEach((o, i) => { const key = Math.round(o.x * 10); if (!seen.has(key)) { seen.add(key); nucleus(pts[i], 1); } });
+  if (S.p === 'rad') {
+    ROW.forEach(([el, r, calc], i) => {
+      const q = pts[i], al = list[i].a > 0.5 ? 1 : 0.35;
+      oc.globalAlpha = al; const Rr = ringPx(q, r);
+      oc.lineWidth = 1.6; oc.strokeStyle = calc ? '#8f96a3' : 'rgba(236,238,242,.95)'; oc.setLineDash(calc ? [4, 4] : [7, 5]); oc.beginPath(); oc.arc(q.x, q.y, Rr, 0, 7); oc.stroke(); oc.setLineDash([]); oc.globalAlpha = 1;
+      if (S.labels) { chipText(el, q.x, q.y - Math.max(Rr, 30) - 40, '#eceef2', al); chipText(`${r} pm${calc ? ' calc.' : ''}`, q.x, q.y - Math.max(Rr, 30) - 16, calc ? '#a8aeb9' : '#eceef2', al); }
+    });
+  } else if (S.p === 'ie' || S.p === 'ea') {
+    const p = pts[0], wgt = S.p === 'ie' ? sm((S.t - 0.1) / 0.6) : sm((S.t - 0.55) / 0.35);
+    const seq = S.p === 'ie' && S.el === 'seq', X = seq ? SEQ[S.k] : S.p === 'ie' ? S.el : 'Na', Y = seq ? SEQ[S.k + 1] : S.p === 'ie' ? X + '+' : 'Na-';
+    const iso = Y ? DAT.sp[X].iso * (1 - wgt) + DAT.sp[Y].iso * wgt : DAT.sp[X].iso * (1 - wgt);
+    const R = iso > 1 ? ring(p, iso, 'dot', Y ? 1 : 1 - wgt) : 0;
+    if (S.labels) { if (iso > 1 && (Y || wgt < 0.9)) chipText(`${Math.round(iso)} pm`, p.x + R * 0.72, p.y - R * 0.72, '#f2c14e'); chipText(wgt < 0.5 ? list[0].lab : list[1].lab + (Y ? '' : ' (bare nucleus)'), p.x, p.y + Math.max(R, 10) + 18); }
+    const e = electron();
+    if (e && e.a > 0.01) {
+      const q = proj(e.x), g = oc.createRadialGradient(q.x, q.y, 0, q.x, q.y, 11);
+      g.addColorStop(0, `rgba(255,255,255,${e.a})`); g.addColorStop(0.35, `rgba(255,255,255,${0.75 * e.a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+      oc.fillStyle = g; oc.beginPath(); oc.arc(q.x, q.y, 11, 0, 7); oc.fill();
+      if (S.labels) chipText('e⁻', q.x, q.y - 22, '#eceef2', e.a);
+    }
+  } else if (S.ion === 'atom') {
+    const [a, b] = pts, Ra = ring(a, 180, 'dash'), Rb = ring(b, 116, 'dash');
+    if (S.labels) { chipText('atomic radius 180 pm', a.x, a.y - Ra - 16); chipText('ionic radius 116 pm', b.x, b.y - Rb - 16); chipText('Na atom', a.x, a.y + Ra + 18); chipText('Na⁺ ion', b.x, b.y + Rb + 18); }
+  } else {
+    const [a, b] = pts, Ra = ring(a, 116, 'dash'), Rb = ring(b, 167, 'dash');
+    const m = proj(-141 + 115); oc.strokeStyle = '#f2c14e'; oc.lineWidth = 2; oc.setLineDash([2, 3]); oc.beginPath(); oc.moveTo(m.x, m.y - Rb * 0.9); oc.lineTo(m.x, m.y + Rb * 0.9); oc.stroke(); oc.setLineDash([]);
+    if (S.labels) {
+      chipText('116 pm', a.x - 20, a.y - Ra - 16); chipText('167 pm', b.x, b.y - Rb - 16);
+      chipText('Na⁺', a.x, a.y + Ra + 18); chipText('Cl⁻', b.x, b.y + Rb + 18);
+      dim(a, b, a.y + Rb + 50, '282 pm between nuclei');
+      chipText('lowest density: 115 pm from Na', m.x, m.y + Rb * 0.9 + 14, '#f2c14e');
+    }
+  }
+  // scale bar (true scale)
+  const p0 = proj(cam.tx + 0.001), pxPerPm = f / p0.dep / 100;
+  let L = 50; for (const c of [50, 100, 200, 500]) if (c * pxPerPm <= 140) L = c;
+  const bw = L * pxPerPm, x0 = 16, x1 = x0 + bw, y = 34;
+  oc.strokeStyle = '#eceef2'; oc.lineWidth = 2; oc.beginPath(); oc.moveTo(x0, y - 5); oc.lineTo(x0, y); oc.lineTo(x1, y); oc.lineTo(x1, y - 5); oc.stroke();
+  oc.font = `500 13px ${font}`; oc.fillStyle = '#eceef2'; oc.textAlign = 'center'; oc.textBaseline = 'middle'; oc.fillText(L + ' pm', (x0 + x1) / 2, y - 12);
+}
+
+// ---------- energy diagram (ionisation energy and electron affinity scenes) ----------
+let EMIN = -130, EMAX = 560; const ediag = $('#ediag'), ebox = $('#ebox');
+const ey = E => ((EMAX - E) / (EMAX - EMIN) * 100).toFixed(2) + '%';
+function buildEdiag() {
+  if (S.p !== 'ie' && S.p !== 'ea') { ediag.hidden = true; return; }
+  ediag.hidden = false;
+  const ie = S.p === 'ie', seq = ie && S.el === 'seq';
+  let ticks;
+  if (seq) { const v = SIE[S.k], st = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000].find(q => v / q <= 4); EMAX = v * 1.12; EMIN = -0.1 * EMAX; ticks = [0, st, 2 * st, 3 * st, 4 * st].filter(q => q <= EMAX); }
+  else { EMIN = ie ? -170 : -130; EMAX = ie ? 1700 : 560; ticks = ie ? [0, 500, 1000, 1500] : [-100, 0, 200, 400]; }
+  const lv = seq ? [[0, `${IONL(S.k)}(g)`], [SIE[S.k], `${IONL(S.k + 1)}(g) + e⁻`]] : ie ? [[0, `${S.el}(g)`], [IEL[S.el].ie, `${IEL[S.el].ion}(g) + e⁻`]] : [[0, 'Na(g) + e⁻'], [-52.8, 'Na⁻(g)']];
+  ebox.innerHTML = '<div class="eax"></div>' + ticks.map(t => `<span class="etk" style="top:${ey(t)}">${t < 0 ? '−' + -t : t >= 10000 ? t / 1000 + 'k' : t}</span>`).join('') +
+    lv.map(([E, t]) => `<div class="elv${E === Math.min(lv[0][0], lv[1][0]) ? ' lo' : ''}" style="top:${ey(E)}"><span>${t}</span></div>`).join('') + '<div class="earr" id="earr"></div><div class="emk" id="emk"></div><div class="ede" id="ede"></div>';
+}
+function updEdiag() {
+  if (ediag.hidden) return;
+  const E = energy(), a = $('#earr'), m = $('#emk'), t = $('#ede');
+  const hi = Math.max(E, 0), lo = Math.min(E, 0);
+  a.style.top = ey(hi); a.style.height = `calc(${ey(lo)} - ${ey(hi)})`;
+  m.style.top = ey(E); t.style.top = ey(E / 2);
+  t.textContent = Math.abs(E) < 0.5 ? '' : (E > 0 ? '+' : '−') + fmtK(Math.round(Math.abs(E)));
+}
+
+// ---------- captions ----------
+const cap = $('#cap');
+function caption() {
+  let t = '';
+  if (S.p === 'rad') {
+    t = S.hl ? ({ Na: 'Sodium: 11 protons, one electron in n = 3. Empirical radius 180 pm.', Mg: 'Magnesium: 12 protons, two electrons in n = 3. Empirical radius 150 pm.', P: 'Phosphorus: 15 protons, five electrons in n = 3. Empirical radius 100 pm.', Cl: 'Chlorine: 17 protons, seven electrons in n = 3. Empirical radius 100 pm.', Ar: 'Argon: 18 protons, a full n = 3 shell. Calculated radius 71 pm; no empirical value.' })[S.hl]
+      : 'Across Period 3 at the same scale: more protons pull the n = 3 electrons closer, so the atoms shrink from Na to Ar.';
+  } else if (S.p === 'ie' && S.el === 'seq') {
+    const k = S.k;
+    t = S.t < 0.08 ? `${ORD[k]} ionisation: ${IONL(k)} (${SCFG[k]}). The next electron to go is in ${SORB[k]}.` : S.t < 0.97 ? `A ${SORB[k]} electron is pulled away from ${IONL(k)}.` : `${IONL(k + 1)}(g) + e⁻: ${fmtK(SIE[k])} kJ mol⁻¹ needed. Left: ${SCFG[k + 1]}.`;
+  } else if (S.p === 'ie') {
+    const E = IEL[S.el], ion = E.ion;
+    t = S.t < 0.08 ? `A gaseous ${E.name} atom. Its outermost electron is in ${E.orb}.` : S.t < 0.97 ? `Energy is supplied and a ${E.orb} electron is pulled away from the atom.` : `${ion}(g) + e⁻: ${Math.round(E.ie)} kJ mol⁻¹ was needed.` + (S.el === 'Na' ? ' Na⁺ is left with the neon configuration, 1s² 2s² 2p⁶, and a much smaller cloud.' : S.el === 'Mg' ? ' Mg⁺ keeps one 3s electron.' : ' Ar⁺ is left with 3p⁵.');
+  } else if (S.p === 'ea') {
+    t = S.t < 0.5 ? 'A free electron approaches a gaseous sodium atom.' : S.t < 0.95 ? 'It pairs up with the existing electron in the 3s orbital.' : 'Na⁻(g): 52.8 kJ mol⁻¹ was released. Two 3s electrons repel each other, so the cloud grows.';
+  } else t = S.ion === 'atom' ? 'The atom and its ion at the same scale. Losing the 3s electron removes the whole n = 3 shell.' : 'Na⁺ and Cl⁻ as neighbours in sodium chloride, 282 pm apart: 116 pm + 167 pm. Na⁺ is small; Cl⁻ keeps a full n = 3 shell.';
+  if (cap.textContent !== t) cap.textContent = t;
+}
+
+// ---------- property card and charts ----------
+const card = $('#card'), trend = $('#trend');
+function renderCard() {
+  const c = S.p === 'ie' ? (S.el === 'seq' ? seqCard() : ieCard()) : CARD[S.p];
+  card.innerHTML = `<div class="ptitle"><h2>${c.name}</h2><span class="big">${c.big}</span></div><p class="def">${c.def}</p>${c.eq ? `<div class="eq">${c.eq}</div>` : ''}${c.body.map(p => `<p>${p}</p>`).join('')}
+  <div class="check">${c.check.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>
+  <h3 id="dch-t"></h3><p class="desc" id="dch-d"></p><div class="fig"><svg id="dch" role="img"></svg></div>`;
+  drawDens();
+  roDens.disconnect(); roDens.observe($('#dch'));
+  if (S.p === 'ie' && S.el === 'seq') { renderSeq(); return; }
+  const T = TR[S.p], all = [...T.p3, ...T.g1].filter(v => v != null), mx = Math.max(...all) * 1.04;
+  const fmt = v => S.p === 'ea' ? '−' + v.toFixed(1) : S.p === 'ie' ? (v === 495.85 ? '495.85' : v.toFixed(1)) : String(v);
+  const rows = (els, vals, labs) => els.map((el, i) => {
+    const v = vals[i], me = el === 'Na', lab = labs ? labs[i] : el, calc = T.calc && T.calc[el] && vals === T.p3;
+    const val = v == null ? (S.p === 'ea' ? `<i>no stable anion</i>` : `<i>${(T.miss && T.miss[el]) || 'no ion'}</i>`) : fmt(v) + (calc ? ' <i>calc.</i>' : '');
+    const ttl = v == null ? (S.p === 'ea' ? `${el}: forming the anion would need energy (about +${T.est[el]} kJ mol⁻¹, estimated)` : el === 'P' ? 'P³⁻: no crystal radius listed' : `${el}: does not form a simple ion`) : `${lab}: ${fmt(v)} ${T.unit}${calc ? ' (calculated; no empirical value)' : ''}`;
+    return `<div class="trow${me ? ' me' : ''}${calc ? ' calc' : ''}" title="${ttl}"><span class="s">${lab}</span><span class="tb">${v == null ? '' : `<span style="width:${(v / mx * 100).toFixed(1)}%"></span>`}</span><span class="v">${val}</span></div>`;
+  }).join('');
+  const unitNote = S.p === 'ea' ? 'ΔH in kJ mol<sup>−1</sup>; bars show energy released' : S.p === 'ie' ? 'Energy in kJ mol<sup>−1</sup>' : S.p === 'rad' ? 'Empirical atomic radius in pm' : 'Crystal radius in pm, 6-coordinate';
+  trend.innerHTML = `<h2>Trends: sodium and its neighbours</h2><p class="desc">${unitNote}. Sodium in yellow; both charts share one scale.</p>
+  <h3>${T.t3}</h3><div class="trows">${rows(P3, T.p3, T.l3)}</div><h3>${T.t1}</h3><div class="trows">${rows(G1, T.g1, T.l1)}</div><ul class="why">${T.why.map(x => `<li>${x}</li>`).join('')}</ul>`;
+}
+function renderSeq() {
+  const L0 = Math.log10(100), L1 = Math.log10(200000), shell = o => o === '3s' ? 3 : o === '1s' ? 1 : 2;
+  const rows = SIE.map((v, k) => `<button class="trow sq${k === S.k ? ' me' : ''}" data-k="${k}" title="${ORD[k]}: ${IONL(k)} → ${IONL(k + 1)} + e⁻, ${fmtK(v)} kJ mol⁻¹, from ${SORB[k]}"><span class="s">${ORD[k]}</span><span class="tb"><span style="width:${((Math.log10(v) - L0) / (L1 - L0) * 100).toFixed(1)}%;--c:var(--n${shell(SORB[k])})"></span></span><span class="v">${fmtK(v)}</span></button>` +
+    (k === 0 ? '<p class="jump">×9.2 jump: the 2nd electron comes from the n = 2 shell</p>' : k === 8 ? '<p class="jump">×4.9 jump: the 10th electron comes from the n = 1 shell</p>' : '')).join('');
+  trend.innerHTML = `<h2>All 11 ionisation energies of sodium</h2><p class="desc">kJ mol<sup>−1</sup>, log scale. Bars are coloured by the shell the electron leaves; click one to watch it.</p><div class="trows">${rows}</div>
+  <ul class="why"><li>Two big jumps split the 11 electrons into groups of 1, 8 and 2: the shells n = 3, 2 and 1.</li><li>Within a shell the energy still rises, because each removal leaves a more positive ion with less electron repulsion.</li><li>The step from 7th to 8th is a little bigger than its neighbours: removal switches from 2p to the more penetrating 2s, evidence for sub-levels.</li></ul>`;
+  for (const b of trend.querySelectorAll('.sq')) b.addEventListener('click', () => setStep(+b.dataset.k));
+}
+const DCH = {
+  rad: { t: 'Argon’s cloud is far more compact than sodium’s', d: 'Electron density (log scale, electrons per bohr³) against distance from the nucleus.', s: [['Na', 'Na', 0], ['Ar', 'Ar', 1]] },
+  ie: { t: 'Removing an electron shrinks the cloud', d: 'Electron density (log scale) of the atom and its 1+ ion against distance.', s: [['Na', 'Na', 0], ['Na+', 'Na⁺', 1]] },
+  ea: { t: 'The extra electron makes the cloud reach further', d: 'Electron density (log scale) of Na and Na⁻ against distance.', s: [['Na', 'Na', 0], ['Na-', 'Na⁻', 1]] },
+  ion: { t: 'Between Na⁺ and Cl⁻ in NaCl', d: 'Electron density (log scale) along the line from the Na nucleus (0 pm) to the Cl nucleus (282 pm).', s: [] }
+};
+function drawDens() {
+  const s = $('#dch'); if (!s) return;
+  const W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
+  const c = S.p === 'ie' ? (S.el === 'seq' ? { ...DCH.ie, d: 'Electron density (log scale) before and after this ionisation, against distance.', s: [[SEQ[S.k], IONL(S.k), 0], ...(SEQ[S.k + 1] ? [[SEQ[S.k + 1], IONL(S.k + 1), 1]] : [])] } : { ...DCH.ie, s: [[S.el, S.el, 0], [S.el + '+', IEL[S.el].ion, 1]] }) : DCH[S.p]; $('#dch-t').textContent = c.t; $('#dch-d').textContent = c.d; s.setAttribute('aria-label', c.t);
+  const m = { l: 38, r: 16, t: 12, b: 28 }, Y0 = S.p === 'ion' ? -2 : -5, Y1 = S.p === 'ion' ? 2 : 1;
+  const sqx = S.p === 'ie' && S.el === 'seq' ? [50, 100, 200, 300, 600].find(q => q >= DAT.sp[SEQ[S.k]].iso * 1.5) || 600 : 0;
+  const xmax = S.p === 'ion' ? 282 : sqx || 600, X = v => m.l + v / xmax * (W - m.l - m.r), Y = v => m.t + (Y1 - Math.log10(Math.max(v, 1e-9))) / (Y1 - Y0) * (H - m.t - m.b);
+  let g = `<defs><clipPath id="pa"><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/></clipPath></defs>`;
+  for (let e = Y0; e <= Y1; e++) g += `<line class="g1" x1="${m.l}" x2="${W - m.r}" y1="${Y(10 ** e)}" y2="${Y(10 ** e)}"/><text class="tick" x="${m.l - 6}" y="${Y(10 ** e) + 4}" text-anchor="end">${e === 0 ? '1' : '10' + (e < 0 ? '⁻' : '') + '⁰¹²³⁴⁵⁶⁷⁸⁹'[Math.abs(e)]}</text>`;
+  const ticks = S.p === 'ion' ? [0, 100, 200, 282] : sqx ? [0, sqx / 2, sqx] : [0, 200, 400, 600];
+  for (const t of ticks) g += `<text class="tick" x="${X(t)}" y="${H - m.b + 18}" text-anchor="${t === 0 ? 'start' : t === xmax ? 'end' : 'middle'}">${t}${t === xmax ? ' pm' : ''}</text>`;
+  g += `<line class="g0" x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}"/>`;
+  if (S.p === 'ion') {
+    const pr = DAT.nacl; let dd = ''; pr.forEach(([x, v], i) => dd += (i ? 'L' : 'M') + X(x).toFixed(1) + ',' + Y(v).toFixed(1));
+    g += `<line x1="${X(116)}" x2="${X(116)}" y1="${m.t}" y2="${H - m.b}" stroke="#eceef2" stroke-dasharray="6 4" stroke-width="1.5"/><line x1="${X(115)}" x2="${X(115)}" y1="${m.t}" y2="${H - m.b}" stroke="#f2c14e" stroke-dasharray="2 3" stroke-width="2"/>`;
+    g += `<path class="crv" clip-path="url(#pa)" d="${dd}" style="stroke:var(--ink)"/>`;
+    g += `<text class="cm" x="${X(116) - 8}" y="${m.t + 14}" text-anchor="end">116 pm</text><text class="cm" x="${X(115) + 8}" y="${m.t + 30}" style="fill:#f2c14e">115 pm</text>`;
+  } else {
+    if (S.p === 'never') g += `<line x1="${X(227)}" x2="${X(227)}" y1="${m.t}" y2="${H - m.b}" stroke="#eceef2" stroke-dasharray="6 4" stroke-width="1.5"/><line x1="${m.l}" x2="${W - m.r}" y1="${Y(0.001)}" y2="${Y(0.001)}" stroke="#f2c14e" stroke-dasharray="2 3" stroke-width="2"/><text class="cm" x="${X(227) + 6}" y="${m.t + 14}">227 pm</text><text class="cm" x="${W - m.r}" y="${Y(0.001) - 6}" text-anchor="end" style="fill:#f2c14e">0.001</text>`;
+    let prevY = null;
+    for (const [sp, lab, k] of c.s) {
+      const a = DAT.dens[sp]; let dd = '', last = null;
+      a.forEach((v, i) => { const x = DX[i]; if (v < 1e-5) return; dd += (dd ? 'L' : 'M') + X(x).toFixed(1) + ',' + Y(v).toFixed(1); last = [x, v]; });
+      g += `<path class="crv" clip-path="url(#pa)" d="${dd}" style="stroke:${k ? 'var(--mute)' : 'var(--ink)'}"${k ? ' stroke-dasharray="6 4"' : ''}/>`;
+      if (last && last[0] > xmax) last = [xmax, a[DX.findIndex(x => x >= xmax)]];
+      if (last) { let ly = Y(last[1]) + (last[0] > xmax * 0.93 ? -8 : 4); if (prevY !== null && Math.abs(ly - prevY) < 15) ly = prevY - 16; prevY = ly; g += `<text class="cl" x="${Math.min(X(last[0]) + 4, W - m.r - 20)}" y="${ly}" ${last[0] > xmax * 0.93 ? 'text-anchor="end"' : ''}>${lab}</text>`; }
+    }
+  }
+  s.innerHTML = g;
+}
+const DX = []; for (let x = 2; x <= 600; x += (x < 20 ? 2 : 5)) DX.push(x);
+const roDens = new ResizeObserver(() => drawDens());
+
+// ---------- scene switching ----------
+const NAMES = { rad: 'atomic-radius', ie: 'ionisation-energy', ea: 'electron-affinity', ion: 'ionic-radius' };
+function setProp(p, fromHash) {
+  if (!CARD[p]) p = 'rad';
+  S.p = p; S.playing = false;
+  for (const b of $$('.props button')) b.setAttribute('aria-pressed', b.dataset.p === p);
+  $('#g-rad').hidden = p !== 'rad'; $('#g-anim').hidden = p !== 'ie' && p !== 'ea'; $('#g-el').hidden = p !== 'ie'; $('#g-seq').hidden = !(p === 'ie' && S.el === 'seq'); $('#g-ion').hidden = p !== 'ion';
+  $('#sc-title').textContent = { rad: 'Five atoms of Period 3', ie: 'Removing an electron', ea: 'Adding an electron', ion: 'Atom, ion and crystal' }[p];
+  if (p === 'ie') { const sq = S.el === 'seq'; $('#end0').textContent = sq ? `${IONL(S.k)}(g)` : `${S.el}(g)`; $('#end1').textContent = sq ? `${IONL(S.k + 1)}(g) + e⁻` : `${IEL[S.el].ion}(g) + e⁻`; for (const b of $$('#steps button')) b.setAttribute('aria-pressed', +b.dataset.k === S.k); }
+  if (p === 'ea') { $('#end0').textContent = 'Na(g) + e⁻'; $('#end1').textContent = 'Na⁻(g)'; }
+  setT(0); buildEdiag(); renderCard();
+  fade = 0; const F = frameOf(); camGoal = F;
+  if (!fromHash && location.hash.slice(1) !== NAMES[p]) location.hash = NAMES[p];
+  if ((p === 'ie' || p === 'ea') && !reduce) { S.playing = true; S.t = 0; startDelay = 0.6; }
+  dirty = true;
+}
+let camGoal = frameOf(), startDelay = 0, chainTimer = 0;
+function setStep(k) { S.k = clamp(k, 0, 10); chainTimer = 0; setProp('ie'); }
+function setT(t) { S.t = clamp(t, 0, 1); $('#prog').value = Math.round(S.t * 1000); $('#prog-out').textContent = Math.round(S.t * 100) + '%'; dirty = true; }
+
+// ---------- main loop ----------
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  let busy = false;
+  if (fade < 1) { fade = Math.min(1, fade + dt / 0.45); busy = true; }
+  for (const k of ['tx', 'hw', 'hh']) { const g = camGoal[k], diff = g - cam[k]; if (Math.abs(diff) > 0.05) { cam[k] += diff * Math.min(1, dt * 5); busy = true; } else cam[k] = g; }
+  if (S.playing) { if (startDelay > 0) startDelay -= dt; else { setT(S.t + dt / 3.8); if (S.t >= 1) { S.playing = false; if (S.p === 'ie' && S.el === 'seq' && S.chain && S.k < 10) chainTimer = 1.2; } } busy = true; }
+  if (chainTimer > 0) { chainTimer -= dt; if (chainTimer <= 0) { chainTimer = 0; if (S.chain && S.el === 'seq' && S.p === 'ie') setStep(S.k + 1); } busy = true; }
+  if (S.spin) { cam.az += dt * 0.15; busy = true; }
+  if (busy || dirty) { draw(); updEdiag(); caption(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+
+// ---------- interaction ----------
+const ptrs = new Map(); let pinch0 = 0, zoom0 = 1;
+const pdist = () => { const v = [...ptrs.values()]; return Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]); };
+function stopSpin() { if (S.spin) { S.spin = false; $('#spin').checked = false; } }
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); stopSpin(); if (ptrs.size === 2) { pinch0 = pdist(); zoom0 = cam.zoom; } });
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const p = ptrs.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 1) { cam.az -= dx * 0.008; cam.el = clamp(cam.el + dy * 0.008, -1.4, 1.4); } else if (ptrs.size === 2 && pinch0 > 0) cam.zoom = clamp(zoom0 * pinch0 / Math.max(1, pdist()), 0.25, 3);
+  dirty = true;
+});
+const ptrUp = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; };
+cv.addEventListener('pointerup', ptrUp); cv.addEventListener('pointercancel', ptrUp);
+cv.addEventListener('wheel', e => { e.preventDefault(); cam.zoom = clamp(cam.zoom * Math.exp((e.deltaMode === 1 ? 16 : 1) * e.deltaY * 0.0012), 0.25, 3); dirty = true; }, { passive: false });
+cv.addEventListener('keydown', e => {
+  const k = e.key, st = 0.08;
+  if (k === 'ArrowLeft') cam.az += st; else if (k === 'ArrowRight') cam.az -= st; else if (k === 'ArrowUp') cam.el = clamp(cam.el - st, -1.4, 1.4); else if (k === 'ArrowDown') cam.el = clamp(cam.el + st, -1.4, 1.4);
+  else if (k === '+' || k === '=') cam.zoom = clamp(cam.zoom / 1.15, 0.25, 3); else if (k === '-') cam.zoom = clamp(cam.zoom * 1.15, 0.25, 3); else return;
+  e.preventDefault(); stopSpin(); dirty = true;
+});
+$('#zin').addEventListener('click', () => { cam.zoom = clamp(cam.zoom / 1.25, 0.25, 3); dirty = true; });
+$('#zout').addEventListener('click', () => { cam.zoom = clamp(cam.zoom * 1.25, 0.25, 3); dirty = true; });
+for (const b of $$('.props button')) b.addEventListener('click', () => setProp(b.dataset.p));
+for (const r of $$('input[name=hl]')) r.addEventListener('change', () => { S.hl = r.value; dirty = true; });
+for (const r of $$('input[name=el]')) r.addEventListener('change', () => { S.el = r.value; setProp('ie'); });
+$('#steps').innerHTML = ORD.map((o, k) => `<button data-k="${k}" class="n${SORB[k] === '3s' ? 3 : SORB[k] === '1s' ? 1 : 2}" aria-pressed="${k === 0}" title="${ORD[k]} ionisation, from ${SORB[k]}">${k + 1}</button>`).join('');
+for (const b of $$('#steps button')) b.addEventListener('click', () => setStep(+b.dataset.k));
+$('#chain').addEventListener('change', e => { S.chain = e.target.checked; if (S.chain && S.el === 'seq' && S.p === 'ie' && !S.playing && S.t >= 1) setStep(S.k < 10 ? S.k + 1 : 0); });
+$('#prog').addEventListener('input', e => { S.playing = false; setT(e.target.value / 1000); });
+$('#play').addEventListener('click', () => { if (S.t >= 1) { if (S.chain && S.el === 'seq' && S.k === 10) { setStep(0); return; } setT(0); } startDelay = 0; S.playing = true; });
+$('#back').addEventListener('click', () => { S.playing = false; setT(0); });
+for (const r of $$('input[name=im]')) r.addEventListener('change', () => { S.ion = r.value; $('#k-min').hidden = S.ion !== 'nacl'; fade = 0; camGoal = frameOf(); dirty = true; });
+$('#spin').addEventListener('change', e => { S.spin = e.target.checked; });
+$('#bright').addEventListener('input', e => { S.bright = +e.target.value; dirty = true; });
+$('#reset').addEventListener('click', () => { cam.az = AZ0; cam.el = EL0; cam.zoom = 1; dirty = true; });
+$('#labels').addEventListener('click', e => { S.labels = !S.labels; e.currentTarget.setAttribute('aria-pressed', S.labels); e.currentTarget.textContent = S.labels ? 'Labels on' : 'Labels off'; dirty = true; });
+window.addEventListener('hashchange', () => { const p = Object.keys(NAMES).find(k => NAMES[k] === location.hash.slice(1)); if (p && p !== S.p) setProp(p, true); });
+
+// ---------- start ----------
+const startP = Object.keys(NAMES).find(k => NAMES[k] === location.hash.slice(1)) || 'rad';
+resize(); setProp(startP, true); cam.tx = camGoal.tx; cam.hw = camGoal.hw; cam.hh = camGoal.hh;
+if (document.fonts) document.fonts.ready.then(() => { drawDens(); dirty = true; });
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naming inorganic compounds</title>
+<meta name="claude:search" content="An interactive chemistry page for learning to name inorganic compounds. The opening page has inclusivity options such as larger text, a dyslexia font, high contrast and a reading ruler. Students learn the rules in step-by-step lessons, press Yes or No through a naming tree, look up prefix and ion tables, then type the name of each formula in a one-at-a-time test with hints and a score.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5.2.5/400.css">
+<style>
+/* Look and options follow the MYP4 summative page: teal header, white cards, option bar. Sizes are in rem so the text options scale everything. */
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#222;--muted:#555;--line:#dce1e6;--main:#0d7377;--main2:#14919b;--on-main:#fff;--soft:#e0f2f3;--yes:#1e7a43;--no:#8a5a00;--acid:#c2570c;--acid-soft:#fff8e1;--good:#d4edda;--good-ink:#155724;--bad:#f8d7da;--bad-ink:#721c24;--key:#fff3a3;--sans:"Segoe UI",system-ui,-apple-system,sans-serif;--serif:"IBM Plex Serif",Georgia,serif}
+:root.hi-contrast{color-scheme:dark;--bg:#000;--card:#1a1a1a;--ink:#fff;--muted:#ccc;--line:#666;--main:#00c9d6;--main2:#00e5ef;--on-main:#000;--soft:#003840;--yes:#6bff6b;--no:#ffb84d;--acid:#ffb84d;--acid-soft:#2d2510;--good:#1a3d1a;--good-ink:#8dff8d;--bad:#3d1a1a;--bad-ink:#ff9c9c;--key:#5c4a00}
+:root.fs-large{font-size:118%}:root.fs-xlarge{font-size:140%}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--sans)}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 50px}h1{font-size:1.3rem;margin:0;line-height:1.3}h2{font-size:1.12rem;margin:0 0 10px;color:var(--main);text-wrap:balance}h3{font-size:1rem;margin:14px 0 8px;color:var(--main)}p{margin:0 0 10px}
+button{font:inherit;font-weight:600;cursor:pointer;border:2px solid var(--main);background:transparent;color:var(--main);border-radius:6px;padding:7px 14px}button.solid{background:var(--main);color:var(--on-main)}button.solid:hover{background:var(--main2)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acid);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+.f{font-family:var(--serif)}sub,sup{font-size:.68em;line-height:0}.muted{color:var(--muted)}[hidden]{display:none!important}main>section{scroll-margin-top:300px}
+.card{background:var(--card);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.09);padding:18px 20px;margin-bottom:16px}.hi-contrast .card{border:1px solid var(--line)}
+.next{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px}.num{display:inline-block;width:2.1em;height:2.1em;line-height:2.1em;text-align:center;border-radius:50%;background:var(--main);color:var(--on-main);font-weight:700;flex:none}
+.dyslexia-font body,.dyslexia-font body *{font-family:"Comic Sans MS","OpenDyslexic",sans-serif!important;letter-spacing:.03em;word-spacing:.1em}
+.line-space body,.line-space p,.line-space li,.line-space td,.line-space label,.line-space small,.line-space .opt{line-height:2.1!important}
+.big-targets button:not(.dot):not(.box){min-height:48px;padding:11px 20px;font-size:1.06rem}.big-targets #ans{min-height:56px;font-size:1.3rem}
+.highlight-keywords main strong,.highlight-keywords dialog strong{background:var(--key);border-radius:4px;padding:0 4px;box-shadow:0 0 0 1px var(--acid)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-tab="home">
+<style>
+.hdr{background:linear-gradient(135deg,#0d7377,#14828b);color:#fff;padding:14px 20px}.hi-contrast .hdr{background:linear-gradient(135deg,#005f63,#007a80)}.ey{font-size:.76rem;opacity:.9;letter-spacing:1px;text-transform:uppercase}
+.topbar{background:var(--card);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:50;box-shadow:0 2px 6px rgba(0,0,0,.06);padding:6px 14px}
+.topbar nav{display:flex;flex-wrap:wrap;gap:4px;max-width:1100px;margin:0 auto}.topbar nav button{border-color:transparent;color:var(--ink);padding:5px 10px;font-size:.93rem}.topbar nav button:hover{background:var(--soft)}.topbar nav button[aria-current="page"]{background:var(--main);color:var(--on-main)}
+.topbar #opt-toggle{margin-left:auto;border-color:var(--main);color:var(--main)}#opt-panel{display:flex;flex-wrap:wrap;gap:6px;max-width:1100px;margin:6px auto 2px;padding-top:6px;border-top:1px solid var(--line)}
+.a11y-btn{background:var(--bg);border-color:var(--line);color:var(--ink);font-weight:500;font-size:.88rem;padding:4px 10px}.a11y-btn[aria-pressed="true"]{border-color:var(--main);background:var(--soft);font-weight:700}
+#ruler{position:fixed;inset:auto;left:0;top:200px;width:100%;height:160px;margin:0;padding:0;border:0;background:none;pointer-events:none;overflow:visible}#ruler i{position:absolute;left:0;right:0;height:40px;background:rgba(0,0,0,.55)}#ruler i:first-child{top:0}#ruler i:last-child{bottom:0}#ruler b{position:absolute;left:0;right:0;top:40px;height:80px;border:solid #14919b;border-width:3px 0}
+</style>
+<header class="hdr"><div class="ey">Middle School Chemistry · Nomenclature</div><h1>Naming inorganic compounds</h1></header>
+<div class="topbar" id="topbar" hidden>
+<nav aria-label="Pages"><button data-tab="home">Home</button><button data-tab="teaching">1. Teaching</button><button data-tab="strategy">2. Strategy</button><button data-tab="resources">3. Resources</button><button data-tab="test">4. Test</button><button id="opt-toggle" aria-expanded="false" aria-controls="opt-panel">♿ Options</button></nav>
+<div id="opt-panel" hidden></div>
+</div>
+<div id="ruler" popover="manual" aria-hidden="true"><i></i><b></b><i></i></div>
+<main>
+<section id="home">
+<style>
+.optgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11.5rem),1fr));gap:8px}.optcard{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left;border-color:var(--line);color:var(--ink);padding:8px 12px;border-radius:8px;align-items:center}
+body[data-tab="home"] main{padding-bottom:4px}.optcard b{font-size:.96rem;line-height:1.35}.optcard{align-content:start}.optcard small{grid-column:1/-1;font-weight:400;color:var(--muted);font-size:.8rem;line-height:1.35}.optcard i{font-style:normal;font-size:.74rem;font-weight:700;border-radius:10px;padding:1px 8px;background:var(--bg);color:var(--muted)}
+.optcard:hover{border-color:var(--main)}.optcard[aria-pressed="true"]{border-color:var(--main);background:var(--soft)}.optcard[aria-pressed="true"] i{background:var(--main);color:var(--on-main)}
+@media(max-width:520px){.optgrid{grid-template-columns:1fr 1fr}.optcard{padding:7px 9px}.start button{padding:10px 12px}}
+:root.hi-contrast .stage .off{opacity:.5}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.hrow h2{margin:0}.hrow button{padding:3px 10px;font-size:.88rem}
+.start{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14.5rem),1fr));gap:12px}.start button{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;text-align:left;border-color:var(--line);color:var(--ink);border-radius:10px;padding:14px;align-content:center}
+.start button:hover{border-color:var(--main);box-shadow:0 4px 12px rgba(13,115,119,.18)}.start .num{grid-row:span 2}.start b{font-size:1.1rem;color:var(--main)}.start small{font-weight:400;color:var(--muted);font-size:.87rem;line-height:1.4}.start .badge{grid-column:1/-1;font-size:.8rem;color:var(--main)}
+</style>
+<div class="card"><div class="hrow"><h2>♿ Inclusivity options</h2><button id="opt-reset">Turn all off</button></div>
+<p class="muted">Choose how you like to read. Your choices stay on for every page.</p>
+<div class="optgrid" id="opts"></div></div>
+<div class="card"><h2>Choose where to start</h2>
+<div class="start">
+<button data-go="teaching"><span class="num">1</span><b>Teaching</b><small>Learn every rule, step by step</small><span class="badge" id="tprog"></span></button>
+<button data-go="strategy"><span class="num">2</span><b>Strategy</b><small>Press Yes or No to find the right rule</small></button>
+<button data-go="resources"><span class="num">3</span><b>Resources</b><small>Tables of prefixes and ions</small></button>
+<button data-go="test"><span class="num">4</span><b>Test</b><small>Type the names, one compound at a time</small></button>
+</div></div>
+</section>
+
+<section id="teaching" hidden>
+<style>
+.les{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.les button{background:var(--card);border-color:var(--line);color:var(--ink);padding:6px 12px;font-size:.93rem}.les button:hover{border-color:var(--main)}.les button[aria-current="true"]{background:var(--main);border-color:var(--main);color:var(--on-main)}.les .ok{color:var(--yes);margin-left:4px}.les [aria-current="true"] .ok{color:inherit}
+#tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:16px;align-items:start}#tcards .card{margin:0;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.chips button{padding:5px 11px;border-color:var(--line);color:var(--ink)}.chips button:hover{border-color:var(--main)}.chips button[aria-pressed="true"]{border-color:var(--main);background:var(--soft);color:var(--ink)}
+.rules{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}.rules li{display:flex;gap:10px;border:2px solid var(--line);border-radius:8px;padding:9px 12px}.rules .num{font-size:.8rem;margin-top:1px}.rules li.now{border-color:var(--main);background:var(--soft)}.rules li.skip{opacity:.55}.rules em{display:block;font-style:normal;color:var(--main);font-weight:600;margin-top:3px}
+.namebar{background:var(--soft);border-left:4px solid var(--main);border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}.namebar .f{font-size:1.6rem}.namebar b{font-size:1.15rem}
+.big{font-size:1.9rem;text-align:center;margin:6px 0}.out{text-align:center;font-size:1.15rem;font-weight:600;margin:6px 0 10px;min-height:1.6em}.lab{font-weight:600;margin:0 0 5px;font-size:.93rem}
+#tcards .note+p,.next{margin-top:16px}.focus-nav{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.fhide{display:none!important}
+</style>
+<div class="les" id="les" role="group" aria-label="Lessons"></div>
+<div id="tcards"></div>
+<div class="focus-nav" id="tnav" hidden></div>
+<div class="next" id="tnext" style="margin-top:16px"></div>
+</section>
+
+<section id="strategy" hidden>
+<style>
+.note{border-radius:8px;padding:8px 12px;margin-top:8px}.note.good{background:var(--good);color:var(--good-ink)}.note.bad{background:var(--bad);color:var(--bad-ink)}
+.treebar{display:flex;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;align-items:center;margin-bottom:10px}#guide{margin:0;flex:1 1 260px;min-height:3em;display:flex;align-items:center}
+.treebar button{padding:6px 12px}#tree{padding:12px;margin:0;overflow:auto}
+body[data-tab="strategy"] main{padding-top:10px;padding-bottom:10px}body[data-tab="strategy"] .hdr{padding:7px 20px}body[data-tab="strategy"] .ey{display:none}body[data-tab="strategy"] h1{font-size:1.1rem}
+@media(max-width:620px){body[data-tab="strategy"] .hdr{display:none}}
+.stage{position:relative;transform-origin:0 0;font-family:var(--serif);color:#111;--b:11px;--fs:21px;--ss:17px;--px:10px;--py:10px}.stage.tall{--b:6px;--fs:12.5px;--ss:11px;--px:1px;--py:6px}.stage.tall u{font-size:10px}
+.stage svg{position:absolute;inset:0;overflow:visible}.stage path{fill:none;stroke:var(--ink);stroke-width:2}.stage.tall path{stroke-width:1.4}.stage .off{opacity:.25}
+.dyslexia-font .stage{--fs:17px;--ss:14px}.dyslexia-font .stage.tall{--fs:9.4px;--ss:8.6px}.dyslexia-font .stage.tall u{font-size:8px}.dyslexia-font .stage *{letter-spacing:0!important;word-spacing:0!important}.line-space .box{line-height:1.6}.line-space .stage small{line-height:1.6!important}.big-targets .stage{--py:15px}.big-targets .stage.tall{--py:9px}
+.box{position:absolute;transform:translateX(-50%);display:block;border:0;border-radius:0;background:none;color:#111;padding:var(--b) var(--b) 0 0;font:500 var(--fs)/1.25 var(--serif);text-align:center}
+.box::before,.box::after{content:"";position:absolute}.box::before{left:0;right:0;top:0;height:var(--b);background:#bcc7e8;clip-path:polygon(var(--b) 0,100% 0,calc(100% - var(--b)) 100%,0 100%)}
+.box::after{top:0;bottom:0;right:0;width:var(--b);background:#7389c6;clip-path:polygon(0 var(--b),100% 0,100% calc(100% - var(--b)),0 100%)}
+.face{display:block;background:#8b9dd3;padding:var(--py) var(--px)}.face small,.face u{display:block;font-size:var(--ss);line-height:1.25;font-weight:500}.face u{margin-top:2px;white-space:nowrap}
+button.box:hover .face{background:#9aabdc}.box.hit{outline:4px solid var(--acid);outline-offset:3px}
+.dot{position:absolute;transform:translate(-50%,-50%);border:0;border-radius:50%;padding:0;color:#111;font:500 var(--fs)/1 var(--serif)}
+.dot.no{background:#ebb700;box-shadow:inset -4px 0 0 #c99a00,inset 0 4px 0 #f6da7c}.dot.yes{background:#a5c945;box-shadow:inset -4px 0 0 #82a824,inset 0 4px 0 #cfe39a}.stage.tall .dot{box-shadow:none}
+.dot:hover{filter:brightness(1.08)}.dot[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}.dot:focus-visible,.box:focus-visible{outline:3px solid var(--acid);outline-offset:3px}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(680px,calc(100% - 20px));max-height:calc(100% - 24px);background:var(--card);color:var(--ink)}dialog::backdrop{background:rgba(4,18,24,.65)}
+.dh{position:sticky;top:0;z-index:1;background:var(--card);padding:12px 16px 0;border-bottom:2px solid var(--line)}.dtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.dtop h2{margin:4px 0}
+.dtabs{display:flex;gap:2px;flex-wrap:wrap;margin-top:6px}.dtabs button{border:0;border-radius:8px 8px 0 0;color:var(--muted);padding:6px 10px}.dtabs button[aria-selected="true"]{background:var(--main);color:var(--on-main)}
+.db{padding:16px}.db ol{padding-left:22px;margin:0 0 10px}.db ol li{margin-bottom:6px}.db .card .pair{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.pattern{background:var(--soft);border-radius:8px;padding:10px 12px;font-weight:600;text-align:center;margin:10px 0}
+.warn{border-left:4px solid var(--acid);background:var(--acid-soft);border-radius:0 8px 8px 0;padding:10px 12px;margin-top:12px}.warn p:last-child{margin:0}
+.exg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.exg button{min-height:90px;font-weight:400;color:var(--ink);border-color:var(--line)}.exg button .f{display:block;font-size:1.3rem;color:var(--main)}.exg button b{display:block}.exg button small{display:block;color:var(--muted);line-height:1.3}
+.opt{display:block;width:100%;text-align:left;margin-bottom:8px;border-color:var(--line);color:var(--ink);font-weight:500}.opt.right{background:var(--good);border-color:var(--yes)}.opt.wrong{background:var(--bad);border-color:var(--bad-ink)}
+.ask{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.ask button[aria-pressed="true"]{background:var(--main);color:var(--on-main)}
+</style>
+<div class="treebar">
+<p id="guide" aria-live="polite"></p>
+<div><button id="reset">Start again</button> <button data-go="resources">Next: resources</button></div>
+</div>
+<div class="card" id="tree"></div>
+</section>
+<dialog id="pop" aria-labelledby="poptitle"></dialog>
+
+<section id="resources" hidden>
+<style>
+.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;align-items:start}.tables .card{margin:0;min-width:0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.93rem}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}th{font-size:.87rem;background:#0d7377;color:#fff}.hi-contrast th{background:#005f63}tr:nth-child(odd) td{background:color-mix(in srgb,var(--main) 5%,transparent)}
+.ptable{display:flex;justify-content:space-between;align-items:center;gap:10px 20px;flex-wrap:wrap}.ptable h2{margin-bottom:4px}.ptable p{margin:0}.linkbtn{display:inline-block;background:var(--main);color:var(--on-main);border-radius:6px;padding:9px 16px;font-weight:600;text-decoration:none}.linkbtn:hover{background:var(--main2)}.linkbtn:focus-visible{outline:3px solid var(--acid);outline-offset:2px}.big-targets .linkbtn{padding:14px 24px;font-size:1.06rem}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 18px;align-items:start}
+</style>
+<div class="card ptable"><div><h2>Periodic table</h2><p class="muted">Look up an element’s name, symbol, group and whether it is a metal.</p></div><a class="linkbtn" id="ptable" href="https://ptable.com/" target="_blank" rel="noopener">Open ptable.com ↗</a></div>
+<div class="tables" id="tables"></div>
+<div class="focus-nav" id="rnav" hidden></div>
+<div class="next" style="margin-top:16px"><button class="solid" data-go="test">I'm ready: take the test</button></div>
+</section>
+
+<section id="test" hidden>
+<style>
+#quiz{max-width:640px;margin:0 auto}.bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:var(--main)}
+.formula{font-family:var(--serif);font-size:3rem;text-align:center;margin:18px 0}.prompt{font-size:1.15rem;margin:14px 0}
+#ans{width:100%;font:inherit;font-size:1.15rem;padding:12px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}details{margin-top:16px}summary{cursor:pointer;font-weight:600;color:var(--main)}details .tables{grid-template-columns:1fr;margin-top:10px}
+.score{font-size:2.4rem;font-weight:700;margin:6px 0}.res li{margin-bottom:6px}
+</style>
+<div id="quiz"></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+// formula / ion formatter: "Ca(NO3)2", "SO4^2-"
+const fm=s=>{const[b,c]=s.split('^');return b.replace(/([A-Za-z)])(\d+)/g,'$1<sub>$2</sub>')+(c?'<sup>'+c.replace('-','−')+'</sup>':'')};
+const F=s=>'<span class="f">'+fm(s)+'</span>';
+
+/* ---------- resource tables ---------- */
+const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const list=s=>s.split(';').map(x=>x.split(','));
+const ions=s=>list(s).map(([f,...n])=>[F(f),...n]);
+const pre=list('1,mono-;2,di-;3,tri-;4,tetra-;5,penta-;6,hexa-;7,hepta-;8,octa-;9,nona-;10,deca-;11,undeca-;12,dodeca-;13,trideca-;14,tetradeca-;15,pentadeca-;16,hexadeca-;17,heptadeca-;18,octadeca-;19,nonadeca-;20,icosa-');
+const TB=[`<div class="card"><h2>Prefixes (Type I)</h2><div class="pair">${table(['Atoms','Prefix'],pre.slice(0,10))}${table(['Atoms','Prefix'],pre.slice(10))}</div></div>`,
+`<div class="card"><h2>Common simple cations and anions</h2><div class="pair">${table(['Cation','Name'],ions('H^+,hydrogen;Li^+,lithium;Na^+,sodium;K^+,potassium;Cs^+,cesium;Be^2+,beryllium;Mg^2+,magnesium;Ca^2+,calcium;Ba^2+,barium;Al^3+,aluminum;Ag^+,silver;Zn^2+,zinc'))}${table(['Anion','Name'],ions('H^-,hydride;F^-,fluoride;Cl^-,chloride;Br^-,bromide;I^-,iodide;O^2-,oxide;S^2-,sulfide'))}</div></div>`,
+`<div class="card"><h2>Common Type III cations</h2>${table(['Ion','Systematic name','Older name'],ions('Fe^3+,iron(III),ferric;Fe^2+,iron(II),ferrous;Cu^2+,copper(II),cupric;Cu^+,copper(I),cuprous;Co^3+,cobalt(III),cobaltic;Co^2+,cobalt(II),cobaltous;Sn^4+,tin(IV),stannic;Sn^2+,tin(II),stannous;Pb^4+,lead(IV),plumbic;Pb^2+,lead(II),plumbous;Hg^2+,mercury(II),mercuric;Hg2^2+,mercury(I),mercurous'))}<p class="muted" style="margin-top:8px">Mercury(I) ions are always bound in pairs.</p></div>`,
+`<div class="card"><h2>Common polyatomic ions</h2><div class="pair">${table(['Ion','Name'],ions('NH4^+,ammonium;NO2^-,nitrite;NO3^-,nitrate;SO3^2-,sulfite;SO4^2-,sulfate;HSO4^-,hydrogen sulfate (bisulfate);OH^-,hydroxide;CN^-,cyanide;PO4^3-,phosphate;HPO4^2-,hydrogen phosphate;H2PO4^-,dihydrogen phosphate'))}${table(['Ion','Name'],ions('CO3^2-,carbonate;HCO3^-,hydrogen carbonate (bicarbonate);ClO^-,hypochlorite;ClO2^-,chlorite;ClO3^-,chlorate;ClO4^-,perchlorate;C2H3O2^-,acetate;MnO4^-,permanganate;Cr2O7^2-,dichromate;CrO4^2-,chromate;O2^2-,peroxide'))}</div></div>`];
+const tablesHTML=TB.join('');
+$('#tables').innerHTML=tablesHTML;
+
+/* ---------- yes / no tree ---------- */
+const end=(leaf,label,sub)=>({leaf,label,sub});
+const node=(id,q,hint,yes,no)=>({id,q,hint,yes,no});
+const TREE=node('acid','Acid?','H is written first, such as HCl or HNO₃. Water, H₂O, is not named as an acid.',
+ end('acids','Naming acids',''),
+ node('bin','Binary compound?','It has only two elements, such as KBr.',
+  node('nm','Both nonmetals?','Such as CO₂ or PCl₃.',
+   end('t1','Type I','Binary covalent compounds'),
+   node('grp','Alkali, alkaline earth, Al, Zn or Ag metal?','These metals have only one charge.',
+    end('t2','Type II','Ionic, one charge'),
+    end('t3','Type III','Ionic, variable charge'))),
+  node('inorg','Inorganic compound?','Organic compounds have C–H bonds, such as C₂H₅OH.',
+   node('cx','Complex compound?','It has ligands inside [ ] brackets, such as [Cu(NH₃)₄]SO₄.',
+    end('hs','Complex compounds','High school grade'),
+    end('poly','Polyatomic ion compounds','')),
+   end('org','Organic compounds','Different naming rules'))));
+// Two drawings of the same tree. at = [centre x, width], r = circle radius, d = circle offset, stem = box to circle, drop = circle to next row
+const LAY={
+ wide:{W:1000,fs:21,r:25,d:42,stem:16,drop:20,at:{acid:[690,130],bin:[500,250],acids:[880,190],inorg:[215,260],nm:[800,240],org:[95,175],cx:[330,238],grp:[690,230],t1:[908,172],poly:[230,186],hs:[430,186],t3:[605,155],t2:[775,155]}},
+ tall:{W:400,fs:12.5,r:15,d:20,stem:8,drop:13,at:{acid:[270,64],bin:[200,130],acids:[342,96],inorg:[82,100],nm:[320,100],org:[39,76],cx:[125,88],grp:[277,98],t1:[364,72],poly:[82,78],hs:[163,80],t3:[240,68],t2:[320,80]}}};
+let pick={},hit;
+const has=c=>document.documentElement.classList.contains(c);
+// draw one layout; row heights come from the real text height, so every font and spacing option fits
+function build(name){
+ const L=LAY[name],items=[],parts=[],R=Math.round(L.r*(has('big-targets')?1.22:1)),D=Math.max(L.d,R+3);
+ (function walk(n,row,off,from){
+  const [x,w]=L.at[n.leaf||n.id],i=items.length,o=off?' off':'';items.push({n,row,x,w,off,from});
+  if(n.leaf)parts.push(`<button class="box${o}${hit===n.leaf?' hit':''}" data-i="${i}" data-pop="${n.leaf}" style="left:${x}px;width:${w}px"><span class="face">${n.label}${n.sub?`<small>${n.sub}</small>`:''}${n.leaf==='hs'||n.leaf==='org'?'':'<u>Open rules</u>'}</span></button>`);
+  else{parts.push(`<div class="box${o}" data-i="${i}" style="left:${x}px;width:${w}px"><span class="face">${n.q}</span></div>`);
+   for(const [side,word,sg] of [['no','No',-1],['yes','Yes',1]]){const f=off||!!(pick[n.id]&&pick[n.id]!==side),cx=x+sg*D;
+    parts.push(`<button class="dot ${side}${f?' off':''}" data-row="${row}" data-n="${n.id}" data-v="${side}" aria-pressed="${pick[n.id]===side}" aria-label="${word}: ${n.q}" style="left:${cx}px;width:${2*R}px;height:${2*R}px">${word}</button>`);
+    walk(n[side],row+1,f,{i,cx,sg});}}
+ })(TREE,0,false,null);
+ const t=$('#tree');t.innerHTML=`<div class="stage${name==='tall'?' tall':''}" style="width:${L.W}px"><svg width="${L.W}" height="10" aria-hidden="true"></svg>${parts.join('')}</div>`;
+ const st=t.firstChild,row=k=>items.filter(a=>a.row===k),y=[0],cy=[];
+ st.querySelectorAll('.box').forEach(b=>{const a=items[b.dataset.i];a.el=b;a.h=b.offsetHeight;});
+ const over=(a,l,r)=>a.x-a.w/2-6<r&&a.x+a.w/2+6>l;
+ for(let k=0;row(k+1).length;k++){
+  const kids=row(k+1);let c=y[k]+Math.max(...row(k).filter(a=>!a.n.leaf).map(a=>a.h))+L.stem+R;
+  for(const lf of row(k).filter(a=>a.n.leaf)){
+   if(kids.some(a=>over(lf,Math.min(a.from.cx,a.x),Math.max(a.from.cx,a.x))))c=Math.max(c,y[k]+lf.h+8);
+   if(kids.some(a=>over(lf,a.x-a.w/2,a.x+a.w/2)))c=Math.max(c,y[k]+lf.h+10-L.drop-R);}
+  cy[k]=c;y[k+1]=c+R+L.drop;}
+ items.forEach(a=>a.el.style.top=y[a.row]+'px');
+ st.querySelectorAll('.dot').forEach(d=>d.style.top=cy[d.dataset.row]+'px');
+ st.querySelector('svg').innerHTML=items.filter(a=>a.from).map(a=>{const p=items[a.from.i],c=cy[p.row];return `<path class="${a.off?'off':''}" d="M${a.from.cx} ${y[p.row]+p.h}V${c-R}M${a.from.cx+a.from.sg*R} ${c}H${a.x}V${y[a.row]+(a.off?0:4)}"/>`;}).join('');
+ return Math.max(...items.map(a=>y[a.row]+a.h))+4;
+}
+// scale the drawing so the whole tree fits the window, and use the drawing that gives the larger text
+function fitTree(){
+ const t=$('#tree');if(!t.offsetWidth)return;
+ const act=t.contains(document.activeElement)&&document.activeElement.dataset.n?{...document.activeElement.dataset}:null;
+ const w=t.clientWidth-24,h=innerHeight-(t.getBoundingClientRect().top+scrollY)-38,res={};
+ for(const n of ['tall','wide']){const L=LAY[n],H=build(n),fs=parseFloat(getComputedStyle(t.querySelector('.box')).fontSize),k=Math.max(9.5/fs,Math.min(1.3,w/L.W,Math.max(h/H,10.4/fs)));res[n]={H,k,v:k*fs};}
+ const best=res.wide.v>=res.tall.v?'wide':'tall';if(best==='tall')build('tall');
+ const L=LAY[best],z=has('fs-xlarge')?1.45:has('fs-large')?1.2:1,k=res[best].k*z,st=t.firstChild;
+ st.style.transform=`scale(${k})`;st.style.height=res[best].H+'px';st.style.marginLeft=Math.max(0,(w-L.W*k)/2)+'px';st.style.marginBottom=res[best].H*(k-1)+'px';st.style.marginRight=L.W*(k-1)+'px';
+ if(act)$(`#tree [data-n="${act.n}"][data-v="${act.v}"]`)?.focus({preventScroll:true});
+}
+function paintTree(){
+ let n=TREE;while(!n.leaf&&pick[n.id])n=n[pick[n.id]];hit=n.leaf;
+ $('#guide').innerHTML=n.leaf?`<span><strong>${n.label}.</strong> ${n.leaf==='hs'||n.leaf==='org'?n.sub+'.':'Press the box to open its rules.'}</span>`:`<span><strong>${n.q}</strong> ${n.hint} Press No or Yes.</span>`;
+ fitTree();
+}
+addEventListener('resize',fitTree);
+// answers needed to reach a question, so a deep press selects the whole path
+const pathTo=(n,id,a)=>n.leaf?null:n.id===id?a:pathTo(n.yes,id,{...a,[n.id]:'yes'})||pathTo(n.no,id,{...a,[n.id]:'no'});
+$('#tree').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.pop)return openPop(b.dataset.pop);
+ const {n,v}=b.dataset,was=pick[n];pick=pathTo(TREE,n,{});if(was!==v)pick[n]=v;paintTree();
+ $(`#tree [data-n="${n}"][data-v="${v}"]`).focus({preventScroll:true});};
+$('#reset').onclick=()=>{pick={};paintTree();};
+
+/* ---------- rule pop-ups ---------- */
+const prefixT=TB[0],simpleT=TB[1],type3T=TB[2],polyT=TB[3];
+const acidT=`<div class="card"><h2>Acids without oxygen</h2>${table(['Acid','Name'],ions('HF,hydrofluoric acid;HCl,hydrochloric acid;HBr,hydrobromic acid;HI,hydroiodic acid;HCN,hydrocyanic acid;H2S,hydrosulfuric acid'))}</div>
+<div class="card"><h2>Acids with oxygen</h2>${table(['Acid','Name'],ions('HNO3,nitric acid;HNO2,nitrous acid;H2SO4,sulfuric acid;H2SO3,sulfurous acid;H3PO4,phosphoric acid;HC2H3O2,acetic acid'))}</div>`;
+const ol=a=>'<ol>'+a.map(x=>`<li>${x}</li>`).join('')+'</ol>';
+const toTable=t=>`<button data-view="tables">${t}</button>`;
+const R={
+ t1:{title:'Type I: binary covalent compounds',
+  rules:()=>`<p>Formed between <strong>two nonmetals</strong>.</p>${ol(['Name the first element first, using its full name.','Name the second element as if it were an anion (ending in ‑ide).','Use prefixes to show the number of atoms.','Skip mono- for the first element.'])}<div class="pattern">prefix + first element &nbsp; prefix + root + ide</div><p class="muted">Before “oxide” the last a or o of the prefix is usually dropped: monoxide, pentoxide.</p>${toTable('Open the prefix table')}
+  <div class="warn"><p><strong>Check these first</strong></p><p>H written first and dissolved in water, such as HCl: it is an acid. <button data-pop="acids">Open acid rules</button></p><p>Carbon with hydrogen, such as CH₄: organic, so different naming rules.</p><p>H₂O is water and NH₃ is ammonia.</p></div>`,
+  ex:[['CO2','carbon dioxide','di- for two O'],['CO','carbon monoxide','mono- on the second element only'],['PCl3','phosphorus trichloride','tri- for three Cl'],['CCl4','carbon tetrachloride','tetra- for four Cl'],['N2O5','dinitrogen pentoxide','two N, five O'],['CS2','carbon disulfide','di- for two S'],['SF6','sulfur hexafluoride','hexa- for six F'],['N2O4','dinitrogen tetroxide','two N, four O']],
+  quiz:[{q:'What is the name of SeO₂?',a:1,o:[['selenium oxide','A prefix is missing: there are two O atoms.'],['selenium dioxide','Two nonmetals, so prefixes show the two O atoms.'],['selenium(II) oxide','Roman numerals are for Type III metals. Se is a nonmetal.'],['selenium(IV) dioxide','Do not mix a Roman numeral with prefixes.']]}],
+  tables:prefixT},
+ t2:{title:'Type II: ionic, metal with one charge',
+  rules:()=>`<p>A positive <strong>cation</strong> and a negative <strong>anion</strong>. The metal forms only one cation: groups 1 and 2, Al, Zn and Ag.</p>${ol(['Name the cation first and the anion second.','A simple cation takes the name of the element.','A simple anion takes the root of the element name plus ‑ide.','Use no prefixes and no Roman numeral.'])}<div class="pattern">metal name &nbsp; nonmetal root + ide</div>${toTable('Open the cation and anion table')}`,
+  ex:[['NaCl','sodium chloride','Na⁺ and Cl⁻'],['CaBr2','calcium bromide','no prefix for two Br'],['Al2O3','aluminum oxide','Al³⁺ and O²⁻'],['KCl','potassium chloride','K⁺ and Cl⁻'],['MgBr2','magnesium bromide','Mg²⁺ and Br⁻'],['CaO','calcium oxide','Ca²⁺ and O²⁻']],
+  quiz:[{q:'What is the name of SrBr₂?',a:3,o:[['strontium bromine','The anion must end in ‑ide.'],['sulfur bromide','Sr is strontium, not sulfur.'],['strontium dibromide','Ionic compounds do not use prefixes.'],['strontium bromide','Strontium is always 2+, so no prefix or numeral is needed.']]}],
+  tables:simpleT},
+ t3:{title:'Type III: ionic, metal with variable charge',
+  rules:()=>`<p>The metal can form <strong>two or more cations</strong>. Most transition metals do, and so do Sn and Pb.</p>${ol(['Name the cation first and the anion second.','Show the charge of the metal with a Roman numeral in brackets.','Find the charge: all positive and negative charges add to zero.'])}<div class="pattern">metal name (Roman numeral) &nbsp; nonmetal root + ide</div><p>Fe₂O₃: three O²⁻ give 6−, so two Fe give 6+. Each is 3+: <strong>iron(III) oxide</strong>.</p><p class="muted">Older system: Latin root with ‑ous for the lower charge and ‑ic for the higher. FeBr₂ is ferrous bromide, FeBr₃ is ferric bromide.</p>${toTable('Open the Type III cation table')}`,
+  ex:[['FeBr3','iron(III) bromide','also ferric bromide'],['FeBr2','iron(II) bromide','also ferrous bromide'],['CuBr','copper(I) bromide','one Br⁻, so Cu is 1+'],['FeS','iron(II) sulfide','S²⁻, so Fe is 2+'],['PbO2','lead(IV) oxide','two O²⁻, so Pb is 4+'],['Fe2O3','iron(III) oxide','2(3+) + 3(2−) = 0']],
+  quiz:[{q:'What is the name of CrO₂?',a:2,o:[['chromium oxide','Chromium has more than one charge, so a numeral is needed.'],['chromium(II) oxide','That would be CrO.'],['chromium(IV) oxide','Two O²⁻ give 4−, so chromium is 4+.'],['chromium dioxide','Prefixes are for two nonmetals.']]},
+   {q:'Sulfur forms its most stable ion and joins a metal ion that has 24 electrons. What is the compound?',a:3,o:[['iron(III) sulfide','Fe³⁺ has 23 electrons.'],['chromium(II) sulfide','Cr²⁺ has 22 electrons.'],['nickel(III) sulfate','Ni³⁺ has 25 electrons, and sulfur’s own ion is sulfide.'],['iron(II) sulfide','Fe²⁺ has 26 − 2 = 24 electrons, and sulfur forms S²⁻.']]}],
+  tables:type3T+simpleT},
+ acids:{title:'Naming acids',
+  rules:()=>{const b=(k,v,t)=>`<button data-k="${k}" data-val="${v}" aria-pressed="${aq[k]===v}">${t}</button>`;
+   let h=`<p>An acid has one or more H⁺ ions attached to an anion. H is written first, as in HCl.</p><p><strong>Does the anion contain oxygen?</strong></p><div class="ask">${b('o','yes','Yes')}${b('o','no','No')}</div>`;
+   if(aq.o==='no')h+=`<div class="pattern">hydro + anion root + ic acid</div><p>HCl hydrochloric acid, HCN hydrocyanic acid, H₂S hydrosulfuric acid.</p>`;
+   if(aq.o==='yes'){h+=`<p><strong>How does the anion name end?</strong></p><div class="ask">${b('e','ate','‑ate')}${b('e','ite','‑ite')}</div>`;
+    if(aq.e==='ate')h+=`<div class="pattern">root + ic acid</div><p>HNO₃ nitric acid, H₂SO₄ sulfuric acid, HC₂H₃O₂ acetic acid.</p>`;
+    if(aq.e==='ite')h+=`<div class="pattern">root + ous acid</div><p>HNO₂ nitrous acid, H₂SO₃ sulfurous acid, HClO₂ chlorous acid.</p>`;}
+   return h+toTable('Open the acid and ion tables');},
+  ex:[['HCl','hydrochloric acid','no oxygen'],['HCN','hydrocyanic acid','no oxygen'],['HNO3','nitric acid','from nitrate'],['HNO2','nitrous acid','from nitrite'],['H2SO4','sulfuric acid','from sulfate'],['H2SO3','sulfurous acid','from sulfite'],['HC2H3O2','acetic acid','from acetate'],['HClO2','chlorous acid','from chlorite']],
+  quiz:[{q:'What is the name of HClO₃?',a:1,o:[['chlorous acid','‑ous goes with chlorite, ClO₂⁻.'],['chloric acid','ClO₃⁻ is chlorate, and ‑ate becomes ‑ic acid.'],['hydrochloric acid','hydro- is only for acids without oxygen.'],['perchloric acid','That is HClO₄, from perchlorate.']]}],
+  tables:acidT+polyT},
+ poly:{title:'Ionic compounds with polyatomic ions',
+  rules:()=>`<p>A <strong>polyatomic ion</strong> is a charged group of atoms bound together. These names must be memorised.</p>${ol(['Name the cation first, then the anion, as for binary ionic compounds.','Use the ion’s own name, such as nitrate or sulfate. NH₄⁺ is ammonium.','If the metal has more than one charge, add a Roman numeral.','Do not use prefixes to count the ions.'])}<div class="pattern">cation name (numeral if needed) &nbsp; anion name</div>${toTable('Open the polyatomic ion table')}`,
+  ex:[['NaOH','sodium hydroxide','Na⁺ and OH⁻'],['Mg(NO3)2','magnesium nitrate','two nitrate ions'],['(NH4)2SO4','ammonium sulfate','ammonium is the cation'],['FePO4','iron(III) phosphate','PO₄³⁻, so Fe is 3+'],['NH4C2H3O2','ammonium acetate','two polyatomic ions'],['K2CO3','potassium carbonate','K⁺ and CO₃²⁻'],['Co(NO3)3','cobalt(III) nitrate','three NO₃⁻, so Co is 3+']],
+  quiz:[{q:'What is the name of KClO₃?',a:1,o:[['potassium chlorite','Chlorite is ClO₂⁻.'],['potassium chlorate','K⁺ with ClO₃⁻, the chlorate ion.'],['potassium perchlorate','Perchlorate is ClO₄⁻.'],['potassium carbonate','Carbonate is CO₃²⁻.']]}],
+  tables:polyT+type3T},
+ hs:{title:'Complex compounds',note:'High school grade: complex compounds are named in high school.'},
+ org:{title:'Organic compounds',note:'Different naming rules.'}};
+const pop=$('#pop');
+let cur='t1',view='rules',aq={},seen={},picked={};
+function paintPop(){
+ const r=R[cur],views=[['rules','Rules'],['ex','Examples'],['quiz','Check yourself'],['tables','Tables']];
+ let body;
+ if(r.note)body=`<p class="pattern">${r.note}</p>`;
+ else if(view==='rules')body=r.rules();
+ else if(view==='ex')body=`<p class="muted">Say the name first, then press the formula to check.</p><div class="exg">${r.ex.map(([f,n,w],i)=>`<button data-ex="${i}">${F(f)}${seen[i]?`<b>${n}</b><small>${w}</small>`:'<small>show name</small>'}</button>`).join('')}</div>`;
+ else if(view==='quiz')body=r.quiz.map((x,i)=>{const p=picked[i];return `<p><strong>${x.q}</strong></p>${x.o.map((o,j)=>`<button class="opt ${p===j?(j===x.a?'right':'wrong'):''}" data-q="${i}" data-o="${j}">${'abcd'[j]}) ${o[0]}</button>`).join('')}${p===undefined?'':`<div class="note ${p===x.a?'good':'bad'}" role="status">${p===x.a?'Correct.':'Not quite.'} ${x.o[p][1]}</div>`}`}).join('');
+ else body=r.tables;
+ pop.innerHTML=`<div class="dh"><div class="dtop"><h2 id="poptitle">${r.title}</h2><button data-close aria-label="Close">✕</button></div>${r.note?'':`<div class="dtabs" role="tablist">${views.map(([k,t])=>`<button role="tab" data-view="${k}" aria-selected="${view===k}">${t}</button>`).join('')}</div>`}</div><div class="db">${body}</div>`;
+}
+function openPop(k,v='rules'){cur=k;view=v;aq={};seen={};picked={};paintPop();if(!pop.open)pop.showModal();pop.scrollTop=0;ruler();}
+pop.onclick=e=>{if(e.target===pop)return pop.close();const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('close' in d)return pop.close();
+ if(d.pop)return openPop(d.pop);
+ const top=pop.scrollTop;
+ if(d.view){view=d.view;paintPop();pop.scrollTop=0;pop.querySelector(`[role=tab][data-view="${view}"]`).focus({preventScroll:true});return;}
+ if(d.ex)seen[d.ex]=!seen[d.ex];else if(d.q)picked[d.q]=+d.o;else if(d.k)aq[d.k]=d.val;else return;
+ paintPop();pop.scrollTop=top;
+ const sel=d.ex?`[data-ex="${d.ex}"]`:d.q?`[data-q="${d.q}"][data-o="${d.o}"]`:`[data-k="${d.k}"][data-val="${d.val}"]`;
+ pop.querySelector(sel).focus({preventScroll:true});};
+
+/* ---------- teaching ---------- */
+const PX=['','mono','di','tri','tetra','penta','hexa'];
+const join=(p,w)=>(/^o/.test(w)?p.replace(/[ao]$/,''):p)+w; // mono + oxide = monoxide
+const S1=(f,e1,s1,n1,root,s2,n2)=>{const e2=root+'ide',a=n1>1?PX[n1]+e1:e1,b=join(PX[n2],e2);return [f,[
+ [0,`${s1} is ${e1}.`,e1],[1,`${s2} comes second: ${root} + ide = ${e2}.`,`${e1} ${e2}`],
+ [2,`${n1} ${s1} and ${n2} ${s2}: ${n1>1?PX[n1]+'‑ and ':''}${PX[n2]}‑${b.length<(PX[n2]+e2).length?`, written ${b}`:''}.`,`${a} ${b}`],
+ [3,n1===1?`There is one ${s1}, so write ${e1}, not mono${e1}.`:`There are ${n1} ${s1}, so ${PX[n1]}‑ stays.`,`${a} ${b}`]]];};
+const S2=(f,c,ci,root,ai,last)=>[f,[[0,`${F(ci)} is ${c}.`,c],[1,`${F(ai)}: ${root} + ide = ${root}ide.`,`${c} ${root}ide`],[2,last,`${c} ${root}ide`]]];
+const S3=(f,m,s,an,sum,num,ch,older,why)=>[f,[[0,`${s} is ${m}, then ${an}.`,`${m}(?) ${an}`],[1,sum,`${m}(?) ${an}`],[2,`${ch}+ is written (${num}).`,`${m}(${num}) ${an}`],[3,why,`${m}(${num}) ${an}, or ${older}`]]];
+const S4=(f,ci,c,ai,an,third,num,last)=>[f,[[0,`${F(ci)} is ${c}.`,c],[1,`${F(ai)} is ${an}.`,`${c} ${an}`],[2,third,`${c}${num} ${an}`],[3,last,`${c}${num} ${an}`]]];
+const S5=(f,ai,an,r,how,name)=>[f,[[0,`Without H the anion is ${F(ai)}, ${an}.`,''],[r,how,name+' acid']]];
+const TD={
+ words:{title:'Key words',intro:'You need five ideas before you start naming.',rules:[
+  'A <strong>binary compound</strong> has only two kinds of elements.',
+  'A <strong>cation</strong> is a positive ion. It is named first.',
+  'An <strong>anion</strong> is a negative ion. It is named second.',
+  'A simple anion is the root of the element name + <strong>‑ide</strong>.',
+  'A <strong>polyatomic ion</strong> is a charged group of atoms. It has its own name.'],
+  ex:[['KBr',[[0,'K and Br: two elements, so it is binary.',''],[1,F('K^+')+' is positive: potassium.','potassium'],[2,F('Br^-')+' is negative, so it comes second.','potassium …'],[3,'brom + ide = bromide.','potassium bromide']]],
+   ['MgO',[[0,'Mg and O: two elements, so it is binary.',''],[1,F('Mg^2+')+' is positive: magnesium.','magnesium'],[2,F('O^2-')+' is negative, so it comes second.','magnesium …'],[3,'ox + ide = oxide.','magnesium oxide']]],
+   ['NaNO3',[[0,'Na, N and O: three elements, so it is not binary.',''],[1,F('Na^+')+' is positive: sodium.','sodium'],[2,F('NO3^-')+' is negative, so it comes second.','sodium …'],[4,F('NO3^-')+' is a charged group called nitrate.','sodium nitrate']]]],
+  mtitle:'Make an ‑ide name',tab:['t2','Open the ion table'],
+  quiz:[{q:'What is the name of the S²⁻ ion?',a:2,o:[['sulfur','That is the element, not the ion.'],['sulfate','Sulfate is the polyatomic ion SO₄²⁻.'],['sulfide','sulf + ide = sulfide.'],['sulfite','Sulfite is the polyatomic ion SO₃²⁻.']]}]},
+ t1:{title:'Type I: two nonmetals',intro:'These are binary covalent compounds. Count the atoms and use prefixes.',rules:[
+  'Name the <strong>first element</strong> with its full name.','Name the <strong>second element</strong> with the ending <strong>‑ide</strong>.','Use <strong>prefixes</strong> to show the number of atoms.','<strong>Skip mono‑</strong> for the first element.'],
+  ex:[S1('CO2','carbon','C',1,'ox','O',2),S1('CO','carbon','C',1,'ox','O',1),S1('PCl3','phosphorus','P',1,'chlor','Cl',3),S1('CCl4','carbon','C',1,'chlor','Cl',4),S1('N2O5','nitrogen','N',2,'ox','O',5),S1('CS2','carbon','C',1,'sulf','S',2),S1('SF6','sulfur','S',1,'fluor','F',6),S1('N2O4','nitrogen','N',2,'ox','O',4)],
+  mtitle:'Choose the prefixes',tab:['t1','Open the prefix table'],quiz:R.t1.quiz},
+ t2:{title:'Type II: metal with one charge',intro:'These are ionic compounds of group 1 and 2 metals, Al, Zn and Ag.',rules:[
+  'Name the <strong>cation first</strong>. It takes the name of the element.','Name the <strong>anion second</strong>: root + <strong>‑ide</strong>.','Use <strong>no prefixes</strong> and <strong>no Roman numeral</strong>.'],
+  ex:[S2('NaCl','sodium','Na^+','chlor','Cl^-','Sodium is always 1+, so nothing else is needed.'),S2('CaBr2','calcium','Ca^2+','brom','Br^-','There are two Br⁻, but do not write di‑.'),S2('Al2O3','aluminum','Al^3+','ox','O^2-','Two Al³⁺ and three O²⁻, but still no prefixes.'),S2('KCl','potassium','K^+','chlor','Cl^-','Potassium is always 1+, so nothing else is needed.'),S2('MgBr2','magnesium','Mg^2+','brom','Br^-','There are two Br⁻, but do not write di‑.'),S2('CaO','calcium','Ca^2+','ox','O^2-','Calcium is always 2+, so nothing else is needed.')],
+  mtitle:'Build an ionic compound',tab:['t2','Open the ion table'],quiz:R.t2.quiz},
+ t3:{title:'Type III: metal with variable charge',intro:'These metals can form more than one cation. Most are transition metals. Sn and Pb belong here too.',rules:[
+  'Name the <strong>cation first</strong> and the <strong>anion second</strong>.','Find the metal’s charge: all charges <strong>add to zero</strong>.','Write the charge as a <strong>Roman numeral</strong> in brackets.','Older names use a Latin root: <strong>‑ous</strong> for the lower charge, <strong>‑ic</strong> for the higher.'],
+  ex:[S3('FeBr3','iron','Fe','bromide','Three Br⁻ give 3−, so Fe is 3+.','III',3,'ferric bromide','Iron can be 2+ or 3+. The higher is ferric.'),S3('FeBr2','iron','Fe','bromide','Two Br⁻ give 2−, so Fe is 2+.','II',2,'ferrous bromide','Iron can be 2+ or 3+. The lower is ferrous.'),S3('CuBr','copper','Cu','bromide','One Br⁻ gives 1−, so Cu is 1+.','I',1,'cuprous bromide','Copper can be 1+ or 2+. The lower is cuprous.'),S3('FeS','iron','Fe','sulfide','One S²⁻ gives 2−, so Fe is 2+.','II',2,'ferrous sulfide','Iron can be 2+ or 3+. The lower is ferrous.'),S3('PbO2','lead','Pb','oxide','Two O²⁻ give 4−, so Pb is 4+.','IV',4,'plumbic oxide','Lead can be 2+ or 4+. The higher is plumbic.'),S3('Fe2O3','iron','Fe','oxide','Three O²⁻ give 6−, so two Fe give 6+. Each is 3+.','III',3,'ferric oxide','Iron can be 2+ or 3+. The higher is ferric.')],
+  mtitle:'Find the charge',tab:['t3','Open the Type III table'],quiz:R.t3.quiz},
+ poly:{title:'Compounds with polyatomic ions',intro:'Name these like other ionic compounds, but learn the names of the ions.',rules:[
+  'Name the <strong>cation first</strong>. NH₄⁺ is <strong>ammonium</strong>.','Then use the <strong>ion’s own name</strong>, such as nitrate or sulfate.','Add a <strong>Roman numeral</strong> if the metal has more than one charge.','<strong>Do not use prefixes</strong> to count the ions.'],
+  ex:[S4('NaOH','Na^+','sodium','OH^-','hydroxide','Sodium is always 1+, so no numeral.','','One of each ion.'),S4('Mg(NO3)2','Mg^2+','magnesium','NO3^-','nitrate','Magnesium is always 2+, so no numeral.','','There are two nitrate ions, but do not write di‑.'),S4('(NH4)2SO4','NH4^+','ammonium','SO4^2-','sulfate','Ammonium is always 1+, so no numeral.','','There are two ammonium ions, but do not write di‑.'),S4('FePO4','Fe^3+','iron','PO4^3-','phosphate','Phosphate is 3−, so Fe is 3+.','(III)','One of each ion.'),S4('K2CO3','K^+','potassium','CO3^2-','carbonate','Potassium is always 1+, so no numeral.','','There are two K⁺, but do not write di‑.'),S4('Co(NO3)3','Co^3+','cobalt','NO3^-','nitrate','Three nitrate ions give 3−, so Co is 3+.','(III)','There are three nitrate ions, but do not write tri‑.')],
+  mtitle:'Build with polyatomic ions',tab:['poly','Open the polyatomic ion table'],quiz:R.poly.quiz},
+ acids:{title:'Acids',intro:'In an acid, H is written first. One or more H⁺ ions are attached to an anion.',rules:[
+  'Take away H to <strong>find the anion</strong>.','Anion with <strong>no oxygen</strong>: <strong>hydro‑</strong> + root + <strong>‑ic acid</strong>.','Anion ending in <strong>‑ate</strong>: root + <strong>‑ic acid</strong>.','Anion ending in <strong>‑ite</strong>: root + <strong>‑ous acid</strong>.'],
+  ex:[S5('HCl','Cl^-','chloride',1,'No oxygen: hydro + chlor + ic.','hydrochloric'),S5('HCN','CN^-','cyanide',1,'No oxygen: hydro + cyan + ic.','hydrocyanic'),S5('HNO3','NO3^-','nitrate',2,'Nitrate ends in ‑ate: nitr + ic.','nitric'),S5('HNO2','NO2^-','nitrite',3,'Nitrite ends in ‑ite: nitr + ous.','nitrous'),S5('H2SO4','SO4^2-','sulfate',2,'Sulfate ends in ‑ate: sulfur + ic.','sulfuric'),S5('H2SO3','SO3^2-','sulfite',3,'Sulfite ends in ‑ite: sulfur + ous.','sulfurous'),S5('HC2H3O2','C2H3O2^-','acetate',2,'Acetate ends in ‑ate: acet + ic.','acetic'),S5('HClO2','ClO2^-','chlorite',3,'Chlorite ends in ‑ite: chlor + ous.','chlorous')],
+  mtitle:'Turn an anion into an acid',tab:['acids','Open the acid and ion tables'],quiz:R.acids.quiz},
+ more:{title:'Special cases and review',intro:'A few compounds do not follow the rules you have learned.',rules:[
+  '<strong>Water</strong> (H₂O) and <strong>ammonia</strong> (NH₃) keep their common names.','<strong>Complex compounds</strong>, such as [Cu(NH₃)₄]SO₄, are for high school grade.','<strong>Organic compounds</strong>, such as CH₄, have different naming rules.','Always check for an <strong>acid first</strong>: H is written first.'],
+  ex:[],mtitle:'Which rule do I need?',tab:['poly','Open the ion tables'],
+  quiz:[{q:'Which of these compounds are named correctly?<br>I. P₂O₅ diphosphorus pentoxide<br>II. ClO₂ chlorine oxide<br>III. PbI₄ lead iodide<br>IV. CuSO₄ copper(I) sulfate',a:3,o:[['I and II','ClO₂ needs a prefix: chlorine dioxide.'],['I, III and IV','PbI₄ is lead(IV) iodide and CuSO₄ is copper(II) sulfate.'],['I and IV','Sulfate is 2−, so CuSO₄ is copper(II) sulfate.'],['I only','The others are chlorine dioxide, lead(IV) iodide and copper(II) sulfate.']]},
+   {q:'Which compound is named incorrectly?',a:1,o:[['KNO₃ potassium nitrate','This name is correct.'],['TiO₂ titanium(II) oxide','Two O²⁻ give 4−, so Ti is 4+: titanium(IV) oxide.'],['Sn(OH)₄ tin(IV) hydroxide','This name is correct: four OH⁻ make tin 4+.'],['PBr₅ phosphorus pentabromide','This name is correct.'],['H₂SO₃ sulfurous acid','This name is correct: sulfite gives ‑ous acid.']]}]}};
+const LES=[['words','Key words'],['t1','Type I'],['t2','Type II'],['t3','Type III'],['poly','Polyatomic ions'],['acids','Acids'],['more','Special cases']];
+let tch={l:0,ex:{},st:{},mk:{},q:{},done:{}},foc={teaching:0,resources:0};
+try{const s=JSON.parse(localStorage.getItem('naming-teach'));if(s&&s.done){tch.done=s.done;tch.l=LES[s.l]?s.l:0;}}catch(e){}
+
+/* try-it activities: each returns its HTML from the saved choices m */
+const chip=(k,v,t,on)=>`<button data-a="m|${k}|${v}" aria-pressed="${on}">${t}</button>`;
+const chips=(label,k,list,cur)=>`<p class="lab">${label}</p><div class="chips" role="group" aria-label="${label.replace(/<[^>]*>/g,'')}">${list.map((t,i)=>chip(k,i,t,cur===i)).join('')}</div>`;
+const verdict=(ok,t)=>`<div class="note ${ok?'good':'bad'}">${t}</div>`;
+const nextBtn=t=>`<div class="next"><button data-a="n">${t}</button></div>`;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const unit=(s,n)=>n===1?s:(/[A-Z].*[A-Z0-9]/.test(s)?`(${s})${n}`:s+n);
+const ion=(s,c,sg)=>F(`${s}^${c>1?c:''}${sg}`);
+function combine([cs,cc,cn],[as,ac,an]){const l=cc*ac/gcd(cc,ac),a=l/cc,b=l/ac;return {f:unit(cs,a)+unit(as,b),name:cn+' '+an,sum:`${a} × ${cc}+ and ${b} × ${ac}− add to zero.`};}
+const EL=[['F','fluorine','fluor',1],['Cl','chlorine','chlor',1],['Br','bromine','brom',1],['I','iodine','iod',1],['O','oxygen','ox',2],['S','sulfur','sulf',2],['N','nitrogen','nitr',3],['P','phosphorus','phosph',3],['H','hydrogen','hydr',1]];
+const MO=[['N2O','nitrogen',2,'oxide',1],['PCl5','phosphorus',1,'chloride',5],['SO3','sulfur',1,'oxide',3],['N2O5','nitrogen',2,'oxide',5],['CO','carbon',1,'oxide',1],['SF6','sulfur',1,'fluoride',6],['N2O4','nitrogen',2,'oxide',4],['CCl4','carbon',1,'chloride',4]];
+const C2=[['Na',1,'sodium'],['K',1,'potassium'],['Ag',1,'silver'],['Mg',2,'magnesium'],['Ca',2,'calcium'],['Zn',2,'zinc'],['Al',3,'aluminum']],A2=[['F',1,'fluoride'],['Cl',1,'chloride'],['Br',1,'bromide'],['I',1,'iodide'],['O',2,'oxide'],['S',2,'sulfide']];
+const C4=[['Na',1,'sodium'],['NH4',1,'ammonium'],['Mg',2,'magnesium'],['Ca',2,'calcium'],['Cu',2,'copper(II)'],['Al',3,'aluminum'],['Fe',3,'iron(III)']],A4=[['NO3',1,'nitrate'],['OH',1,'hydroxide'],['SO4',2,'sulfate'],['PO4',3,'phosphate']];
+const VC=[['FeCl3','iron','Fe',1,3,'chloride','Cl',3,1],['Cu2O','copper','Cu',2,1,'oxide','O',1,2],['MnO2','manganese','Mn',1,4,'oxide','O',2,2],['PbS','lead','Pb',1,2,'sulfide','S',1,2],['Fe2O3','iron','Fe',2,3,'oxide','O',3,2],['CuCl2','copper','Cu',1,2,'chloride','Cl',2,1],['Co2S3','cobalt','Co',2,3,'sulfide','S',3,2]],RN=['','I','II','III','IV'];
+const AC=[['Cl^-','chloride','HCl','hydrochloric',0],['NO3^-','nitrate','HNO3','nitric',1],['NO2^-','nitrite','HNO2','nitrous',2],['SO4^2-','sulfate','H2SO4','sulfuric',1],['SO3^2-','sulfite','H2SO3','sulfurous',2],['Br^-','bromide','HBr','hydrobromic',0],['PO4^3-','phosphate','H3PO4','phosphoric',1],['ClO3^-','chlorate','HClO3','chloric',1],['ClO2^-','chlorite','HClO2','chlorous',2],['CN^-','cyanide','HCN','hydrocyanic',0]];
+const KIND=['Type I','Type II','Type III','Polyatomic ion','Acid','Common name'];
+const SORT=[['MgCl2',1,'Magnesium has one charge: magnesium chloride.'],['SF6',0,'Two nonmetals: sulfur hexafluoride.'],['FeCl2',2,'Iron has more than one charge: iron(II) chloride.'],['HBr',4,'H is first and there is no oxygen: hydrobromic acid.'],['KNO3',3,'It contains the nitrate ion: potassium nitrate.'],['NH3',5,'It is always called ammonia.'],['H2SO4',4,'H is first and the anion is sulfate: sulfuric acid.'],['PbO2',2,'Lead has more than one charge: lead(IV) oxide.'],['N2O4',0,'Two nonmetals: dinitrogen tetroxide.'],['AgCl',1,'Silver is 1+ here, so no numeral: silver chloride.'],['(NH4)2SO4',3,'Two polyatomic ions: ammonium sulfate.'],['H2O',5,'It is always called water.']];
+const MAKE={
+ words(m){const e=EL[m.e??=1];return `<p class="muted">Press an element to turn it into an ion name.</p><div class="chips">${EL.map((x,i)=>chip('e',i,x[0],m.e===i)).join('')}</div><div class="big">${ion(e[0],e[3],'-')}</div><p class="out">${e[1]} → <strong>${e[2]}</strong> + <strong>ide</strong> = ${e[2]}ide</p>`;},
+ t1(m){const [f,e1,n1,e2,n2]=MO[m.i??=0],p=m.p,q=m.s,both=p!==undefined&&q!==undefined,want=n1===1?0:n1;
+  const name=`${p===undefined?'…':PX[p]}${p===undefined?' ':''}${e1} ${q===undefined?'… '+e2:join(PX[q+1],e2)}`;
+  const v=!both?'':p===want&&q+1===n2?verdict(true,`Correct: <strong>${name}</strong>.`):verdict(false,p===1?'Skip mono‑ for the first element.':p!==want?`Count the atoms of ${e1} again.`:`Count the atoms in the ${e2} part again.`);
+  return `<div class="big">${F(f)}</div><p class="out">${name}</p>${chips(`Prefix for ${e1}`,'p',['no prefix','mono‑','di‑','tri‑','tetra‑'],p)}${chips(`Prefix for ${e2}`,'s',PX.slice(1).map(x=>x+'‑'),q)}${v}${nextBtn('Next molecule')}`;},
+ t2(m){const c=C2[m.c??=4],a=A2[m.a??=1],r=combine(c,a);return `${chips('1. Choose a cation','c',C2.map(x=>ion(x[0],x[1],'+')),m.c)}${chips('2. Choose an anion','a',A2.map(x=>ion(x[0],x[1],'-')),m.a)}<div class="big">${F(r.f)}</div><p class="out"><strong>${r.name}</strong></p><p class="muted">${r.sum} The numbers balance the charge, but they do not appear in the name.</p>`;},
+ t3(m){const [f,me,s,n,ch,an,as,na,ac]=VC[m.i??=0],neg=na*ac;let v='';
+  if(m.g!==undefined){const g=m.g+1,tot=n*g-neg;v=tot?verdict(false,`${n} × ${g}+ = ${n*g}+. With ${neg}− the total is ${Math.abs(tot)}${tot>0?'+':'−'}, not zero. Try a ${tot>0?'lower':'higher'} charge.`):verdict(true,`${n} × ${g}+ = ${n*g}+. With ${neg}− the total is zero: <strong>${me}(${RN[g]}) ${an}</strong>.`);}
+  return `<div class="big">${F(f)}</div><p class="out">${na} × ${ion(as,ac,'-')} = ${neg}−</p>${chips(`What is the charge on each ${s}?`,'g',['1+','2+','3+','4+'],m.g)}${v}${nextBtn('Next compound')}`;},
+ poly(m){const c=C4[m.c??=2],a=A4[m.a??=0],r=combine(c,a),am=c[0]==='NH4'&&a[0]==='OH';return `${chips('1. Choose a cation','c',C4.map(x=>ion(x[0],x[1],'+')),m.c)}${chips('2. Choose a polyatomic ion','a',A4.map(x=>ion(x[0],x[1],'-')),m.a)}<div class="big">${am?F('NH3')+'(aq)':F(r.f)}</div><p class="out"><strong>${am?'ammonia solution':r.name}</strong></p><p class="muted">${am?'Ammonium hydroxide cannot be isolated, so we call it ammonia solution.':r.sum+(/\(..?.?\)\d/.test(r.f)?' Brackets show more than one polyatomic ion.':'')}</p>`;},
+ acids(m){const [i,an,f,name,k]=AC[m.i??=0],w=['hydro‑ … ‑ic acid','… ‑ic acid','… ‑ous acid'],why=['The anion has no oxygen.','The anion ends in ‑ate.','The anion ends in ‑ite.'];
+  return `<div class="big">${F(i)}</div><p class="out">${an}</p>${chips('Which acid name does it need?','g',w,m.g)}${m.g===undefined?'':m.g===k?verdict(true,`Correct. ${why[k]} ${F(f)} is <strong>${name} acid</strong>.`):verdict(false,`Not quite. ${why[k]} Try again.`)}${nextBtn('Next anion')}`;},
+ more(m){const [f,k,why]=SORT[m.i??=0];return `<div class="big">${F(f)}</div>${chips('Which naming rule does it need?','g',KIND,m.g)}${m.g===undefined?'':m.g===k?verdict(true,`Correct. ${why}`):verdict(false,'Not that one. Is it an acid? Is there a metal or a polyatomic ion?')}${nextBtn('Next formula')}`;}};
+const LEN={t1:MO,t3:VC,acids:AC,more:SORT};
+
+function teach(){
+ const id=LES[tch.l][0],d=TD[id],ei=tch.ex[id]??0,ex=d.ex[ei],st=tch.st[id]??0,m=tch.mk[id]??={};
+ $('#les').innerHTML=LES.map(([k,t],i)=>`<button data-l="${i}" aria-current="${i===tch.l}">${t}${tch.done[k]?'<span class="ok" title="Done">✓</span>':''}</button>`).join('');
+ const seen=ex?ex[1].slice(0,st):[],end=ex&&st>=ex[1].length,now=st?seen[st-1][0]:-1,said=st?seen[st-1][2]:'';
+ const rules=`<ol class="rules">${d.rules.map((t,i)=>{const s=seen.find(x=>x[0]===i);return `<li class="${i===now?'now':end&&!s?'skip':''}"><span class="num">${i+1}</span><div>${t}${s?`<em>${s[1]}</em>`:''}</div></li>`;}).join('')}</ol>`;
+ const cards=[`<h2>${d.title}</h2><p>${d.intro}</p>${ex?`<p class="lab">Choose an example, then press Next step</p><div class="chips">${d.ex.map((x,i)=>`<button data-a="ex|${i}" aria-pressed="${i===ei}">${F(x[0])}</button>`).join('')}</div>
+   <div class="namebar" aria-live="polite"><span class="f">${fm(ex[0])}</span><b>${said||'?'}</b></div>`:''}${rules}
+   <div class="actions">${ex?(end?'<button class="solid" data-a="ex|'+(ei+1)%d.ex.length+'">Next example</button>':'<button class="solid" data-a="step">Next step</button>')+(st?'<button data-a="ex|'+ei+'">Start again</button>':''):''}<button data-a="tab">${d.tab[1]}</button></div>`,
+  `<h2>Try it: ${d.mtitle}</h2>${MAKE[id](m)}`,
+  `<h2>Check yourself</h2>${d.quiz.map((x,i)=>{const p=tch.q[id+i];return `<p><b>${x.q}</b></p>${x.o.map((o,j)=>`<button class="opt ${p===j?(j===x.a?'right':'wrong'):''}" data-a="q|${i}|${j}">${'abcde'[j]}) ${o[0]}</button>`).join('')}${p===undefined?'':verdict(p===x.a,`${p===x.a?'Correct.':'Not quite.'} ${x.o[p][1]}`)}`;}).join('')}`];
+ $('#tcards').innerHTML=cards.map(c=>`<div class="card">${c}</div>`).join('');
+ const nx=LES[tch.l+1];
+ $('#tnext').innerHTML=(tch.l?`<button data-l="${tch.l-1}">Back: ${LES[tch.l-1][1]}</button>`:'')+(nx?`<button class="solid" data-l="${tch.l+1}">Next lesson: ${nx[1]}</button>`:'<button class="solid" data-go="strategy">Next: strategy</button>');
+ const n=LES.filter(l=>tch.done[l[0]]).length;$('#tprog').textContent=n?`${n} of ${LES.length} lessons done`:`${LES.length} short lessons`;
+ try{localStorage.setItem('naming-teach',JSON.stringify({l:tch.l,done:tch.done}));}catch(e){}
+ focusMode();
+}
+$('#teaching').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=LES[tch.l][0];
+ if(b.dataset.l!==undefined){tch.l=+b.dataset.l;foc.teaching=0;teach();scrollTo(0,0);$(`#les [data-l="${tch.l}"]`).focus({preventScroll:true});return;}
+ const a=b.dataset.a;if(!a)return;const [k,x,y]=a.split('|'),m=tch.mk[id];
+ if(k==='tab')return openPop(TD[id].tab[0],'tables');
+ if(k==='ex'){tch.ex[id]=+x;tch.st[id]=0;}
+ else if(k==='step')tch.st[id]=(tch.st[id]??0)+1;
+ else if(k==='q'){tch.q[id+x]=+y;if(TD[id].quiz.every((q,i)=>tch.q[id+i]===q.a))tch.done[id]=true;}
+ else if(k==='m')m[x]=+y;
+ else if(k==='n')tch.mk[id]={i:((m.i??0)+1)%LEN[id].length};
+ const card=[...$('#tcards').children].indexOf(b.closest('.card'));teach();
+ const to=$(`#tcards [data-a="${a}"]`)||(card>=0&&$('#tcards').children[card].querySelector('.solid'));to&&to.focus({preventScroll:true});});
+
+/* ---------- test ---------- */
+// [formula, accepted answers, hint, explanation, kind]
+const B1='Part 1: binary compounds',B2='Part 2: acids and polyatomic ions',B3='Challenge';
+const T=[
+ ['CaF2',['calcium fluoride'],'Is calcium a metal with only one charge?','Type II: Ca²⁺ has only one charge, so no numeral and no prefixes.','t2'],
+ ['K2S',['potassium sulfide'],'Potassium always has the same charge.','Type II: metal name, then sulfide.','t2'],
+ ['CoI2',['cobalt(II) iodide','cobaltous iodide'],'Cobalt has more than one charge. Each iodide is 1−.','Type III: two I⁻ ions make cobalt 2+.','t3'],
+ ['SnF2',['tin(II) fluoride','stannous fluoride'],'Tin has more than one charge. Each fluoride is 1−.','Type III: two F⁻ ions make tin 2+.','t3'],
+ ['SnF4',['tin(IV) fluoride','stannic fluoride'],'Count the fluoride ions to find the charge on tin.','Type III: four F⁻ ions make tin 4+.','t3'],
+ ['OF2',['oxygen difluoride'],'Both elements are nonmetals.','Type I: prefixes, with no mono- on oxygen.','t1'],
+ ['CuI2',['copper(II) iodide','cupric iodide'],'Copper can be 1+ or 2+.','Type III: two I⁻ ions make copper 2+.','t3'],
+ ['CuI',['copper(I) iodide','cuprous iodide'],'Copper can be 1+ or 2+.','Type III: one I⁻ ion makes copper 1+.','t3'],
+ ['SO2',['sulfur dioxide'],'Both elements are nonmetals.','Type I: two oxygen atoms give dioxide.','t1'],
+ ['SrS',['strontium sulfide'],'Strontium is in group 2.','Type II: strontium is always 2+.','t2'],
+ ['LiBr',['lithium bromide'],'Lithium is in group 1.','Type II: lithium is always 1+.','t2'],
+ ['HF',['hydrofluoric acid'],'It is an acid and the anion has no oxygen.','No oxygen: hydro- + fluor + -ic acid.','acid'],
+ ['Na2CO3',['sodium carbonate'],'Find the polyatomic ion CO₃²⁻.','Cation name, then the ion name.','pion'],
+ ['H2CO3',['carbonic acid'],'The anion is carbonate, which ends in -ate.','An -ate anion gives an -ic acid.','acid'],
+ ['KMnO4',['potassium permanganate'],'Find the polyatomic ion MnO₄⁻.','Cation name, then permanganate.','pion'],
+ ['HClO4',['perchloric acid'],'The anion is perchlorate.','Perchlorate ends in -ate, so perchloric acid.','acid'],
+ ['H2S',['hydrosulfuric acid'],'It is an acid and the anion has no oxygen.','No oxygen: hydro- + sulfur + -ic acid.','acid'],
+ ['NaOH',['sodium hydroxide'],'Find the polyatomic ion OH⁻.','Sodium, then hydroxide.','pion'],
+ ['CuSO4',['copper(II) sulfate','cupric sulfate'],'Sulfate is 2−. What is the charge on copper?','SO₄²⁻ makes copper 2+.','t3'],
+ ['PbCrO4',['lead(II) chromate','plumbous chromate'],'Chromate is 2−. Lead can be 2+ or 4+.','CrO₄²⁻ makes lead 2+.','t3'],
+ ['H2O',['water'],'Think about what you call it every day.','It keeps its common name, water.','common'],
+ ['NH3',['ammonia'],'This one has a common name.','It keeps its common name, ammonia.','common'],
+ ['XCl3',['phosphorus trichloride','a','a) phosphorus trichloride'],'X makes three bonds or has a 3+ charge. Check each formula.','PCl₃ fits. The others would be CCl, SnCl₄ and MgCl₂.','mc']];
+const part=i=>i<11?B1:i<22?B2:B3;
+const low=s=>s.toLowerCase().replace(/sulph/g,'sulf').replace(/aluminium/g,'aluminum').replace(/[.]+$/,'').replace(/\s+/g,' ').replace(/\s*\(\s*/g,'(').replace(/\s*\)\s*/g,') ').trim();
+const squash=s=>low(s).replace(/[^a-z]/g,'');
+const noNum=s=>low(s).replace(/\([^)]*\)/g,' ').replace(/[^a-z]/g,'');
+// returns {ok} or {almost: message} or {hint: message}
+function mark(i,raw){
+ const [f,acc,hint,,kind]=T[i],a=low(raw),exp=acc[0];
+ if(acc.some(x=>low(x)===a))return{ok:true};
+ if(f==='H2O'&&/monoxide|oxide|hydrooxic/.test(a))return{almost:'That follows a rule, but this compound uses its common name.'};
+ if(f==='NH3'&&/nitrogen|hydride/.test(a))return{almost:'That follows a rule, but this compound uses its common name.'};
+ if(acc.some(x=>squash(x)===squash(a)))return{almost:'Very close. Check the spaces and put any Roman numeral in brackets, like iron(III).'};
+ if(/flour/.test(a))return{almost:'Check the spelling: it is “fluor”, not “flour”.'};
+ if(/\d/.test(a))return{almost:'Write names with words and Roman numerals, not digits.'};
+ if(kind==='acid'&&/^hydrogen /.test(a))return{hint:'In water this is an acid, so give it an acid name.'};
+ if(kind==='acid'&&!/acid/.test(a))return{hint:'An acid name ends with the word “acid”.'};
+ if(kind==='t3'&&acc.some(x=>noNum(x)===noNum(a)))return{hint:/\(/.test(a)?'The names are right. Work out the charge on the metal again.':'This metal has more than one charge. Add the Roman numeral.'};
+ if(kind==='t2'&&/(^| )(mono|di|tri|tetra)|\(/.test(a))return{hint:'This metal has one charge only, so use no prefixes and no numeral.'};
+ if(kind==='t1'&&noNum(exp).replace(/di/,'')===noNum(a))return{hint:'Two nonmetals need a prefix to show the number of atoms.'};
+ return{hint};
+}
+let S={i:-1,order:[],res:{},tries:0,done:false,msg:''};
+const quiz=$('#quiz');
+function start(order){S={i:0,order,res:{},tries:0,done:false,msg:''};render();}
+function render(){
+ if(S.i<0){quiz.innerHTML=`<div class="card"><h2>Test yourself</h2><p>${T.length} questions, one at a time: binary compounds, then acids and polyatomic ions, then one challenge question.</p><p class="muted">Type the name and press Enter. You get two tries. The resource tables can be opened under each question.</p><button class="solid" data-t="start">Start the test</button></div>`;return;}
+ if(S.i>=S.order.length){
+  const n=S.order.length,one=S.order.filter(q=>S.res[q]===1).length,two=S.order.filter(q=>S.res[q]===2).length,miss=S.order.filter(q=>!S.res[q]);
+  quiz.innerHTML=`<div class="card"><h2>Your result</h2><div class="score">${one} / ${n}</div><p>correct on the first try. ${two} more on the second try.</p>${miss.length?`<h2>Review these</h2><ul class="res">${miss.map(q=>`<li>${F(T[q][0])}: <strong>${T[q][1][0]}</strong>. ${T[q][3]}</li>`).join('')}</ul>`:'<p>You named every compound.</p>'}<div class="actions">${miss.length?'<button class="solid" data-t="missed">Practise the missed ones</button>':''}<button data-t="start">Start again</button></div></div>`;return;}
+ const q=S.order[S.i],[f,acc,,why,kind]=T[q];
+ const head=kind==='mc'?`<p class="prompt">A compound has the formula ${F('XCl3')}, where X could be a metal or a nonmetal. What could its name be?</p><p class="prompt">a) phosphorus trichloride<br>b) carbon monochloride<br>c) tin(IV) chloride<br>d) magnesium chloride</p>`:`<div class="formula">${fm(f)}</div>`;
+ quiz.innerHTML=`<div class="muted">${part(q)} · question ${S.i+1} of ${S.order.length}</div><div class="bar"><i style="width:${100*(S.i+(S.done?1:0))/S.order.length}%"></i></div>
+ <div class="card">${head}<label for="ans" class="muted">${kind==='mc'?'Type the name or the letter':'Type the name of this compound'}</label>
+ <input id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ${S.done?'readonly':''}>
+ <div class="actions">${S.done?`<button class="solid" data-t="next">${S.i+1<S.order.length?'Next question':'See my result'}</button>`:'<button class="solid" data-t="check">Check</button><button data-t="show">Show answer</button>'}</div>
+ <div aria-live="polite">${S.msg}</div></div>
+ <details><summary>Open the resource tables</summary><div class="tables">${tablesHTML}</div></details>`;
+ const inp=$('#ans');inp.value=S.val||'';if(!$('#test').hidden)inp.focus({preventScroll:true});
+}
+function finish(ok){const q=S.order[S.i],[, acc,,why]=T[q];S.done=true;S.res[q]=ok?S.tries+1:0;
+ const also=acc.length>1&&T[q][4]!=='mc'?` Also accepted: ${acc.slice(1).join(', ')}.`:'';
+ S.msg=`<div class="note ${ok?'good':'bad'}">${ok?'Correct':'The answer is'}: <strong>${acc[0]}</strong>. ${why}${also}</div>`;}
+function check(){const v=$('#ans').value.trim();if(!v)return;S.val=v;const q=S.order[S.i],r=mark(q,v);
+ if(r.ok)finish(true);
+ else if(r.almost)S.msg=`<div class="note bad">${r.almost}</div>`;
+ else if(S.tries===0){S.tries=1;S.msg=`<div class="note bad">Not yet. Hint: ${r.hint} One more try.</div>`;}
+ else finish(false);
+ render();}
+quiz.onclick=e=>{const t=e.target.dataset.t;if(!t)return;
+ if(t==='start')start(T.map((_,i)=>i));
+ else if(t==='missed')start(S.order.filter(q=>!S.res[q]));
+ else if(t==='check')check();
+ else if(t==='show'){finish(false);render();}
+ else if(t==='next'){S.i++;S.tries=0;S.done=false;S.msg='';S.val='';render();}};
+quiz.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.id!=='ans')return;e.preventDefault();if(S.done)quiz.querySelector('[data-t="next"]').click();else check();});
+quiz.addEventListener('input',e=>{if(e.target.id==='ans')S.val=e.target.value;});
+
+/* ---------- inclusivity options ---------- */
+const OPTS=[['fs-large','A+','Larger text'],['fs-xlarge','A++','Extra-large text'],['dyslexia-font','Dyslexia font','Clearer letter shapes, wider spacing'],['line-space','Line spacing','More space between lines'],['hi-contrast','High contrast','Light text on a dark page'],['ruler-on','Reading ruler','A clear strip follows your pointer'],['big-targets','Big targets','Larger buttons to press'],['highlight-keywords','Highlight key words','Important words are marked'],['focus-mode','Focus mode','Shows one part at a time']];
+let opt={};try{opt=JSON.parse(localStorage.getItem('naming-options'))||{};}catch(e){}
+$('#opts').innerHTML=OPTS.map(([k,t,d])=>`<button class="optcard" data-opt="${k}"><b>${t}</b><i></i><small>${d}</small></button>`).join('');
+$('#opt-panel').innerHTML=OPTS.map(([k,t,d])=>`<button class="a11y-btn" data-opt="${k}" title="${d}">${t}</button>`).join('');
+function ruler(){const r=$('#ruler');try{if(r.matches(':popover-open'))r.hidePopover();if(opt['ruler-on'])r.showPopover();}catch(e){}}
+function focusMode(){
+ for(const [k,box,nav] of [['teaching','#tcards','#tnav'],['resources','#tables','#rnav']]){
+  const c=[...$(box).children],on=!!opt['focus-mode'],i=foc[k]=Math.min(foc[k],c.length-1),n=$(nav);
+  c.forEach((x,j)=>x.classList.toggle('fhide',on&&j!==i));n.hidden=!on||c.length<2;
+  n.innerHTML=`<button data-f="${k}|-1" ${i?'':'disabled'}>← Previous</button><span class="muted">Part ${i+1} of ${c.length}</span><button data-f="${k}|1" ${i<c.length-1?'':'disabled'}>Next →</button>`;}
+}
+function applyOpts(){
+ OPTS.forEach(([k])=>document.documentElement.classList.toggle(k,!!opt[k]));
+ document.querySelectorAll('[data-opt]').forEach(b=>{const on=!!opt[b.dataset.opt];b.setAttribute('aria-pressed',on);const i=b.querySelector('i');if(i)i.textContent=on?'On':'Off';});
+ try{localStorage.setItem('naming-options',JSON.stringify(opt));}catch(e){}
+ ruler();focusMode();fitTree();
+}
+document.addEventListener('click',e=>{
+ const o=e.target.closest('[data-opt]'),f=e.target.closest('[data-f]'),g=e.target.closest('[data-tab],[data-go]');
+ if(o){const k=o.dataset.opt;opt[k]=!opt[k];if(k==='fs-large')opt['fs-xlarge']=false;if(k==='fs-xlarge')opt['fs-large']=false;applyOpts();}
+ else if(f){const [k,d]=f.dataset.f.split('|');foc[k]+=+d;focusMode();scrollTo({top:0});const n=$(k==='teaching'?'#tnav':'#rnav');(n.querySelector(`[data-f="${k}|${d}"]:enabled`)||n.querySelector('button:enabled')).focus({preventScroll:true});}
+ else if(g&&g!==document.body){show(g.dataset.tab||g.dataset.go);try{history.replaceState(null,'','#'+tab)}catch(e){}scrollTo(0,0);}
+});
+$('#opt-reset').onclick=()=>{opt={};applyOpts();};
+$('#opt-toggle').onclick=()=>{const p=$('#opt-panel');p.hidden=!p.hidden;$('#opt-toggle').setAttribute('aria-expanded',!p.hidden);fitTree();};
+const moveRuler=y=>{if(opt['ruler-on'])$('#ruler').style.top=y-80+'px';};
+addEventListener('pointermove',e=>moveRuler(e.clientY));addEventListener('touchmove',e=>moveRuler(e.touches[0].clientY),{passive:true});
+addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')){const r=e.target.getBoundingClientRect();moveRuler(r.top+r.height/2);}});
+document.fonts?.addEventListener?.('loadingdone',fitTree);
+
+/* ---------- pages ---------- */
+const PAGES=['home','teaching','strategy','resources','test'];
+let tab='home';
+function show(t){tab=PAGES.includes(t)?t:'home';
+ PAGES.forEach(x=>$('#'+x).hidden=x!==tab);document.body.dataset.tab=tab;$('#topbar').hidden=tab==='home';
+ document.querySelectorAll('nav [data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ fitTree();}
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+function boot(d){d=d||{};if(d.S)S=d.S;if(d.pick&&d.pick.acid)pick=d.pick;if(d.tch)tch=d.tch;if(d.foc)foc=d.foc;teach();paintTree();render();applyOpts();show(d.tab||location.hash.slice(1));}
+window.claude?.hot?.snapshot(()=>({S,tab,pick,tch,foc}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
